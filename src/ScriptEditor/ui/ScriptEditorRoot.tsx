@@ -221,8 +221,11 @@ function Root(props: IProps): React.ReactElement {
       //Save the script
       await preSave();
       saveScript(currentScript);
-      iTutorialNextStep();
-
+      if (ITutorial.currStep === iTutorialSteps.ScriptEditorEditAndSave) {
+        iTutorialNextStep();
+      } else {
+        rerender();
+      }
       return;
     }
     await preSave();

@@ -21,6 +21,7 @@ import {
 import { useRerender } from "../React/hooks";
 import { DocumentationLink } from "../React/DocumentationLink";
 import { defaultNsApiPage } from "../React/Documentation";
+import { CONSTANTS } from "../../Constants";
 
 interface IContent {
   content: React.ReactElement;
@@ -42,7 +43,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
     [iTutorialSteps.Start as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Welcome to Bitburner, a cyberpunk-themed incremental RPG. The game takes place in a dark, dystopian
             future... The year is 2077...
             <br />
@@ -123,7 +124,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             That's given us more detailed information.
             <br />
             <br />
-            To look depeer into the network, let's increase the scanning depth to 2.
+            To look deeper into the network, let's increase the scanning depth to 2.
             <br />
             <br />
           </Typography>
@@ -160,7 +161,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
         <>
           <Typography>
             In the year 2077, currency is digital and decentralized. People and corporations store their money on
-            servers and computers. Using specialised skills, you can hack servers to steal money and gain experience.
+            servers and computers. Using specialized skills, you can hack servers to steal money and gain experience.
             <br />
             <br />
             You've got the hacking skill needed to hack n00dles – scan-analyze shows us that n00dles has a "Required
@@ -411,7 +412,7 @@ export async function main(ns) {
             Your script is now running.
             <br />
             <br />
-            Scripts run in the background until their code completes (if they have an continuous loop, like{" "}
+            Scripts run in the background until their code completes (if they have a continuous loop, like{" "}
             {tutorialScriptName} does, they'll run indefinitely).
             <br />
             <br />
@@ -525,7 +526,7 @@ export async function main(ns) {
       content: (
         <>
           <Typography>
-            Lastly, if you can't remember the right terminal command, you can always enter
+            If you can't remember the right terminal command, you can always enter
             <br />
             <br />
           </Typography>
@@ -584,7 +585,7 @@ export async function main(ns) {
             Each location in a city has something that you can do.
             <br />
             <br />
-            Look out for <strong>T</strong>ech centres like alpha ent. They'll let you purchase servers and upgrade your
+            Look out for <strong>T</strong>ech centers like alpha ent. They'll let you purchase servers and upgrade your
             home computer.
             <br />
             <br />
@@ -605,7 +606,7 @@ export async function main(ns) {
       content: (
         <Typography component="div">
           These pages explain the game's content and mechanics. I know it's a lot, but I highly suggest you read (or at
-          least skim) through this before you start playing.
+          least skim) through them before you start playing.
           <br />
           <br />
           These pages are especially helpful:
@@ -626,8 +627,8 @@ export async function main(ns) {
           You'll notice that some Documentation pages are inaccessible right now. You'll unlock those later on.
           <br />
           <br />
-          If you want to open one of the Documentaion page links in a new tab, click it while holding Ctrl (Control on a
-          Mac keyboard). If you're playing the Steam version, doing that will open the link in your default browser.
+          If you want to open one of the Documentation page links in a new tab, click it while holding Ctrl (Control on
+          a Mac keyboard). If you're playing the Steam version, doing that will open the link in your default browser.
           <br />
           <br />
           <Typography sx={{ color: "warning.main" }}>
@@ -635,12 +636,7 @@ export async function main(ns) {
           </Typography>
           <br />
           While the documentation is the first place to get help, if you can't find an answer then please{" "}
-          <Link
-            href="https://discord.com/channels/415207508303544321/415207508303544323"
-            underline="always"
-            target="_blank"
-            sx={{ color: "info.main" }}
-          >
+          <Link href={CONSTANTS.DiscordURL} underline="always" target="_blank" sx={{ color: "info.main" }}>
             ask us on Discord
           </Link>
           .

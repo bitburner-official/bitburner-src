@@ -455,7 +455,7 @@ There are other ways to gain money in this game besides [Scripts](../basic/scrip
 
 ## Hacknet Nodes
 
-If you completed the introductory tutorial, you were already introduced to this method: [Hacknet Nodes](../basic/hacknet_nodes.md).
+[Hacknet Nodes](../basic/hacknet_nodes.md) passively earn you money over time, both online and offline. You can purhcase them them on the `Hacknet Nodes` page (Alt + h).
 Once you have enough money, you can start upgrading your [Hacknet Nodes](../basic/hacknet_nodes.md) in order to increase your passive income stream.
 This is completely optional.
 Since each [Hacknet Node](../basic/hacknet_nodes.md) upgrade takes a certain amount of time to "pay itself off", it may not necessarily be in your best interest to use these.
