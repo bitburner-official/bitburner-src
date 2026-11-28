@@ -6,7 +6,7 @@ import { BaseServer } from "../../Server/BaseServer";
 export function mem(args: (string | number | boolean)[], server: BaseServer): undefined {
   try {
     if (args.length !== 1 && args.length !== 3) {
-      Terminal.error("Incorrect usage of mem command. usage: mem [scriptname] [-t] [number threads]");
+      Terminal.error("Incorrect usage of mem command. Usage: mem SCRIPT_NAME [-t NUM_THREADS]");
       return;
     }
 
@@ -15,7 +15,7 @@ export function mem(args: (string | number | boolean)[], server: BaseServer): un
     if (args.length === 3 && args[1] === "-t") {
       numThreads = Math.round(parseInt(args[2] + ""));
       if (isNaN(numThreads) || numThreads < 1) {
-        Terminal.error("Invalid number of threads specified. Number of threads must be greater than 1");
+        Terminal.error("Invalid number of threads specified. Number of threads must be at least 1.");
         return;
       }
     }
