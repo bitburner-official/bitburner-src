@@ -13,8 +13,8 @@ export const TerminalHelpText: string[] = [
   "    cls                              Clear the Terminal",
   "    connect HOSTNAME                 Connect to server HOSTNAME",
   "    cp SOURCE DESTINATION            Copy SOURCE to DESTINATION",
-  "    download {FILE|GLOB}             Download files to your real-world computer",
-  "    upload DIR                       Upload files on your real-world computer to DIR",
+  "    download {FILE|GLOB}             Download files from Bitburner to your real-world computer",
+  "    upload DIR                       Upload files from your real-world computer to directory DIR",
   "    expr EXPRESSION                  Evaluate a mathematical expression",
   "    free                             Print the max RAM and usage of this server",
   "    grep [OPTION...] PATTERN         Search each FILE for a PATTERN (a string or regex) and print the results",
@@ -39,7 +39,7 @@ export const TerminalHelpText: string[] = [
   "    run FILE [-t NUM] [--tail]       Run a program, script, or coding contract",
   "        [--ram-override GB]",
   "        [--temporary] [ARGS...]",
-  "    scan                             Print servers 1 node away, including any purchased servers",
+  "    scan                             Print servers 1 node away, including purchased servers",
   "    scan-analyze [DEPTH [-a]]        Print servers up to DEPTH nodes away; -a includes purchased servers",
   "    scp FILE... HOSTNAME             Copy script, text, or .lit files to server HOSTNAME",
   "    sudov                            Print whether you have root access to this server",
@@ -229,7 +229,8 @@ export const HelpTexts: Record<string, string[]> = {
   upload: [
     "Usage: upload DIR",
     " ",
-    "Upload the contents of a folder on your real-world computer to the directory DIR.",
+    "Upload the contents of a folder from your real-world computer to the directory DIR. When you execute",
+    "upload, a dialogue box will appear for you to choose the folder.",
     " ",
     "Examples:",
     " ",
@@ -494,7 +495,7 @@ export const HelpTexts: Record<string, string[]> = {
   scan: [
     "Usage: scan",
     " ",
-    "Print servers 1 node away, including any purchased servers. You can connect to these servers using the 'connect' Terminal command.",
+    "Print servers 1 node away, including purchased servers. You can connect to these servers using the 'connect' Terminal command.",
     " ",
   ],
   "scan-analyze": [
