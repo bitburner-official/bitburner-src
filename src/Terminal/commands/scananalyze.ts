@@ -35,9 +35,9 @@ export function scananalyze(args: (string | number | boolean)[]): undefined {
     ) {
       return Terminal.error("You cannot scan-analyze with that high of a DEPTH. Maximum depth is 3");
     } else if (depth > 5 && !Player.hasProgram(CompletedProgramName.deepScan2)) {
-      return Terminal.error("You cannot scan-analyze with that high of a DEPTH. Maximum DEPTH is 5");
+      return Terminal.error("You cannot scan-analyze with that high of a DEPTH. Maximum depth is 5");
     } else if (depth > 10) {
-      return Terminal.error("You cannot scan-analyze with that high of a DEPTH. Maximum DEPTH is 10");
+      return Terminal.error("You cannot scan-analyze with that high of a DEPTH. Maximum depth is 10");
     }
     executeScanAnalyzeCommand(depth, all);
   }
