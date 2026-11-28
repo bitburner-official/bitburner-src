@@ -612,7 +612,7 @@ export async function main(ns) {
           <ul>
             <li>
               The <DocumentationLink page="help/getting_started.md">Beginner's guide</DocumentationLink> helps with most
-              of the early game, and gives you a invaluable basic hacking script.
+              of the early game, including writing a basic hacking script.
             </li>
             <li>
               The <DocumentationLink page={defaultNsApiPage}>NS API documentation</DocumentationLink> details the
