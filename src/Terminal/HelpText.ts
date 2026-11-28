@@ -1,3 +1,12 @@
+export const mkdirHelpText =
+  `Bitburner has a "flat" filesystem where directories do not really exist. They are simply part of the file path.\n\n` +
+  "Unlike with real-world CLI commands, you do not need to create a directory before working with files at that path.\n" +
+  "For example: `mv bar.txt /foo/bar.txt` will move `bar.txt` to `/foo/bar.txt`.\n" +
+  "In other environments, you would need to create the `/foo` directory first, but you do not need to do that in Bitburner.\n\n" +
+  "Some commands, such as ls and cd, display and handle directories only for convenience.\n" +
+  "For example, ls groups files by their paths to avoid cluttering the output.\n\n" +
+  "The mkdir command exists only to display this help message; it does not do anything.";
+
 export const TerminalHelpText: string[] = [
   " ",
   "                           COMMAND REFERENCE MANUAL                           ",
@@ -54,6 +63,7 @@ export const TerminalHelpText: string[] = [
   "         [FILE...] [-O OUTFILE]",
   "         [-m NUM] [-{A|B|C} NUM]",
   "    ls [DIR] [-l] [-h] [-g PATTERN]  List the contents of the current directory, or of DIR",
+  "    mkdir                            Does nothing - read its help text for more information",
   "    mv SOURCE DESTINATION            Move or rename SOURCE to DESTINATION",
   "    nano {FILE|GLOB}...              Open files in the Script Editor",
   "    rm [OPTION...] FILE...           Delete files from this server",
@@ -428,6 +438,7 @@ export const HelpTexts: Record<string, string[]> = {
     "above will print the amount of RAM needed to run 'foo.js' with 50 threads.",
     " ",
   ],
+  mkdir: [mkdirHelpText],
   mv: [
     "Usage: mv [src] [dest]",
     " ",
