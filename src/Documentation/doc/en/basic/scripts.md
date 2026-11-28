@@ -98,7 +98,7 @@ $ check foo.js foodnstuff
 
 Shows the current server's [RAM](ram.md) usage and availability
 
-**kill {PID|SCRIPT_NAME [ARGS...]}**
+**kill PID, or kill SCRIPT_NAME [ARGS...]**
 
 Stops a script that is running with the specified PID, or script name and arguments.
 Remember that scripts are identified by their arguments as well as their name, and
@@ -165,7 +165,7 @@ Run `foo.js` with 50 threads and a single argument: `foodnstuff`:
 $ run foo.js -t 50 foodnstuff
 ```
 
-**tail {PID|SCRIPT_NAME [ARGS...]}**
+**tail PID, or tail SCRIPT_NAME [ARGS...]**
 
 Displays the logs of the script specified by the PID or filename and arguments.
 Remember that scripts are identified by their arguments as well as their filename.

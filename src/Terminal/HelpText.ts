@@ -1,5 +1,5 @@
 export const TerminalHelpText: string[] = [
-  "Enter 'help COMMAND' for details about a command.",
+  "Type 'help COMMAND' to learn more about the command ",
   " ",
   '    alias [[-g] ALIAS_NAME="VALUE"]  Create or display Terminal aliases',
   "    analyze                          Get information about the current machine ",
