@@ -113,7 +113,7 @@ export const CONSTANTS = {
 
   // Also update Documentation/doc/en/changelog.md when appropriate (when doing a release)
   LatestUpdate: `
-## v3.0.2: Dev version. Last updated: 27 November 2026
+## v3.0.2: Dev version. Last updated: 29 November 2026
 
 ### BREAKING CHANGES
 
@@ -426,5 +426,6 @@ export const CONSTANTS = {
 - DEVMENU: Disconnect hacknet servers from home before removing them (#3237) (@catloversg)
 - Add type utilities for NS API type validation (#3235) (@catloversg)
 - ELECTRON: Remove wrong initialization of backgroundThrottling option (#3243) (@catloversg)
+- Update Electron (#3263) (@catloversg)
 `,
 } as const;
