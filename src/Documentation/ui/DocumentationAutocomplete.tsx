@@ -34,7 +34,8 @@ export function DocumentationAutocomplete({ sx, onChange, width }: Documentation
         if (!path) {
           return;
         }
-        const external = "ctrlKey" in event && event.ctrlKey === true;
+        const external =
+          ("ctrlKey" in event && event.ctrlKey === true) || ("metaKey" in event && event.metaKey === true);
         // Press Enter
         if (path === searchValue) {
           if (options.length === 0) {
