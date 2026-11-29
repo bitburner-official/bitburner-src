@@ -489,8 +489,8 @@ export async function main(ns) {
       content: (
         <>
           <Typography>
-            You can run scripts on any servers that you have root access to. To do that, you first need to copy your
-            scripts over to them.
+            You can run scripts on any server that you have root access to. To do that, you first need to copy your
+            scripts over to it.
             <br />
             <br />
             Let's check what files are stored on our home computer using
@@ -526,7 +526,7 @@ export async function main(ns) {
       content: (
         <>
           <Typography>
-            If you can't remember the right terminal command, you can always enter
+            Lastly, if you can't remember the right terminal command, you can always enter
             <br />
             <br />
           </Typography>
@@ -585,8 +585,8 @@ export async function main(ns) {
             Each location in a city has something that you can do.
             <br />
             <br />
-            Look out for <strong>T</strong>ech centers like alpha ent. They'll let you purchase servers and upgrade your
-            home computer.
+            Look out for <strong>T</strong>ech centers like [alpha ent.]. They'll let you purchase servers and upgrade
+            your home computer.
             <br />
             <br />
             There's a lot of other content out in the world, so make sure you explore and discover!
