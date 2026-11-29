@@ -16,7 +16,14 @@ import {
   calculateAscensionPointsGain,
   calculateExpGain,
 } from "./formulas/formulas";
-import { convertV2GangEquipmentNames } from "../utils/APIBreaks/3.0.0";
+import { calculateSkill } from "../PersonObjects/formulas/skill";
+import type { GangMemberUpgradeName, GangTaskName } from "@nsdefs";
+import {
+  convertV2GangEquipmentNames,
+  type RenamedV2GangEquipmentName,
+  RenamedV2GangEquipmentNames,
+} from "../utils/APIBreaks/3.0.0";
+import { GangTaskNameEnum } from "./Enums";
 
 interface IMults {
   hack: number;
@@ -29,7 +36,7 @@ interface IMults {
 
 export class GangMember {
   name: string;
-  task = "Unassigned";
+  task: GangTaskName = GangTaskNameEnum.Unassigned;
 
   earnedRespect = 0;
 
@@ -61,15 +68,11 @@ export class GangMember {
   agi_asc_points = 0;
   cha_asc_points = 0;
 
-  upgrades: string[] = []; // Names of upgrades
-  augmentations: string[] = []; // Names of augmentations only
+  upgrades: GangMemberUpgradeName[] = []; // Names of upgrades
+  augmentations: GangMemberUpgradeName[] = []; // Names of augmentations only
 
   constructor(name = "") {
     this.name = name;
-  }
-
-  calculateSkill(exp: number, mult = 1): number {
-    return Math.max(Math.floor(mult * (32 * Math.log(exp + 534.5) - 200)), 1);
   }
 
   calculateAscensionMult(points: number): number {
@@ -77,21 +80,21 @@ export class GangMember {
   }
 
   updateSkillLevels(): void {
-    this.hack = this.calculateSkill(this.hack_exp, this.hack_mult * this.calculateAscensionMult(this.hack_asc_points));
-    this.str = this.calculateSkill(this.str_exp, this.str_mult * this.calculateAscensionMult(this.str_asc_points));
-    this.def = this.calculateSkill(this.def_exp, this.def_mult * this.calculateAscensionMult(this.def_asc_points));
-    this.dex = this.calculateSkill(this.dex_exp, this.dex_mult * this.calculateAscensionMult(this.dex_asc_points));
-    this.agi = this.calculateSkill(this.agi_exp, this.agi_mult * this.calculateAscensionMult(this.agi_asc_points));
-    this.cha = this.calculateSkill(this.cha_exp, this.cha_mult * this.calculateAscensionMult(this.cha_asc_points));
+    this.hack = calculateSkill(this.hack_exp, this.hack_mult * this.calculateAscensionMult(this.hack_asc_points));
+    this.str = calculateSkill(this.str_exp, this.str_mult * this.calculateAscensionMult(this.str_asc_points));
+    this.def = calculateSkill(this.def_exp, this.def_mult * this.calculateAscensionMult(this.def_asc_points));
+    this.dex = calculateSkill(this.dex_exp, this.dex_mult * this.calculateAscensionMult(this.dex_asc_points));
+    this.agi = calculateSkill(this.agi_exp, this.agi_mult * this.calculateAscensionMult(this.agi_asc_points));
+    this.cha = calculateSkill(this.cha_exp, this.cha_mult * this.calculateAscensionMult(this.cha_asc_points));
   }
 
   calculatePower(): number {
     return (this.hack + this.str + this.def + this.dex + this.agi + this.cha) / 95;
   }
 
-  assignToTask(taskName: string): boolean {
+  assignToTask(taskName: GangTaskName): boolean {
     if (!Object.hasOwn(GangMemberTasks, taskName)) {
-      this.task = "Unassigned";
+      this.task = GangTaskNameEnum.Unassigned;
       return false;
     }
     this.task = taskName;
@@ -99,7 +102,7 @@ export class GangMember {
   }
 
   unassignFromTask(): void {
-    this.task = "Unassigned";
+    this.task = GangTaskNameEnum.Unassigned;
   }
 
   getTask(): GangMemberTask {
@@ -294,7 +297,11 @@ export class GangMember {
   static jsonReviver(value: IReviverValue): GangMember {
     const member = Generic_fromJSON(GangMember, value.data, GangMember.includedKeys);
     for (let i = 0; i < member.upgrades.length; ++i) {
-      member.upgrades[i] = convertV2GangEquipmentNames(member.upgrades[i]);
+      const memberUpgrade = member.upgrades[i];
+      if (!(RenamedV2GangEquipmentNames as readonly string[]).includes(memberUpgrade)) {
+        continue;
+      }
+      member.upgrades[i] = convertV2GangEquipmentNames(memberUpgrade as RenamedV2GangEquipmentName);
     }
     return member;
   }

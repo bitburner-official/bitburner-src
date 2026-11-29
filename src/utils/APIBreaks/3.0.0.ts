@@ -1,31 +1,51 @@
 import type { VersionBreakingChange } from "./APIBreak";
 import { CONSTANTS } from "../../Constants";
+import { GangMemberUpgradeNameEnum } from "../../Enums";
+import type { GangMemberUpgradeName } from "@nsdefs";
 
-export function convertV2GangEquipmentNames(name: string): string {
+export const RenamedV2GangEquipmentNames = [
+  "Glock 18C",
+  "P90C",
+  "Steyr AUG",
+  "AK-47",
+  "M15A10 Assault Rifle",
+  "AWM Sniper Rifle",
+  "Ford Flex V20",
+  "ATX1070 Superbike",
+  "Mercedes-Benz S9001",
+  "White Ferrari",
+] as const;
+
+export type RenamedV2GangEquipmentName = (typeof RenamedV2GangEquipmentNames)[number];
+
+export function convertV2GangEquipmentNames(name: RenamedV2GangEquipmentName): GangMemberUpgradeName {
   switch (name) {
     case "Glock 18C":
-      return "Malorian-3516";
+      return GangMemberUpgradeNameEnum.Malorian;
     case "P90C":
-      return "Hansen-HA7";
+      return GangMemberUpgradeNameEnum.Hansen;
     case "Steyr AUG":
-      return "Arasaka-HJSH18";
+      return GangMemberUpgradeNameEnum.Arasaka;
     case "AK-47":
-      return "Militech-M251s";
+      return GangMemberUpgradeNameEnum.Militech;
     case "M15A10 Assault Rifle":
-      return "Nokota-D5";
+      return GangMemberUpgradeNameEnum.Nokota;
     case "AWM Sniper Rifle":
-      return "Techtronika-SPT32";
+      return GangMemberUpgradeNameEnum.Techtronika;
     case "Ford Flex V20":
-      return "Herrera Outlaw GTS";
+      return GangMemberUpgradeNameEnum.Herrera;
     case "ATX1070 Superbike":
-      return "Yaiba ASM-R250 Muramasa";
+      return GangMemberUpgradeNameEnum.Yaiba;
     case "Mercedes-Benz S9001":
-      return "Rayfield Caliburn";
+      return GangMemberUpgradeNameEnum.Rayfield;
     case "White Ferrari":
-      return "Quadra Sport R-7";
-    default:
-      return name;
+      return GangMemberUpgradeNameEnum.Quadra;
+    default: {
+      // Verify switch statement is exhaustive
+      const __a: never = name;
+    }
   }
+  throw new Error(`Invalid RenamedV2GangEquipmentName: ${name}`);
 }
 
 export const breakingChanges300: VersionBreakingChange = {
@@ -568,7 +588,7 @@ export const breakingChanges300: VersionBreakingChange = {
       ],
       info:
         "Accessing the hacknet namespace incurred a one-time cost of 4 GB of RAM, and each hacknet API did not incur \n" +
-        "RAM cost. Now the hacknet namespace does not incur RAM cost, but each hacknet API incurs a 0.5GB RAM cost.",
+        "RAM cost. Now the hacknet namespace does not incur RAM cost, but each hacknet API except getHashUpgrades() incurs a 0.5GB RAM cost.",
       showWarning: false,
     },
     {

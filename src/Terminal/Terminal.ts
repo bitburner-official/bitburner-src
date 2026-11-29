@@ -119,7 +119,7 @@ export const TerminalCommands: Record<
   wget: wget,
 };
 
-// "mkdir" is a "hidden" command; i.e., it is not shown in help text or autocomplete.
+// "mkdir" is a "hidden" command; i.e., it is not shown in autocomplete.
 export const supportedCommands = Object.keys(TerminalCommands).filter((command) => command !== "mkdir");
 
 export class Terminal {
@@ -175,9 +175,9 @@ export class Terminal {
 
   timedAction(durationSec: number, name: string, onDone: () => void): TerminalAction {
     const start = performance.now();
-    const progress = () =>
+    const progress = (p = (performance.now() - start) / (durationSec * 1000)) =>
       createProgressBarText({
-        progress: (performance.now() - start) / (durationSec * 1000),
+        progress: p,
         totalTicks: 50,
       });
 
@@ -193,7 +193,7 @@ export class Terminal {
           };
         });
       } finally {
-        this.print(progress());
+        this.print(cancelled ? progress() : progress(1));
         if (cancelled) {
           this.print(`Cancelled ${name}`);
         }
