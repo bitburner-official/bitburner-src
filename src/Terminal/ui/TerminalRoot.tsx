@@ -75,7 +75,7 @@ export function TerminalRoot(): React.ReactElement {
         ref={scrollHook}
       >
         {Terminal.outputHistory.map((item, i) => (
-          <Box component="li" key={i}>
+          <li key={i}>
             {item instanceof Output && <ANSIITypography text={item.text} color={item.color} />}
             {item instanceof RawOutput && (
               <Typography component="div" sx={preformattedTypographySx} paragraph={false}>
@@ -88,13 +88,13 @@ export function TerminalRoot(): React.ReactElement {
                 <ConnectLink path={item.path} text={item.text} />
               </Typography>
             )}
-          </Box>
+          </li>
         ))}
 
         {Terminal.action !== null && (
-          <Box component="li">
+          <li>
             <TerminalActionTimer />{" "}
-          </Box>
+          </li>
         )}
       </Box>
       <TerminalInput />

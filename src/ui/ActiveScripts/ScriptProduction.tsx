@@ -8,7 +8,12 @@ import { Money } from "../React/Money";
 import { MoneyRate } from "../React/MoneyRate";
 import { Player } from "@player";
 
-import { Table, TableBody, TableCell, TableRow, Typography } from "@mui/material";
+import Typography from "@mui/material/Typography";
+
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableRow from "@mui/material/TableRow";
 
 const cellSx = {
   borderBottom: "none",

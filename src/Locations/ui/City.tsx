@@ -26,8 +26,8 @@ interface IProps {
 const locationSx: SxProps<Theme> = (theme) => ({
   color: theme.colors.maplocation,
   whiteSpace: "nowrap",
-  m: 0,
-  p: 0,
+  margin: "0px",
+  padding: "0px",
   cursor: "pointer",
 });
 
@@ -53,7 +53,7 @@ function LocationLetter(location: Location, locationSx: SxProps<Theme>): React.R
   if (location.types.includes(LocationType.University)) L = "U";
   if (location.types.includes(LocationType.Casino)) L = "¢";
   if (location.types.includes(LocationType.Special)) L = "?";
-  if (!location) return <Box component="span">*</Box>;
+  if (!location) return <span>*</span>;
   return (
     <Box
       component="span"
@@ -62,7 +62,7 @@ function LocationLetter(location: Location, locationSx: SxProps<Theme>): React.R
       sx={locationSx}
       onClick={() => toLocation(location)}
     >
-      <strong>{L}</strong>
+      <b>{L}</b>
     </Box>
   );
 }

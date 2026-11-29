@@ -9,7 +9,6 @@ export const TableCell: React.FC<TableCellProps> = (props: TableCellProps) => {
         border: "1px solid white",
         width: "5px",
         height: "5px",
-        ...props.classes,
       }}
     />
   );

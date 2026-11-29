@@ -423,7 +423,7 @@ export function TerminalInput(): React.ReactElement {
         InputProps={{
           // for players to hook in
           id: "terminal-input",
-          sx: { backgroundColor: "background.default" },
+          sx: (theme) => ({ backgroundColor: theme.colors.backgroundprimary }),
           startAdornment: (
             <Typography sx={{ flexShrink: 0 }} color={Terminal.action === null ? "primary" : "secondary"}>
               [{Player.getCurrentServer().hostname}&nbsp;/{Terminal.cwd()}]&gt;&nbsp;
@@ -448,22 +448,10 @@ export function TerminalInput(): React.ReactElement {
         sx={{ maxWidth: "75%" }}
       >
         <Paper sx={{ m: 1, p: 2 }}>
-          <Typography
-            sx={{
-              m: 0,
-              color: "primary.main",
-            }}
-            paragraph={false}
-          >
+          <Typography sx={{ m: 0 }} color={"primary"} paragraph={false}>
             Possible autocomplete candidates:
           </Typography>
-          <Typography
-            sx={{
-              m: 0,
-              color: "primary.main",
-            }}
-            paragraph={false}
-          >
+          <Typography sx={{ m: 0 }} color={"primary"} paragraph={false}>
             {possibilities.join(" ")}
           </Typography>
         </Paper>
@@ -478,8 +466,8 @@ export function TerminalInput(): React.ReactElement {
           overflow: "hidden",
           pointerEvents: "none",
           m: 0,
-          color: "primary.main",
         }}
+        color={"primary"}
         paragraph={false}
       >
         {getSearchSuggestionPrespace()}

@@ -3,7 +3,7 @@ import { EventEmitter } from "../../utils/EventEmitter";
 import { RunningScript } from "../../Script/RunningScript";
 import { killWorkerScriptByPid } from "../../Netscript/killWorkerScript";
 
-import { styled } from "@mui/material/styles";
+import { SxProps, Theme } from "@mui/material/styles";
 
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
@@ -157,14 +157,14 @@ export function LogBoxManager({ hidden }: { hidden: boolean }): React.ReactEleme
   );
 }
 
-const TitleButton = styled(IconButton)(({ theme }) => ({
+const titleButtonSx: SxProps<Theme> = (theme) => ({
   borderWidth: "0 0 0 1px",
   borderColor: theme.colors.welllight,
   borderStyle: "solid",
   borderRadius: "0",
   padding: "0",
   height: "100%",
-}));
+});
 
 interface LogWindowProps {
   script: RunningScript;
@@ -360,24 +360,25 @@ function LogWindow({ hidden, script, onClose }: LogWindowProps): React.ReactElem
 
               <span style={{ minWidth: "fit-content", height: `${minWindowSize[1]}px` }}>
                 {!workerScripts.has(script.pid) ? (
-                  <TitleButton title="Re-run script" onClick={run} onTouchEnd={run}>
+                  <IconButton sx={titleButtonSx} title="Re-run script" onClick={run} onTouchEnd={run}>
                     <PlayCircleIcon />
-                  </TitleButton>
+                  </IconButton>
                 ) : (
-                  <TitleButton title="Stop script" onClick={kill} onTouchEnd={kill}>
+                  <IconButton sx={titleButtonSx} title="Stop script" onClick={kill} onTouchEnd={kill}>
                     <StopCircleIcon color="error" />
-                  </TitleButton>
+                  </IconButton>
                 )}
-                <TitleButton
+                <IconButton
+                  sx={titleButtonSx}
                   title={propsRef.current.minimized ? "Expand" : "Minimize"}
                   onClick={minimize}
                   onTouchEnd={minimize}
                 >
                   {propsRef.current.minimized ? <ExpandMoreIcon /> : <ExpandLessIcon />}
-                </TitleButton>
-                <TitleButton title="Close window" onClick={onClose} onTouchEnd={onClose}>
+                </IconButton>
+                <IconButton sx={titleButtonSx} title="Close window" onClick={onClose} onTouchEnd={onClose}>
                   <CloseIcon />
-                </TitleButton>
+                </IconButton>
               </span>
             </Paper>
 
@@ -390,7 +391,6 @@ function LogWindow({ hidden, script, onClose }: LogWindowProps): React.ReactElem
                 whiteSpace: "pre-wrap",
                 wordWrap: "break-word",
                 borderWidth: "0 1px 1px 1px",
-                flex: 1,
                 height: `calc(100% - ${minWindowSize[1]}px)`,
                 display: propsRef.current.minimized ? "none" : "flex",
               }}

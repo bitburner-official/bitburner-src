@@ -7,15 +7,14 @@ import { Settings } from "../../Settings/Settings";
 // eslint-disable-next-line no-control-regex
 const ANSI_ESCAPE = new RegExp("\u{001b}\\[(?<code>.*?)m", "ug");
 
-const getColor = (colorKey: ANSIITypographyProps["color"]): string => {
-  const colorMap: Record<ANSIITypographyProps["color"], string> = {
+const lineColor = (s: string): string => {
+  const lineColorMap: Record<string, string> = {
     error: "error.main",
     success: "success.main",
     info: "info.main",
     warn: "warning.main",
-    primary: "primary.main",
   };
-  return colorMap[colorKey] ?? "primary.main";
+  return lineColorMap[s] || "primary.main";
 };
 
 type ANSIITypographyProps = {
@@ -62,7 +61,7 @@ export const ANSIITypography = React.memo(function ANSIITypography(props: ANSIIT
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere",
         m: 0,
-        color: getColor(props.color),
+        color: lineColor(props.color),
         "--padForFlushBg": `${(Settings.styles.lineHeight - 1) / 2}em`,
         ...(props.styles ?? {}),
       }}

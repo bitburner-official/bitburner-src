@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { SxProps, Theme } from "@mui/material/styles";
 
 import { Player } from "@player";
 import { installAugmentations } from "../Augmentation/AugmentationHelpers";
@@ -81,7 +81,7 @@ import { CustomPage } from "./CustomPage";
 
 const htmlLocation = location;
 
-const MainPageBox = styled(Box)({
+const mainPageSx: SxProps<Theme> = {
   msOverflowStyle: "none" /* for Internet Explorer, Edge */,
   scrollbarWidth: "none" /* for Firefox */,
   m: 0,
@@ -90,7 +90,7 @@ const MainPageBox = styled(Box)({
   minHeight: "100vh",
   boxSizing: "border-box",
   width: "1px",
-});
+};
 
 const MAX_PAGES_IN_HISTORY = 10;
 
@@ -494,10 +494,10 @@ export function GameRoot(): React.ReactElement {
               {withSidebar ? (
                 <Box display="flex" flexDirection="row" width="100%">
                   <SidebarRoot page={pageWithContext.page} />
-                  <MainPageBox>{mainPage}</MainPageBox>
+                  <Box sx={mainPageSx}>{mainPage}</Box>
                 </Box>
               ) : (
-                <MainPageBox>{mainPage}</MainPageBox>
+                <Box sx={mainPageSx}>{mainPage}</Box>
               )}
               <Unclickable />
               <LogBoxManager hidden={hidePopups} />

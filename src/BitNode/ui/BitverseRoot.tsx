@@ -11,7 +11,7 @@ import Button from "@mui/material/Button";
 import { CompletedProgramName } from "@enums";
 import { Modal } from "../../ui/React/Modal";
 import { DocumentationLink } from "../../ui/React/DocumentationLink";
-import type { Theme } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 
 function BitVerseMapRow({ children }: { children: React.ReactNode }): React.ReactElement {
   return (
@@ -35,22 +35,19 @@ function BitNodePortal(props: IPortalProps): React.ReactElement {
     throw new Error(`Invalid BitNode: BitNode${props.n}`);
   }
 
-  const getPortalColor = (theme: Theme, n: number, level: number): React.CSSProperties["color"] => {
+  const theme = useTheme();
+  let color = theme.colors.bnlvl0;
+  if (props.n === 12 && props.level >= 2) {
     // Repeating BitNode
-    if (n === 12 && level >= 2) {
-      return theme.colors.bnlvl2;
-    }
-    switch (level) {
-      case 1:
-        return theme.colors.bnlvl1;
-      case 2:
-        return theme.colors.bnlvl2;
-      case 3:
-        return theme.colors.bnlvl3;
-      default:
-        return theme.colors.bnlvl0;
-    }
-  };
+    color = theme.colors.bnlvl2;
+  } else if (props.level === 1) {
+    color = theme.colors.bnlvl1;
+  } else if (props.level === 3) {
+    color = theme.colors.bnlvl3;
+  }
+  if (props.level === 2) {
+    color = theme.colors.bnlvl2;
+  }
 
   return (
     <>
@@ -74,7 +71,7 @@ function BitNodePortal(props: IPortalProps): React.ReactElement {
         ) : (
           <IconButton
             onClick={() => setPortalOpen(true)}
-            sx={(theme) => ({
+            sx={{
               cursor: "pointer",
               fontFamily: "inherit",
               fontSize: "1rem",
@@ -84,8 +81,8 @@ function BitNodePortal(props: IPortalProps): React.ReactElement {
               "&:hover": {
                 color: "#fff",
               },
-              color: getPortalColor(theme, props.n, props.level),
-            })}
+              color,
+            }}
             aria-label={`BitNode-${bitNode.number.toString()}: ${bitNode.name}`}
             aria-description={bitNode.tagline}
           >

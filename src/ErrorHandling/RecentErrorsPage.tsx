@@ -9,13 +9,7 @@ const cellTextSx = {
   textAlign: "left",
 };
 
-const TDXSmall = ({ children }: { children: React.ReactNode }): React.ReactElement => (
-  <Box component="td" sx={cellTextSx}>
-    <Box component="div" sx={{ maxWidth: "110px", fontSize: "14px", lineHeight: 1.2 }}>
-      {children}
-    </Box>
-  </Box>
-);
+const xsmallSx = { maxWidth: "110px", fontSize: "14px", lineHeight: 1.2 };
 
 export function RecentErrorsPage(): React.ReactElement {
   const rerender = useRerender();
@@ -50,8 +44,8 @@ export function RecentErrorsPage(): React.ReactElement {
     <div>
       <Typography component="div" sx={{ height: "100vh", overflowY: "auto", scrollbarWidth: "thin" }}>
         <Box component="table" sx={{ width: "100%", maxWidth: "100%", borderCollapse: "collapse" }}>
-          <Box component="thead">
-            <Box component="tr">
+          <thead>
+            <tr>
               <Box component="th" sx={cellTextSx}>
                 Count
               </Box>
@@ -67,9 +61,9 @@ export function RecentErrorsPage(): React.ReactElement {
               <Box component="th" sx={cellTextSx}>
                 Time
               </Box>
-            </Box>
-          </Box>
-          <Box component="tbody">
+            </tr>
+          </thead>
+          <tbody>
             {ErrorState.Errors.map((e, i) => (
               <Box
                 component="tr"
@@ -77,13 +71,20 @@ export function RecentErrorsPage(): React.ReactElement {
                 sx={(theme) => ({
                   borderTop: `1px solid ${theme.colors.button}`,
                   "&:hover": { backgroundColor: theme.colors.button },
-                  cursor: "pointer",
                 })}
                 onClick={() => showError(e)}
               >
-                <TDXSmall>{e.occurrences}</TDXSmall>
-                <TDXSmall>{e.errorType}</TDXSmall>
-                <Box component="td">
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.occurrences}
+                  </Box>
+                </Box>
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.errorType}
+                  </Box>
+                </Box>
+                <td>
                   <Box
                     component="div"
                     sx={{
@@ -100,20 +101,22 @@ export function RecentErrorsPage(): React.ReactElement {
                   >
                     {formatMessage(e.message)}
                   </Box>
-                </Box>
+                </td>
                 <Box component="td" sx={cellTextSx}>
                   <Box component="div" sx={{ maxWidth: "200px" }}>
                     <Tooltip title={<>{formatMessage(e.scriptName)}</>}>
-                      <Box component="div" sx={{ textOverflow: "ellipsis", overflow: "auto" }}>
-                        {formatMessage(e.scriptName)}
-                      </Box>
+                      <div style={{ textOverflow: "ellipsis", overflow: "auto" }}>{formatMessage(e.scriptName)}</div>
                     </Tooltip>
                   </Box>
                 </Box>
-                <TDXSmall>{e.time.toLocaleString()}</TDXSmall>
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.time.toLocaleString()}
+                  </Box>
+                </Box>
               </Box>
             ))}
-          </Box>
+          </tbody>
         </Box>
       </Typography>
     </div>

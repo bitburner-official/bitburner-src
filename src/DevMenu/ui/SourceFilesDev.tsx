@@ -15,7 +15,7 @@ import { AutoExpandAccordion } from "../../ui/AutoExpand/AutoExpandAccordion";
 import { getDarkscapeNavigator } from "../../DarkNet/effects/effects";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
 
-const extraInfoSX = {
+const extraInfoSx = {
   marginLeft: "0.5em",
   marginRight: "0.5em",
 };
@@ -109,7 +109,7 @@ export function SourceFilesDev({ parentRerender }: { parentRerender: () => void 
                 <Button onClick={setSF(12, newSf12Level)}>Set</Button>
               </>
             )}
-            {sfN && <Typography sx={extraInfoSX}>{`Level: ${level}`}</Typography>}
+            {sfN && <Typography sx={extraInfoSx}>{`Level: ${level}`}</Typography>}
             {sfN === 10 && (
               <>
                 <ButtonWithTooltip
@@ -124,7 +124,7 @@ export function SourceFilesDev({ parentRerender }: { parentRerender: () => void 
                 >
                   +1 sleeve
                 </ButtonWithTooltip>
-                <Typography sx={extraInfoSX}>Extra sleeves: {Player.sleevesFromCovenant}</Typography>
+                <Typography sx={extraInfoSx}>Extra sleeves: {Player.sleevesFromCovenant}</Typography>
               </>
             )}
           </ButtonGroup>

@@ -14,9 +14,8 @@ import TableContainer from "@mui/material/TableContainer";
 import TableCell from "@mui/material/TableCell";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { tableClasses, tableHeadClasses, tableBodyClasses, tableRowClasses, tableCellClasses } from "@mui/material";
 
-import { styled } from "@mui/material/styles";
+import { SxProps, Theme } from "@mui/material/styles";
 
 import WarningIcon from "@mui/icons-material/Warning";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
@@ -48,39 +47,46 @@ const ComparisonIcon = ({ isBetter }: { isBetter: boolean }): JSX.Element => {
   return <Tooltip title={title}>{icon}</Tooltip>;
 };
 
-const Root = styled(Box)(({ theme }) => ({
+const rootSx: SxProps<Theme> = (theme) => ({
   padding: theme.spacing(2),
   maxWidth: "1000px",
 
-  [`& .${tableClasses.root}`]: {
-    [`& .${tableCellClasses.root}`]: {
+  "& .MuiTable-root": {
+    "& .MuiTableCell-root": {
       borderBottom: `1px solid ${theme.colors.welllight}`,
       width: "30%",
     },
-    [`& .${tableCellClasses.root}:last-child`]: {
+    "& .MuiTableCell-root:last-child": {
       width: "10%",
     },
 
-    [`& .${tableHeadClasses.root} .${tableRowClasses.root}`]: {
+    "& .MuiTableHead-root .MuiTableRow-root": {
       backgroundColor: theme.colors.backgroundsecondary,
-      [`& .${tableCellClasses.root}`]: {
+
+      "& .MuiTableCell-root": {
         color: theme.palette.primary.main,
         fontWeight: "bold",
       },
     },
 
-    [`& .${tableBodyClasses.root}`]: {
-      [`& .${tableRowClasses.root}:nth-of-type(odd)`]: {
+    "& .MuiTableBody-root": {
+      "& .MuiTableRow-root:nth-of-type(odd)": {
         backgroundColor: theme.palette.background.paper,
-        [`& .${tableCellClasses.root}`]: { color: theme.palette.primary.light },
+
+        "& .MuiTableCell-root": {
+          color: theme.palette.primary.light,
+        },
       },
-      [`& .${tableRowClasses.root}:nth-of-type(even)`]: {
+      "& .MuiTableRow-root:nth-of-type(even)": {
         backgroundColor: theme.colors.backgroundsecondary,
-        [`& .${tableCellClasses.root}`]: { color: theme.palette.primary.light },
+
+        "& .MuiTableCell-root": {
+          color: theme.palette.primary.light,
+        },
       },
     },
   },
-}));
+});
 
 // TODO: move to game constants and/or extract as an enum
 const playerSkills: (keyof Skills)[] = ["hacking", "strength", "defense", "dexterity", "agility", "charisma"];
@@ -150,7 +156,7 @@ export const ImportSaveComparison = (props: { saveData: SaveData; automatic: boo
   if (!importData || !currentData) return <></>;
 
   return (
-    <Root>
+    <Box sx={rootSx}>
       <Typography variant="h4" sx={{ mb: 2 }}>
         Import Save Comparison
       </Typography>
@@ -431,6 +437,6 @@ export const ImportSaveComparison = (props: { saveData: SaveData; automatic: boo
           additionalButton={<Button onClick={closeImportModal}>Cancel</Button>}
         />
       </Box>
-    </Root>
+    </Box>
   );
 };
