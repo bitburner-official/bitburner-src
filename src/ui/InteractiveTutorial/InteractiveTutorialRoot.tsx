@@ -22,6 +22,7 @@ import { useRerender } from "../React/hooks";
 import { DocumentationLink } from "../React/DocumentationLink";
 import { defaultNsApiPage } from "../React/Documentation";
 import { CONSTANTS } from "../../Constants";
+import { tutorialScriptName } from "../../InteractiveTutorial";
 
 interface IContent {
   content: React.ReactElement;
@@ -33,8 +34,6 @@ function TerminalText({ children }: { children: React.ReactNode }): React.ReactE
     <Typography sx={{ borderBottom: (theme) => `1px solid ${theme.palette.primary.main}` }}>{children}</Typography>
   );
 }
-
-export const tutorialScriptName = `hacking.js`;
 
 export function InteractiveTutorialRoot(): React.ReactElement {
   const rerender = useRerender();
@@ -50,9 +49,9 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             <br />
             This tutorial will show you the basics of the game. We'll look at:
             <ul>
-              <li>the network</li>
-              <li>hacking</li>
-              <li>working with scripts</li>
+              <li>The network</li>
+              <li>Hacking</li>
+              <li>Working with scripts</li>
             </ul>
             If you need to hide the tutorial panel temporarily, you can collapse it.
             <br />
@@ -71,7 +70,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
     [iTutorialSteps.TerminalScan as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             We're currently on the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <LastPageIcon sx={{ color: "primary.main", mr: 0.8 }} />
@@ -229,22 +228,19 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             levels make hacking slower and less effective.
             <br />
             <br />
-            To restore things, you can use
+            To restore money, you can use
             <br />
             <br />
           </Typography>
           <TerminalText>{"[n00dles /]> grow"}</TerminalText>
           <Typography>
             <br />
-            which tricks the company into adding money to their server, and
+            which tricks the company into adding money to their server, and to lower server's security level, use
             <br />
             <br />
           </Typography>
           <TerminalText>{"[n00dles /]> weaken"}</TerminalText>
           <Typography>
-            <br />
-            which lowers the server's security level.
-            <br />
             <br />
             Lowering the security level helps grow and weaken too. It speeds them both up, and makes grow more
             effective.
@@ -318,17 +314,17 @@ export async function main(ns) {
             }
           </Typography>
           <br />
-          <Typography>
-            When using scripts to hack, you don't need to be connected to the target server. Scripts can target any
-            server, no matter where you are.
+          <Typography component="div">
+            When using scripts to hack, you don't need to be connected to the target server. The ns.hack API (and many
+            other ns APIs) can target any server, no matter where you are.
             <br />
             <br />
-            Almost everything we do in this tutorial can be scripted using functions available to you right away. To
-            check what functions are available, you can:
+            Almost everything we do in this tutorial can be scripted using APIs available to you right away. To check
+            what APIs are available, you can:
             <ul>
-              <li>use the search bar at the bottom</li>
+              <li>Use the search bar at the bottom</li>
               <li>
-                click the <DocumentationLink page={defaultNsApiPage}>NS API documentation</DocumentationLink> link
+                Click the <DocumentationLink page={defaultNsApiPage}>NS API documentation</DocumentationLink> link
               </li>
             </ul>
             For now though, click{" "}
@@ -364,7 +360,7 @@ export async function main(ns) {
     [iTutorialSteps.ScriptEditorGoToTerminalPage as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Now we know how much RAM we need, let's head back to the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <LastPageIcon sx={{ color: "info.main", mr: 0.8 }} />
@@ -408,7 +404,7 @@ export async function main(ns) {
     [iTutorialSteps.TerminalGoToActiveScriptsPage as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Your script is now running.
             <br />
             <br />
@@ -433,7 +429,7 @@ export async function main(ns) {
     [iTutorialSteps.ActiveScriptsDescription as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             This page shows every script you're running across every server.
             <br />
             <br />
@@ -526,7 +522,7 @@ export async function main(ns) {
       content: (
         <>
           <Typography>
-            Lastly, if you can't remember the right terminal command, you can always enter
+            The last Terminal command we'll try is the most important of all. To see what commands are available, enter
             <br />
             <br />
           </Typography>
@@ -538,7 +534,7 @@ export async function main(ns) {
     [iTutorialSteps.TerminalGoToCharacterStatsPage as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Now we've gained some money and exp, let's look at the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <EqualizerIcon sx={{ color: "info.main", mr: 0.8 }} />
@@ -553,7 +549,7 @@ export async function main(ns) {
     [iTutorialSteps.CharacterStatsDescription as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <EqualizerIcon sx={{ color: "primary.main", mr: 0.8 }} />
               <Typography sx={{ color: "primary.main" }}>Stats</Typography>
@@ -567,7 +563,7 @@ export async function main(ns) {
     [iTutorialSteps.CharacterStatsGoToWorldPage as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Next, let's go to{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <LocationCityIcon sx={{ color: "info.main", mr: 0.8 }} />
@@ -581,7 +577,7 @@ export async function main(ns) {
     [iTutorialSteps.WorldDescription as number]: {
       content: (
         <>
-          <Typography>
+          <Typography component="div">
             Each location in a city has something that you can do.
             <br />
             <br />

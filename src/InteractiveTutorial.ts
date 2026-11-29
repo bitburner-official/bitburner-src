@@ -2,6 +2,8 @@ import { Player } from "@player";
 import { LiteratureName } from "@enums";
 import { ITutorialEvents } from "./ui/InteractiveTutorial/ITutorialEvents";
 
+export const tutorialScriptName = `hacking.js`;
+
 // Ordered array of keys to Interactive Tutorial Steps
 enum iTutorialSteps {
   Start, // Intro, overview, and housekeeping

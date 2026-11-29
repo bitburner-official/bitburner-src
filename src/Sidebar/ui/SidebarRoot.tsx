@@ -48,7 +48,6 @@ import { SidebarAccordion } from "./SidebarAccordion";
 import { Player } from "@player";
 import { CONSTANTS } from "../../Constants";
 import { iTutorialSteps, iTutorialNextStep, ITutorial } from "../../InteractiveTutorial";
-import { useHistory } from "../../ui/React/Documentation";
 import { getAvailableCreatePrograms } from "../../Programs/ProgramHelpers";
 import { Settings } from "../../Settings/Settings";
 import { AugmentationName } from "@enums";
@@ -125,7 +124,6 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 export function SidebarRoot(props: { page: Page }): React.ReactElement {
   const isSettingUpKeyBindings = useRef(false);
-  const { home } = useHistory();
   useCycleRerender();
 
   let flash: Page | null = null;
@@ -192,28 +190,30 @@ export function SidebarRoot(props: { page: Page }): React.ReactElement {
 
   const clickPage = useCallback(
     (page: Page) => {
+      if (ITutorial.isRunning && flash === page && incrementTutorialStep) {
+        iTutorialNextStep();
+      }
       if (page == Page.ScriptEditor) {
         Router.toPage(page, {
           files: new Map(),
           options: { vim: Settings.MonacoDefaultToVim, hostname: Player.currentServer },
         });
-      } else if (page === Page.Documentation || page === Page.Options || page === Page.ActiveScripts) {
+      } else if (page === Page.Options || page === Page.ActiveScripts) {
         Router.toPage(page, {});
+      } else if (page === Page.Documentation) {
+        // Always show the index page if the tutorial is in the DocumentationInfo step.
+        if (ITutorial.isRunning && ITutorial.currStep === iTutorialSteps.DocumentationInfo) {
+          Router.toPage(page, { docPage: "index.md" });
+        } else {
+          Router.toPage(page, {});
+        }
       } else if (isSimplePage(page)) {
         Router.toPage(page);
       } else {
         throw new Error("Can't handle click on Page " + page);
       }
-      if (ITutorial.isRunning) {
-        if (flash === page && incrementTutorialStep) {
-          iTutorialNextStep();
-        }
-        if (ITutorial.currStep === iTutorialSteps.DocumentationInfo) {
-          home();
-        }
-      }
     },
-    [flash, incrementTutorialStep, home],
+    [flash, incrementTutorialStep],
   );
 
   /**

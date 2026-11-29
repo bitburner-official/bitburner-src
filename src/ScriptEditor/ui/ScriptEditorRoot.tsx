@@ -16,7 +16,7 @@ import { checkInfiniteLoop } from "../../Script/RamCalculations";
 
 import { Settings } from "../../Settings/Settings";
 import { iTutorialNextStep, ITutorial, iTutorialSteps } from "../../InteractiveTutorial";
-import { tutorialScriptName } from "../../ui/InteractiveTutorial/InteractiveTutorialRoot";
+import { tutorialScriptName } from "../../InteractiveTutorial";
 import { debounce } from "lodash";
 import { GetServer } from "../../Server/AllServers";
 
@@ -223,8 +223,6 @@ function Root(props: IProps): React.ReactElement {
       saveScript(currentScript);
       if (ITutorial.currStep === iTutorialSteps.ScriptEditorEditAndSave) {
         iTutorialNextStep();
-      } else {
-        rerender();
       }
       return;
     }
