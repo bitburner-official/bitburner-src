@@ -5,9 +5,9 @@
  */
 export const CONSTANTS = {
   VersionString: "3.0.2",
-  isDevBranch: true,
+  isDevBranch: false,
   isInTestEnvironment: globalThis.process?.env?.JEST_WORKER_ID !== undefined,
-  VersionNumber: 51,
+  VersionNumber: 52,
 
   /** Max level for any skill, assuming no multipliers. Determined by max numerical value in javascript for experience
    * and the skill level formula in Player.js. Note that all this means it that when experience hits MAX_INT, then
@@ -113,7 +113,7 @@ export const CONSTANTS = {
 
   // Also update Documentation/doc/en/changelog.md when appropriate (when doing a release)
   LatestUpdate: `
-## v3.0.2: Dev version. Last updated: 29 November 2026
+## v3.0.2 Release: 30 November 2026
 
 ### BREAKING CHANGES
 
