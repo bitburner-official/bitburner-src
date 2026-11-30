@@ -6,6 +6,8 @@
 
 Object representing a port. A port is a serialized queue.
 
+All methods in this interface can be used while the ns instance is "busy" (they avoid the concurrency check), or even when it is dead.
+
 **Signature:**
 
 ```typescript
@@ -50,6 +52,28 @@ Check if the port is empty.
 <tr><td>
 
 [full()](./bitburner.netscriptport.full.md)
+
+
+</td><td>
+
+Check if the port is full.
+
+
+</td></tr>
+<tr><td>
+
+[isEmpty()](./bitburner.netscriptport.isempty.md)
+
+
+</td><td>
+
+Check if the port is empty.
+
+
+</td></tr>
+<tr><td>
+
+[isFull()](./bitburner.netscriptport.isfull.md)
 
 
 </td><td>

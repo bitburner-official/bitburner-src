@@ -4,14 +4,14 @@
 
 ## Darknet.induceServerMigration() method
 
-Increases the chance that the target server will move to other parts of the darknet, by overloading the connections between it and the current server. The target must be a connected, non-stationary, darknet server - scripts cannot target the server they are running on.
+Attempts to move a target server to other parts of the darknet, by overloading the connections between it and the current server. Continued attempts accrue charge on the target server, which causes the server to move when charge reaches 100%. The target must be a connected, non-stationary, darknet server - scripts cannot target the server they are running on.
 
-Effect scales with threads and charisma level.
+The amount of charge gained scales with threads and charisma level.
 
 **Signature:**
 
 ```typescript
-induceServerMigration(host: string): Promise<DarknetResult>;
+induceServerMigration(host: string): Promise<DarknetResult & { progress: number }>;
 ```
 
 ## Parameters
@@ -52,9 +52,9 @@ Hostname/IP of the connected server to migrate.
 
 **Returns:**
 
-Promise&lt;[DarknetResult](./bitburner.darknetresult.md)<!-- -->&gt;
+Promise&lt;[DarknetResult](./bitburner.darknetresult.md) &amp; { progress: number }&gt;
 
-A promise that resolves to a [DarknetResult](./bitburner.darknetresult.md) object.
+A promise that resolves to a [DarknetResult](./bitburner.darknetresult.md) object with a `progress` field indicating the total migration progress in the range \[0, 1\].
 
 ## Remarks
 

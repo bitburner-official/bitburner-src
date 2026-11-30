@@ -517,7 +517,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "millions of nanobots capable of projecting high-density muon beams, " +
         "creating an energy barrier around the user.",
       defense: 1.4,
-      charisma: 1.05,
+      charisma: 1.03,
       factions: [FactionName.Volhaven],
     },
     // === E === //
@@ -1187,6 +1187,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 1.01 + donationBonus,
       crime_money: 1.01 + donationBonus,
       crime_success: 1.01 + donationBonus,
+      dnet_money: 1.01 + donationBonus,
       hacknet_node_money: 1.01 + donationBonus,
       hacknet_node_purchase_cost: 1 / (1.01 + donationBonus),
       hacknet_node_ram_cost: 1 / (1.01 + donationBonus),
@@ -1460,8 +1461,8 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info:
         "A cutting-edge knowledgebase entirely built off of nanotech rod-logic, training the user on social engineering. " +
         "Thought to be stolen technology, its existence has been a secret until recently.",
-      charisma: 1.1,
-      charisma_exp: 1.4,
+      charisma: 1.05,
+      charisma_exp: 1.2,
       factions: [FactionName.TheDarkArmy, FactionName.TheSyndicate],
     },
     // === Q === //
@@ -1560,7 +1561,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "you more convincing and likable in conversations and overall improving your " +
         "social interactions.",
       company_rep: 1.1,
-      charisma: 1.1,
+      charisma: 1.05,
       factions: [
         FactionName.TianDiHui,
         FactionName.SpeakersForTheDead,
@@ -1577,7 +1578,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "A cochlear implant with an embedded computer that analyzes incoming speech. " +
         "The embedded computer processes characteristics of incoming speech, such as tone " +
         "and inflection, to pick up on subtle cues and aid in social interactions.",
-      charisma: 1.2,
+      charisma: 1.1,
       factions: [
         FactionName.TianDiHui,
         FactionName.Chongqing,
@@ -1618,6 +1619,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 0.9,
       crime_money: 0.9,
       crime_success: 0.9,
+      dnet_money: 0.9,
       hacknet_node_money: 0.9,
       hacknet_node_purchase_cost: 1.1,
       hacknet_node_ram_cost: 1.1,
@@ -1633,7 +1635,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info:
         "The next evolution is near, a union of man and machine. A synthesis greater than the birth of the human " +
         "organism. Time spent with the gift has allowed for acclimatization of the invasive augment and the toll it takes upon " +
-        "your frame, granting a 5% reduced penalty to all stats.",
+        "your frame, reducing the stat penalty to 5%.",
       prereqs: [AugmentationName.StaneksGift1],
       isSpecial: true,
       hacking_chance: 0.95 / 0.9,
@@ -1656,6 +1658,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 0.95 / 0.9,
       crime_money: 0.95 / 0.9,
       crime_success: 0.95 / 0.9,
+      dnet_money: 0.95 / 0.9,
       hacknet_node_money: 0.95 / 0.9,
       hacknet_node_purchase_cost: 1.05 / 1.1,
       hacknet_node_ram_cost: 1.05 / 1.1,
@@ -1695,6 +1698,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 1 / 0.95,
       crime_money: 1 / 0.95,
       crime_success: 1 / 0.95,
+      dnet_money: 1 / 0.95,
       hacknet_node_money: 1 / 0.95,
       hacknet_node_purchase_cost: 1 / 1.05,
       hacknet_node_ram_cost: 1 / 1.05,
@@ -1759,7 +1763,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "more efficiently than an organic heart.",
       agility: 1.5,
       strength: 1.5,
-      charisma: 1.3,
+      charisma: 1.15,
       factions: [
         FactionName.KuaiGongInternational,
         FactionName.FulcrumSecretTechnologies,
@@ -1848,15 +1852,16 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [FactionName.TheBlackHand],
     },
     [AugmentationName.TheBrokenWings]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "An experimental augmentation that lets the user make incredible leaps of insight and flights of fancy. " +
         "Created by a mysterious figure known only as 'The Sculptor', this augmentation appears as a set of silvery " +
         "metallic patterns on the user's upper back and shoulders. " +
-        "Awarded to those who discover the secrets of the labyrinth.",
+        "Awarded to those who discover the secrets of the labyrinth." +
+        "\n\nInstalling this augment will deepen the darkness...",
       stats:
-        "This augmentation increases the stasis link limit by one, and raises charisma by 5% and agility by 10%, and darknet money by 30%.",
+        "This augmentation increases the stasis link limit by one, charisma by 5%, agility by 10%, and darknet money by 30%.",
       charisma: 1.05,
       agility: 1.1,
       dnet_money: 1.3,
@@ -1864,14 +1869,15 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [],
     },
     [AugmentationName.TheBoots]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "Modeled after the winged boots of mythology, this implant somehow provides tireless social energy to the user. " +
         "Its creator, the enigmatic Sculptor, refuses to reveal the details of how it works, and only mutters about 'liveware APIs'. " +
-        "Awarded to those who discover the secrets of the labyrinth.",
+        "Awarded to those who discover the secrets of the labyrinth." +
+        "\n\nInstalling this augment will deepen the darkness...",
       stats:
-        "This augmentation increases the speed of authentication and heartbleed by 20%, and raises charisma and dexterity by 6%.",
+        "This augmentation increases charisma and dexterity by 6%, and the speed of authentication and heartbleed by 20%.",
       charisma: 1.06,
       dexterity: 1.06,
       isSpecial: true,
@@ -1879,14 +1885,15 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [],
     },
     [AugmentationName.TheHammer]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "This unique augmentation allows the user to strike straight to the heart of the matter and sweep aside obstacles in the way of their goals. " +
         "Appearing as a simple insignia on the user's forearm, its true function is unknown. It is said to be one of the tools of The Sculptor. " +
-        "Awarded to those who discover the secrets of the labyrinth.",
+        "Awarded to those who discover the secrets of the labyrinth." +
+        "\n\nInstalling this augment will deepen the darkness...",
       stats:
-        "This augmentation increases the stasis link limit by one, and raises charisma by 7%, strength by 10%, and darknet money by 10%.",
+        "This augmentation increases the stasis link limit by one, charisma by 7%, strength by 10%, and darknet money by 10%.",
       charisma: 1.07,
       strength: 1.1,
       dnet_money: 1.1,
@@ -1895,13 +1902,15 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [],
     },
     [AugmentationName.TheStaff]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "This skeletal augmentation greatly enhances the user's durability and health. Inspired by the original Staff of Medicine that is said to " +
-        "have been given to Daedalus as a reward for the completion of the Labyrinth, which all modern augments are a descendant of. ",
+        "have been given to Daedalus as a reward for the completion of the Labyrinth, which all modern augments are a descendant of. " +
+        "Awarded to those who discover the secrets of the labyrinth." +
+        "\n\nInstalling this augment will deepen the darkness...",
       stats:
-        "This augmentation increases the stasis link limit by one, and raises charisma xp, defense, and darknet money by 10%.",
+        "This augmentation increases the stasis link limit by one, and charisma xp, defense, and darknet money by 10%.",
       charisma_exp: 1.1,
       defense: 1.1,
       dnet_money: 1.1,
@@ -1910,13 +1919,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [],
     },
     [AugmentationName.TheLaw]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "An advanced neural implant that integrates Bayesian inference algorithms into the brain's decision-making processes. " +
         "This augmentation enhances the user's ability to assess probabilities, predict outcomes, and adapt strategies in real-time, " +
         "making them exceptionally persuasive and confident in negotiations and social interactions. " +
-        "Awarded to those who discover the secrets of the labyrinth.",
+        "Awarded to those who discover the secrets of the labyrinth." +
+        "\n\nInstalling this augment will deepen the darkness...",
       stats: "This augmentation raises charisma by 9%, company rep by 5%, and darknet money by 15%.",
       charisma: 1.09,
       company_rep: 1.05,
@@ -1926,8 +1936,8 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       factions: [],
     },
     [AugmentationName.TheSword]: {
-      repCost: 1e4,
-      moneyCost: 1e6,
+      repCost: 0,
+      moneyCost: 0,
       info:
         "A cutting-edge neural implant that leverages Solomonoff induction to analyze and predict patterns with unparalleled precision. " +
         "This augmentation enhances the user's ability to deduce optimal strategies and make compelling arguments, " +
@@ -1941,6 +1951,19 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dnet_money: 1.1,
       isSpecial: true,
       prereqs: [AugmentationName.TheLaw],
+      factions: [],
+    },
+    [AugmentationName.TheThread]: {
+      repCost: 0,
+      moneyCost: 0,
+      info:
+        "A simple, crystalline, fiber-optic neural threading system. It is styled after the mythical threads that the Princess Ariadne " +
+        "famously used to conquer the original Labyrinth. Where many heroes had failed, this woman took the most humble of material - yarn for " +
+        "stockings - and made a way to trace an unerring path through the Labyrinth. This fiber-optic threading brand is now synonymous " +
+        "with step-by-step logic and guiding paths.",
+      stats: "Improves all stats by 1%. This bonus is increased by an additive 1% for each spool of thread installed.",
+      isSpecial: true,
+      prereqs: [AugmentationName.TheSword],
       factions: [],
     },
     [AugmentationName.TheRedPill]: {

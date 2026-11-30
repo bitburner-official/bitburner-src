@@ -5,8 +5,8 @@ import { makeStyles } from "tss-react/mui";
 
 import { Player } from "@player";
 import { installAugmentations } from "../Augmentation/AugmentationHelpers";
-import { saveObject } from "../SaveObject";
-import { CompletedProgramName, LocationName, SimplePage } from "@enums";
+import { saveGame, exportGame } from "../SaveObject";
+import { CompletedProgramName, ComplexPage, LocationName, SimplePage } from "@enums";
 import { ITutorial, iTutorialStart } from "../InteractiveTutorial";
 import { InteractiveTutorialRoot } from "./InteractiveTutorial/InteractiveTutorialRoot";
 import { ITutorialEvents } from "./InteractiveTutorial/ITutorialEvents";
@@ -16,9 +16,8 @@ import { dialogBoxCreate } from "./React/DialogBox";
 import { GetAllServers } from "../Server/AllServers";
 import { StockMarket } from "../StockMarket/StockMarket";
 
-import type { ComplexPage } from "./Enums";
-import type { IRouter, PageContext, PageWithContext } from "./Router";
-import { isSimplePage, Page } from "./Router";
+import type { PageContext, PageWithContext } from "./Router";
+import { isSimplePage, Page, pendingRouterActions, Router, setRouter } from "./Router";
 import { Overview } from "./React/Overview";
 import { SidebarRoot } from "../Sidebar/ui/SidebarRoot";
 import { AugmentationsRoot } from "../Augmentation/ui/AugmentationsRoot";
@@ -72,7 +71,6 @@ import { V2Modal } from "../utils/V2Modal";
 import { useRerender } from "./React/hooks";
 import { HistoryProvider } from "./React/Documentation";
 import { GoRoot } from "../Go/ui/GoRoot";
-import { Settings } from "../Settings/Settings";
 import { isBitNodeFinished } from "../BitNode/BitNodeUtils";
 import { UIEventEmitter, UIEventType } from "./UIEventEmitter";
 import { exceptionAlert } from "../utils/helpers/exceptionAlert";
@@ -80,6 +78,8 @@ import { SpecialServers } from "../Server/data/SpecialServers";
 import { ErrorModal } from "../ErrorHandling/ErrorModal";
 import { DWRoot } from "../DarkNet/DWRoot";
 import { DocumentationPopUp } from "../Documentation/ui/DocumentationPopUp";
+import { CustomPage } from "./CustomPage";
+import { Settings } from "../Settings/Settings";
 
 const htmlLocation = location;
 
@@ -98,57 +98,6 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 const MAX_PAGES_IN_HISTORY = 10;
 
-type RouterAction = (
-  | {
-      type: "toPage";
-      page: Page;
-      context?: PageContext<ComplexPage>;
-    }
-  | {
-      type: "back";
-    }
-) & { stackTrace: string | undefined };
-
-/**
- * When the main UI is not loaded, all router actions ("toPage" and "back") are stored in this array. After that, we
- * will run them and show a warning popup. This queue is empty in a normal situation. If it has items, there are bugs
- * that try to route the main UI when it's not loaded.
- */
-const pendingRouterActions: RouterAction[] = [];
-
-export let Router: IRouter = {
-  page: () => {
-    return Page.LoadingScreen;
-  },
-  /**
-   * This function is only called in ImportSave.tsx. That component is only used when the main UI shows Page.ImportSave,
-   * so it's impossible for this function to run before the main UI is loaded. If it happens, it's a fatal error. In
-   * that case, throwing an error is the only option.
-   */
-  allowRouting: () => {
-    throw new Error("Router.allowRouting() was called before initialization.");
-  },
-  hidingMessages: () => true,
-  toPage: (page: Page, context?: PageContext<ComplexPage>) => {
-    const stackTrace = new Error().stack;
-    console.error("Router.toPage() was called before initialization.", page, context, stackTrace);
-    pendingRouterActions.push({
-      type: "toPage",
-      page,
-      context,
-      stackTrace,
-    });
-  },
-  back: () => {
-    const stackTrace = new Error().stack;
-    console.error("Default Router.back() was called before initialization.", stackTrace);
-    pendingRouterActions.push({
-      type: "back",
-      stackTrace,
-    });
-  },
-};
-
 function determineStartPage(): PageWithContext {
   if (RecoveryMode) {
     return { page: Page.Recovery };
@@ -166,7 +115,7 @@ function determineStartPage(): PageWithContext {
     ActivateRecoveryMode(error);
     return { page: Page.Recovery };
   }
-  if (Player.currentWork !== null) {
+  if (Player.currentWork !== null && !Settings.SuppressLoadPopups) {
     return { page: Page.Work };
   }
   return { page: Page.Terminal };
@@ -221,8 +170,7 @@ export function GameRoot(): React.ReactElement {
     for (const server of GetAllServers(true)) {
       server.runningScriptMap.clear();
     }
-    saveObject
-      .saveGame()
+    saveGame()
       .then(() => {
         setTimeout(() => htmlLocation.reload(), 0);
       })
@@ -243,7 +191,7 @@ export function GameRoot(): React.ReactElement {
     Page.BladeburnerCinematic,
   ]);
 
-  Router = {
+  setRouter({
     page: () => pageWithContext.page,
     allowRouting: (value: boolean) => setAllowRoutingCalls(value),
     hidingMessages: () => hiddenPages.has(pageWithContext.page),
@@ -288,7 +236,7 @@ export function GameRoot(): React.ReactElement {
       }
       setPages((pages) => pages.slice(1));
     },
-  };
+  });
 
   useEffect(() => {
     if (pageWithContext.page !== Page.Terminal) window.scrollTo(0, 0);
@@ -351,15 +299,15 @@ export function GameRoot(): React.ReactElement {
     case Page.ScriptEditor: {
       mainPage = (
         <ScriptEditorRoot
-          files={pageWithContext.files ?? new Map()}
-          hostname={pageWithContext.options?.hostname ?? Player.getCurrentServer().hostname}
-          vim={pageWithContext.options === undefined ? Settings.MonacoDefaultToVim : pageWithContext.options.vim}
+          files={pageWithContext.files}
+          hostname={pageWithContext.options.hostname}
+          vim={pageWithContext.options.vim}
         />
       );
       break;
     }
     case Page.ActiveScripts: {
-      mainPage = <ActiveScriptsRoot page={SimplePage.ActiveScripts} />;
+      mainPage = <ActiveScriptsRoot page={ComplexPage.ActiveScripts} serverName={pageWithContext.serverName} />;
       break;
     }
     case Page.RecentlyKilledScripts: {
@@ -442,10 +390,10 @@ export function GameRoot(): React.ReactElement {
         <GameOptionsRoot
           tab={pageWithContext.tab}
           save={() => {
-            saveObject.saveGame().catch((error) => exceptionAlert(error));
+            saveGame().catch((error) => exceptionAlert(error));
           }}
           export={() => {
-            saveObject.exportGame().catch((error) => exceptionAlert(error));
+            exportGame().catch((error) => exceptionAlert(error));
           }}
           forceKill={killAllScripts}
           softReset={softReset}
@@ -464,7 +412,7 @@ export function GameRoot(): React.ReactElement {
       mainPage = (
         <AugmentationsRoot
           exportGameFn={() => {
-            saveObject.exportGame().catch((error) => exceptionAlert(error));
+            exportGame().catch((error) => exceptionAlert(error));
           }}
           installAugmentationsFn={() => {
             installAugmentations();
@@ -493,6 +441,10 @@ export function GameRoot(): React.ReactElement {
       mainPage = <ImportSaveComparison saveData={pageWithContext.saveData} automatic={!!pageWithContext.automatic} />;
       withSidebar = false;
       bypassGame = true;
+      break;
+    }
+    case Page.CustomPage: {
+      mainPage = <CustomPage content={pageWithContext.content} />;
       break;
     }
   }
@@ -536,7 +488,7 @@ export function GameRoot(): React.ReactElement {
                     <CharacterOverview
                       parentOpen={parentOpen}
                       save={() => {
-                        saveObject.saveGame().catch((error) => exceptionAlert(error));
+                        saveGame().catch((error) => exceptionAlert(error));
                       }}
                       killScripts={killAllScripts}
                     />

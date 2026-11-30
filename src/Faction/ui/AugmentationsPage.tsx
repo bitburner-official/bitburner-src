@@ -10,7 +10,7 @@ import { PurchaseAugmentationsOrderSetting } from "../../Settings/SettingEnums";
 import { Settings } from "../../Settings/Settings";
 import { Player } from "@player";
 import { formatBigNumber } from "../../ui/formatNumber";
-import { Router } from "../../ui/GameRoot";
+import { Router } from "../../ui/Router";
 import { Faction } from "../Faction";
 import { getFactionAugmentationsFiltered, hasAugmentationPrereqs, purchaseAugmentation } from "../FactionHelpers";
 import { CONSTANTS } from "../../Constants";
@@ -38,7 +38,10 @@ export function AugmentationsPage({ faction }: { faction: Faction }): React.Reac
   );
 
   function getAugs(): AugmentationName[] {
-    return filteredFactionAugs;
+    // filteredFactionAugs contains augs in the default order. We need to return a copy here so callers cannot
+    // accidentally mutate it.
+    // Using slice is enough because the array contains only strings.
+    return filteredFactionAugs.slice();
   }
 
   function getAugsSorted(): AugmentationName[] {

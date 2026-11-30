@@ -20,8 +20,7 @@ import { HacknetServer } from "../Hacknet/HacknetServer";
 import { Player } from "@player";
 import { GetAllServers, GetServer } from "../Server/AllServers";
 import { Server } from "../Server/Server";
-import { Router } from "../ui/GameRoot";
-import { Page } from "../ui/Router";
+import { Page, Router } from "../ui/Router";
 import data from "./AchievementData.json";
 import { isClassWork } from "../Work/ClassWork";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
@@ -768,6 +767,13 @@ export const achievements: Record<AchievementId, Achievement> = {
     Icon: "SF-1",
     Secret: true,
     Condition: () => Player.exploits.includes(Exploit.TrueRecursion),
+  },
+  THE_VOID: {
+    ...achievementData.THE_VOID,
+    Icon: "the-void",
+    Secret: true,
+    Condition: () => false,
+    NotInSteam: true,
   },
 };
 

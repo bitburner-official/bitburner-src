@@ -5,13 +5,14 @@ import { type BitNodeOptions } from "@nsdefs";
 import { SourceFiles } from "./SourceFile/SourceFiles";
 
 import { dialogBoxCreate } from "./ui/React/DialogBox";
-import { Router } from "./ui/GameRoot";
-import { Page } from "./ui/Router";
+import { Page, Router } from "./ui/Router";
 import { prestigeSourceFile } from "./Prestige";
 import { getDefaultBitNodeOptions, setBitNodeOptions } from "./BitNode/BitNodeUtils";
 import { prestigeWorkerScripts } from "./NetscriptWorker";
 import { exceptionAlert } from "./utils/helpers/exceptionAlert";
 import { ActivateRecoveryMode } from "./ui/React/RecoveryRoot";
+import { validBitNodes } from "./BitNode/Constants";
+import { Settings } from "./Settings/Settings";
 
 function giveSourceFile(bitNodeNumber: number): void {
   const sourceFileKey = "SourceFile" + bitNodeNumber.toString();
@@ -32,7 +33,9 @@ function giveSourceFile(bitNodeNumber: number): void {
     } else {
       lvl++;
       Player.sourceFiles.set(bitNodeNumber, lvl);
-      dialogBoxCreate(`${sourceFile.name} was upgraded to level ${lvl} for destroying its corresponding BitNode!`);
+      if (lvl <= 50 || !Settings.SuppressLoadPopups) {
+        dialogBoxCreate(`${sourceFile.name} was upgraded to level ${lvl} for destroying its corresponding BitNode!`);
+      }
     }
   } else {
     Player.sourceFiles.set(bitNodeNumber, 1);
@@ -56,6 +59,9 @@ export function enterBitNode(
   newBitNode: number,
   bitNodeOptions: BitNodeOptions,
 ): void {
+  if (!validBitNodes.includes(newBitNode)) {
+    throw new Error(`Invalid BitNode: ${newBitNode}.`);
+  }
   // We must kill all scripts before setting up BitNode data and performing the prestige.
   prestigeWorkerScripts();
 

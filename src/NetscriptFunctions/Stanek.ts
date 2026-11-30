@@ -1,7 +1,7 @@
 import { Player } from "@player";
 import { AugmentationName, FactionName } from "@enums";
 
-import { canAcceptStaneksGift, staneksGift } from "../CotMG/Helper";
+import { canAcceptStaneksGift, normalizeFragmentRotation, staneksGift } from "../CotMG/Helper";
 import { Fragments, FragmentById } from "../CotMG/Fragment";
 import { FragmentTypeEnum } from "../CotMG/FragmentType";
 
@@ -13,6 +13,12 @@ import { Factions } from "../Faction/Factions";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import { getCoreBonus } from "../Server/ServerHelpers";
 
+export const getValidFragmentRotation = (ctx: NetscriptContext, _rotation: unknown): number => {
+  const rotation = helpers.nonNegativeInteger(ctx, "rotation", _rotation);
+
+  return normalizeFragmentRotation(rotation);
+};
+
 export function NetscriptStanek(): InternalAPI<IStanek> {
   function checkStanekAPIAccess(ctx: NetscriptContext): void {
     if (!Player.hasAugmentation(AugmentationName.StaneksGift1, true)) {
@@ -21,15 +27,15 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
   }
 
   return {
-    giftWidth: (ctx) => () => {
+    giftWidth: (ctx) => {
       checkStanekAPIAccess(ctx);
       return staneksGift.width();
     },
-    giftHeight: (ctx) => () => {
+    giftHeight: (ctx) => {
       checkStanekAPIAccess(ctx);
       return staneksGift.height();
     },
-    chargeFragment: (ctx) => (_rootX, _rootY) => {
+    chargeFragment: (ctx, _rootX, _rootY) => {
       //Get the fragment object using the given coordinates
       const rootX = helpers.number(ctx, "rootX", _rootX);
       const rootY = helpers.number(ctx, "rootY", _rootY);
@@ -55,12 +61,12 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
         return Promise.resolve();
       });
     },
-    fragmentDefinitions: (ctx) => () => {
+    fragmentDefinitions: (ctx) => {
       checkStanekAPIAccess(ctx);
       helpers.log(ctx, () => `Returned ${Fragments.length} fragments`);
       return Fragments.map((f) => f.copy());
     },
-    activeFragments: (ctx) => () => {
+    activeFragments: (ctx) => {
       checkStanekAPIAccess(ctx);
       helpers.log(ctx, () => `Returned ${staneksGift.fragments.length} fragments`);
       return staneksGift.fragments.map((activeFragment) => {
@@ -71,15 +77,15 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
         };
       }) satisfies ReturnType<IStanek["activeFragments"]>;
     },
-    clearGift: (ctx) => () => {
+    clearGift: (ctx) => {
       checkStanekAPIAccess(ctx);
       helpers.log(ctx, () => `Cleared Stanek's Gift.`);
       staneksGift.clear();
     },
-    canPlaceFragment: (ctx) => (_rootX, _rootY, _rotation, _fragmentId) => {
+    canPlaceFragment: (ctx, _rootX, _rootY, _rotation, _fragmentId) => {
       const rootX = helpers.number(ctx, "rootX", _rootX);
       const rootY = helpers.number(ctx, "rootY", _rootY);
-      const rotation = helpers.number(ctx, "rotation", _rotation);
+      const rotation = getValidFragmentRotation(ctx, _rotation);
       const fragmentId = helpers.number(ctx, "fragmentId", _fragmentId);
       checkStanekAPIAccess(ctx);
       const fragment = FragmentById(fragmentId);
@@ -87,17 +93,17 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       const can = staneksGift.canPlace(rootX, rootY, rotation, fragment);
       return can;
     },
-    placeFragment: (ctx) => (_rootX, _rootY, _rotation, _fragmentId) => {
+    placeFragment: (ctx, _rootX, _rootY, _rotation, _fragmentId) => {
       const rootX = helpers.number(ctx, "rootX", _rootX);
       const rootY = helpers.number(ctx, "rootY", _rootY);
-      const rotation = helpers.number(ctx, "rotation", _rotation);
+      const rotation = getValidFragmentRotation(ctx, _rotation);
       const fragmentId = helpers.number(ctx, "fragmentId", _fragmentId);
       checkStanekAPIAccess(ctx);
       const fragment = FragmentById(fragmentId);
       if (!fragment) throw helpers.errorMessage(ctx, `Invalid fragment id: ${fragmentId}`);
       return staneksGift.place(rootX, rootY, rotation, fragment);
     },
-    getFragment: (ctx) => (_rootX, _rootY) => {
+    getFragment: (ctx, _rootX, _rootY) => {
       const rootX = helpers.number(ctx, "rootX", _rootX);
       const rootY = helpers.number(ctx, "rootY", _rootY);
       checkStanekAPIAccess(ctx);
@@ -111,18 +117,23 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       }
       return undefined;
     },
-    removeFragment: (ctx) => (_rootX, _rootY) => {
+    removeFragment: (ctx, _rootX, _rootY) => {
       const rootX = helpers.number(ctx, "rootX", _rootX);
       const rootY = helpers.number(ctx, "rootY", _rootY);
       checkStanekAPIAccess(ctx);
       return staneksGift.delete(rootX, rootY);
     },
-    acceptGift: (ctx) => () => {
+    acceptGift: (ctx) => {
       const cotmgFaction = Factions[FactionName.ChurchOfTheMachineGod];
+      // Return early if the player is already a member
+      if (cotmgFaction.isMember && Player.hasAugmentation(AugmentationName.StaneksGift1, true)) {
+        helpers.log(ctx, () => `You are already a member of ${FactionName.ChurchOfTheMachineGod}.`);
+        return true;
+      }
       // Check if the player is eligible to join the church
       const checkResult = canAcceptStaneksGift();
       if (checkResult.success) {
-        // Join the CotMG factionn
+        // Join the CotMG faction
         joinFaction(cotmgFaction);
         // Install the first Stanek aug
         applyAugmentation({ name: AugmentationName.StaneksGift1, level: 1 });
