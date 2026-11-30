@@ -375,21 +375,22 @@ export function CharacterStats(): React.ReactElement {
             <MultiplierTable
               rows={[
                 {
-                  mult: "Hacking Chance",
-                  value: Player.mults.hacking_chance,
-                },
-                {
                   mult: "Hacking Speed",
                   value: Player.mults.hacking_speed,
                   effValue: Player.mults.hacking_speed * currentNodeMults.HackingSpeedMultiplier,
+                  tooltipText: "Affects hack(), grow() and weaken()",
                 },
                 {
-                  mult: "Hacking Money",
+                  mult: "Hack Success Chance",
+                  value: Player.mults.hacking_chance,
+                },
+                {
+                  mult: "Hack Power",
                   value: Player.mults.hacking_money,
                   effValue: Player.mults.hacking_money * currentNodeMults.ScriptHackMoney,
                 },
                 {
-                  mult: "Hacking Growth",
+                  mult: "Grow Power",
                   value: Player.mults.hacking_grow,
                   effValue: Player.mults.hacking_grow * currentNodeMults.ServerGrowthRate,
                 },
@@ -576,7 +577,7 @@ export function CharacterStats(): React.ReactElement {
                     value: Player.mults.bladeburner_stamina_gain,
                   },
                   {
-                    mult: "Bladeburner Field Analysis",
+                    mult: "Bladeburner Field Analysis Effectiveness",
                     value: Player.mults.bladeburner_analysis,
                   },
                 ]}
