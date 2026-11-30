@@ -233,6 +233,7 @@
 - Include Darknet money in the stats affected by accepting Stanek's gift (#3222) (@gmcew)
 
 ### SPOILER CHANGES - DOCUMENTATION
+
 - Fix incorrect namespace for getCheatSuccessChance in several function descriptions (#2810) (@Berdes)
 - Mention b1t_flum3.exe in BitNode docs (#2839) (@catloversg)
 - Clarify ns.singularity.getOwnedSourceFiles (#2880) (@catloversg)
@@ -249,6 +250,7 @@
 - Clarify which servers can be connected to via "connect" CLI and API (#3242) (@catloversg)
 
 ### CODEBASE/REFACTOR/WORKFLOW/JEST/TOOL/DEPS
+
 - Update dependencies (#2785) (@catloversg)
 - Update swc (#2794) (@catloversg)
 - DEVMENU: Add tool to set SF12 level (#2814) (@catloversg)
