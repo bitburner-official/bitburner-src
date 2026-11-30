@@ -6,8 +6,8 @@ import { tryGeneratingRandomContract } from "./CodingContract/ContractGenerator"
 import { CONSTANTS } from "./Constants";
 import { Factions } from "./Faction/Factions";
 import { staneksGift } from "./CotMG/Helper";
-import { processPassiveFactionRepGain, inviteToFaction } from "./Faction/FactionHelpers";
-import { Router } from "./ui/GameRoot";
+import { processPassiveFactionRepGain, processFactionInvitations } from "./Faction/FactionHelpers";
+import { Router } from "./ui/Router";
 import "./PersonObjects/Player/PlayerObject"; // For side-effect of creating Player
 
 import {
@@ -20,12 +20,16 @@ import { iTutorialStart } from "./InteractiveTutorial";
 import { checkForMessagesToSend } from "./Message/MessageHelpers";
 import { loadAllRunningScripts, updateOnlineScriptTimes } from "./NetscriptWorker";
 import { Player } from "@player";
-import { saveObject, loadGame } from "./SaveObject";
+import { saveGame, loadGame } from "./SaveObject";
 import { GetAllServers } from "./Server/AllServers";
 import { Settings } from "./Settings/Settings";
 import { FormatsNeedToChange } from "./ui/formatNumber";
-import { canAccessStockMarket, initSymbolToStockMap, processStockPrices } from "./StockMarket/StockMarket";
-import { Terminal } from "./Terminal";
+import {
+  canAccessStockMarket,
+  initSymbolToStockMap,
+  isStockMarketInitialized,
+  processStockPrices,
+} from "./StockMarket/StockMarket";
 
 import { Money } from "./ui/React/Money";
 import { Hashes } from "./ui/React/Hashes";
@@ -44,7 +48,7 @@ import { Button, Typography } from "@mui/material";
 import { SnackbarEvents } from "./ui/React/Snackbar";
 import { SaveData } from "./types";
 import { Go } from "./Go/Go";
-import { EventEmitter } from "./utils/EventEmitter";
+import { GameCycleEvents } from "./GameCycleEvents";
 import { Companies } from "./Company/Companies";
 import { resetGoPromises } from "./Go/boardAnalysis/goAI";
 import { getRecordEntries } from "./Types/Record";
@@ -53,6 +57,7 @@ import { processDarknet } from "./DarkNet/controllers/NetworkMovement";
 import { hasDarknetAccess } from "./DarkNet/utils/darknetAuthUtils";
 import { initForeignServers } from "./Server/ServerHelpers";
 import { apr1 } from "./Terminal/commands/apr1";
+import { LastExportBonus } from "./ExportBonus";
 
 declare global {
   // This property is only available in the dev build
@@ -62,16 +67,10 @@ declare global {
     GetAllServers: typeof GetAllServers;
     Factions: typeof Factions;
     Companies: typeof Companies;
-    SaveObject: {
-      saveObject: typeof saveObject;
-      loadGame: typeof loadGame;
-    };
   };
   // eslint-disable-next-line no-var
   var openDevMenu: () => void;
 }
-
-export const GameCycleEvents = new EventEmitter<[]>();
 
 /** Game engine. Handles the main game loop. */
 const Engine = {
@@ -92,8 +91,6 @@ const Engine = {
     Player.totalPlaytime += time;
     Player.playtimeSinceLastAug += time;
     Player.playtimeSinceLastBitnode += time;
-
-    Terminal.process(numCycles);
 
     Player.processWork(numCycles);
 
@@ -145,18 +142,13 @@ const Engine = {
    */
   Counters: {
     autoSaveCounter: 300,
-    updateSkillLevelsCounter: 10,
-    updateDisplays: 3,
-    updateDisplaysLong: 15,
-    updateActiveScriptsDisplay: 5,
-    createProgramNotifications: 10,
-    augmentationsNotifications: 10,
     checkFactionInvitations: 10,
     passiveFactionGrowth: 5,
     messages: 150,
-    mechanicProcess: 5, // Process Bladeburner
+    bladeburnerProcess: 5,
     contractGeneration: 3000, // Generate Coding Contracts
     achievementsCounter: 5, // Check if we have new achievements
+    exportSaveData: 18000,
   },
 
   decrementAllCounters: function (numCycles = 1) {
@@ -175,10 +167,7 @@ const Engine = {
    */
   checkCounters: function () {
     if (Engine.Counters.checkFactionInvitations <= 0) {
-      const invitedFactions = Player.checkForFactionInvitations();
-      for (const invitedFaction of invitedFactions) {
-        inviteToFaction(invitedFaction);
-      }
+      processFactionInvitations();
       Engine.Counters.checkFactionInvitations = 10;
     }
 
@@ -196,7 +185,7 @@ const Engine = {
         Engine.Counters.messages = 150;
       }
     }
-    if (Engine.Counters.mechanicProcess <= 0) {
+    if (Engine.Counters.bladeburnerProcess <= 0) {
       if (Player.bladeburner) {
         try {
           Player.bladeburner.process();
@@ -204,7 +193,7 @@ const Engine = {
           exceptionAlert(e, true);
         }
       }
-      Engine.Counters.mechanicProcess = 5;
+      Engine.Counters.bladeburnerProcess = 5;
     }
 
     if (Engine.Counters.contractGeneration <= 0) {
@@ -215,6 +204,17 @@ const Engine = {
     if (Engine.Counters.achievementsCounter <= 0) {
       calculateAchievements();
       Engine.Counters.achievementsCounter = 5;
+    }
+
+    if (Engine.Counters.exportSaveData <= 0) {
+      if (
+        LastExportBonus < Date.now() - 86400000 &&
+        Settings.EnableSaveDataBackupReminder &&
+        Player.totalPlaytime >= 86400000
+      ) {
+        SnackbarEvents.emit("You have not backed up your save data for over 24 hours!", ToastVariant.WARNING, 30000);
+      }
+      Engine.Counters.exportSaveData = 18000;
     }
 
     // This **MUST** remain the last block in the function!
@@ -231,7 +231,7 @@ const Engine = {
         Engine.Counters.autoSaveCounter = 60 * 5; // Let's check back in a bit
       } else {
         Engine.Counters.autoSaveCounter = Settings.AutosaveInterval * 5;
-        saveObject.saveGame(!Settings.SuppressSavedGameToast).catch((error) => console.error(error));
+        saveGame(!Settings.SuppressSavedGameToast).catch((error) => console.error(error));
       }
     }
   },
@@ -247,7 +247,7 @@ const Engine = {
     if (saveData !== undefined && (await loadGame(saveData))) {
       FormatsNeedToChange.emit();
       initBitNodeMultipliers();
-      if (canAccessStockMarket()) {
+      if (isStockMarketInitialized()) {
         initSymbolToStockMap();
       }
 
@@ -278,7 +278,7 @@ const Engine = {
 
       // Process offline progress
       if (Player.currentWork !== null) {
-        Player.focus = true;
+        Player.focus = !Settings.SuppressLoadPopups;
         Player.processWork(numCyclesOffline);
       } else if (Player.bitNodeN !== 2) {
         for (let i = 0; i < Player.factions.length; i++) {
@@ -353,30 +353,32 @@ const Engine = {
       Player.lastUpdate = Engine._lastUpdate;
       Engine.start(); // Run main game loop and Scripts loop
       const timeOfflineString = convertTimeMsToTimeElapsedString(time);
-      setTimeout(
-        () =>
-          AlertEvents.emit(
-            <>
-              <Typography>Offline for {timeOfflineString}. While you were offline:</Typography>
-              <ul>
-                <li>
-                  <Typography>
-                    Your scripts generated <Money money={offlineHackingIncome} />
-                  </Typography>
-                </li>
-                <li>
-                  <Typography>Your Hacknet Nodes generated {hacknetProdInfo}</Typography>
-                </li>
-                <li>
-                  <Typography>
-                    You gained <Reputation reputation={offlineReputation} /> reputation divided amongst your factions
-                  </Typography>
-                </li>
-              </ul>
-            </>,
-          ),
-        250,
-      );
+      if (!Settings.SuppressLoadPopups) {
+        setTimeout(
+          () =>
+            AlertEvents.emit(
+              <>
+                <Typography>Offline for {timeOfflineString}. While you were offline:</Typography>
+                <ul>
+                  <li>
+                    <Typography>
+                      Your scripts generated <Money money={offlineHackingIncome} />
+                    </Typography>
+                  </li>
+                  <li>
+                    <Typography>Your Hacknet Nodes generated {hacknetProdInfo}</Typography>
+                  </li>
+                  <li>
+                    <Typography>
+                      You gained <Reputation reputation={offlineReputation} /> reputation divided amongst your factions
+                    </Typography>
+                  </li>
+                </ul>
+              </>,
+            ),
+          250,
+        );
+      }
     } else {
       // No save found, start new game
       FormatsNeedToChange.emit();
@@ -402,11 +404,6 @@ const Engine = {
         // Manipulate data of Factions and Companies
         Factions: Factions,
         Companies: Companies,
-        // saveObject and loadGame can be used to create a custom save/load tool
-        SaveObject: {
-          saveObject: saveObject,
-          loadGame: loadGame,
-        },
       };
     }
     globalThis.openDevMenu = () => apr1();

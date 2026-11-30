@@ -213,7 +213,7 @@ export function TerminalInput(): React.ReactElement {
         return;
       }
       if (Terminal.action !== null && event.key === KEY.C && event.ctrlKey) {
-        Terminal.finishAction(true);
+        Terminal.action.cancel();
         return;
       }
       const ref = terminalInput.current;
@@ -235,7 +235,9 @@ export function TerminalInput(): React.ReactElement {
     return () => document.removeEventListener("keydown", keyDown);
   }, []);
 
-  async function onKeyDown(event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): Promise<void> {
+  async function handleTerminalInputKeyDown(
+    event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ): Promise<void> {
     const ref = terminalInput.current;
 
     // Run command or insert newline
@@ -244,7 +246,7 @@ export function TerminalInput(): React.ReactElement {
       const command = searchResults.length ? searchResults[searchResultsIndex] : value;
       Terminal.print(`[${Player.getCurrentServer().hostname} /${Terminal.cwd()}]> ${command}`);
       if (command) {
-        Terminal.executeCommands(command);
+        void Terminal.executeCommands(command); // Async function, errors will hit the uncaught handler
         saveValue("");
         resetSearch();
       }
@@ -460,9 +462,9 @@ export function TerminalInput(): React.ReactElement {
             resetSearch();
           },
           onKeyDown: (event) => {
-            onKeyDown(event).catch((error) => {
-              console.error(error);
-            });
+            // Intentionally unawaited and without a catch handler. Errors and promise rejections are handled by the
+            // global unhandledrejection handler.
+            void handleTerminalInputKeyDown(event);
           },
         }}
       ></TextField>

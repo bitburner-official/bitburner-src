@@ -34,6 +34,7 @@ import { getDarkscapeNavigator } from "./DarkNet/effects/effects";
 import { CodingContractEventEmitter } from "./CodingContract/CodingContractEventEmitter";
 import { showLiterature } from "./Literature/LiteratureHelpers";
 import { prestigeDarknetState } from "./DarkNet/models/DarknetState";
+import { Settings } from "./Settings/Settings";
 
 const BitNode8StartingMoney = 250e6;
 function delayedDialog(message: string, canBeDismissedEasily = true) {
@@ -106,10 +107,7 @@ export function prestigeAugmentation(): void {
   for (const faction of Object.values(Factions)) faction.prestigeAugmentation();
 
   // Stop a Terminal action if there is one.
-  if (Terminal.action !== null) {
-    Terminal.finishAction(true);
-  }
-  Terminal.clear();
+  Terminal.prestige();
   LogBoxClearEvents.emit();
 
   // Close coding contract modal
@@ -169,6 +167,8 @@ export function prestigeAugmentation(): void {
   // Reset Stock market
   if (canAccessStockMarket()) {
     initStockMarket();
+  } else {
+    deleteStockMarket();
   }
 
   // Red Pill
@@ -212,10 +212,7 @@ export function prestigeSourceFile(isFlume: boolean): void {
   const homeComp = Player.getHomeComputer();
 
   // Stop a Terminal action if there is one.
-  if (Terminal.action !== null) {
-    Terminal.finishAction(true);
-  }
-  Terminal.clear();
+  Terminal.prestige();
   LogBoxClearEvents.emit();
 
   // Close coding contract modal
@@ -255,11 +252,6 @@ export function prestigeSourceFile(isFlume: boolean): void {
   // Reset favor for Companies and Factions
   for (const company of Object.values(Companies)) company.prestigeSourceFile();
   for (const faction of Object.values(Factions)) faction.prestigeSourceFile();
-
-  // Stop a Terminal action if there is one
-  if (Terminal.action !== null) {
-    Terminal.finishAction(true);
-  }
 
   // Give levels of NeuroFluxGovernor for Source-File 12. Must be done here before Augmentations are recalculated
   if (Player.activeSourceFileLvl(12) > 0) {
@@ -316,7 +308,7 @@ export function prestigeSourceFile(isFlume: boolean): void {
   }
 
   // BitNode 12: The Recursion
-  if (Player.bitNodeN === 12 && Player.sourceFileLvl(12) > 100) {
+  if (Player.bitNodeN === 12 && Player.sourceFileLvl(12) > 100 && !Settings.SuppressLoadPopups) {
     delayedDialog("Saynt_Garmo is watching you");
   }
 

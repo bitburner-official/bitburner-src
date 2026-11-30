@@ -376,7 +376,9 @@ Darknet formulas
 
 </td><td>
 
-Instability of the darknet caused by excessive backdoor-ing of servers.
+Instability penalties caused by excessive backdoor installations on the darknet.
+
+Backdoors on stationary servers are not factored for penalty calculations.
 
 
 </td></tr>
@@ -399,6 +401,17 @@ Details about a darknet server
 </td><td>
 
 Corporation division
+
+
+</td></tr>
+<tr><td>
+
+[EditorOptions](./bitburner.editoroptions.md)
+
+
+</td><td>
+
+Options for opening the code editor
 
 
 </td></tr>
@@ -655,7 +668,7 @@ Tools to analyze the IPvGO subnet.
 
 </td><td>
 
-Illicit and dangerous IPvGO tools. Not for the faint of heart. Requires Source-File 14.2 to use.
+Illicit and dangerous IPvGO tools. Not for the faint of heart.
 
 
 </td></tr>
@@ -809,7 +822,7 @@ Hacknet Server formulas
 
 </td><td>
 
-Options to change the behavior of [heartbleed](./bitburner.darknet.heartbleed.md) API.
+Options to change the behavior of [heartbleed()](./bitburner.darknet.heartbleed.md) API.
 
 
 </td></tr>
@@ -1002,6 +1015,8 @@ Player must have at least this much money.
 
 Object representing a port. A port is a serialized queue.
 
+All methods in this interface can be used while the ns instance is "busy" (they avoid the concurrency check), or even when it is dead.
+
 
 </td></tr>
 <tr><td>
@@ -1125,6 +1140,17 @@ Base interface of all player tasks.
 </td></tr>
 <tr><td>
 
+[Port](./bitburner.port.md)
+
+
+</td><td>
+
+Port API
+
+
+</td></tr>
+<tr><td>
+
 [ProcessInfo](./bitburner.processinfo.md)
 
 
@@ -1216,6 +1242,16 @@ Various info about resets
 </td><td>
 
 A server. Not all servers have all of these properties - optional properties are missing on certain servers.
+
+
+</td></tr>
+<tr><td>
+
+[SimpleOpponentStats](./bitburner.simpleopponentstats.md)
+
+
+</td><td>
+
 
 
 </td></tr>
@@ -1727,6 +1763,16 @@ Skill names type of Bladeburner
 </td></tr>
 <tr><td>
 
+[CacheReward](./bitburner.cachereward.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
 [CityName](./bitburner.cityname.md)
 
 
@@ -1783,6 +1829,7 @@ Names of all cities
 
 </td><td>
 
+This is a map of contract types to their input and answer data types. The key is the contract type. The value is a tuple containing the input and answer data types.
 
 
 </td></tr>
@@ -1952,7 +1999,7 @@ Errors:
 
 - NotFound: The API requires a specific resource (e.g., an exe file), but it does not exist on the server.
 
-- RequestTimeOut: The request failed (though the password may or may not have been correct). Caused by network instability.
+- RequestTimeOut: The request failed (though the password may or may not have been correct). Caused by [Darknet Instability](./bitburner.darknet.getdarknetinstability.md) penalties.
 
 - ServiceUnavailable: The server is offline.
 
@@ -2053,6 +2100,46 @@ Warning: Spoiler ahead. This enum contains names of \*\*all\*\* factions. If you
 </td></tr>
 <tr><td>
 
+[GangMemberUpgradeName](./bitburner.gangmemberupgradename.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[GangMemberUpgradeNameEnumType](./bitburner.gangmemberupgradenameenumtype.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[GangTaskName](./bitburner.gangtaskname.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[GangTaskNameEnumType](./bitburner.gangtasknameenumtype.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
 [GoOpponent](./bitburner.goopponent.md)
 
 
@@ -2105,6 +2192,16 @@ Locations of gym
 <tr><td>
 
 [HacknetServerHashUpgrade](./bitburner.hacknetserverhashupgrade.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[HacknetServerHashUpgradeEnumType](./bitburner.hacknetserverhashupgradeenumtype.md)
 
 
 </td><td>
@@ -2280,16 +2377,6 @@ Use React.createElement to make the ReactElement type, see [creating an element 
 <tr><td>
 
 [ScriptArg](./bitburner.scriptarg.md)
-
-
-</td><td>
-
-
-
-</td></tr>
-<tr><td>
-
-[SimpleOpponentStats](./bitburner.simpleopponentstats.md)
 
 
 </td><td>

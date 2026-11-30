@@ -1,15 +1,21 @@
 import { Settings } from "./Settings/Settings";
-import { NetscriptPort } from "@nsdefs";
-import { NetscriptPorts } from "./NetscriptWorker";
-import { PositiveInteger } from "./types";
+import type { NetscriptPort } from "@nsdefs";
+import type { PositiveInteger } from "./types";
+import { deprecationWarning } from "./utils/DeprecationHelper";
 
 type Resolver = () => void;
 const emptyPortData = "NULL PORT DATA";
 /** The object property is for typechecking and is not present at runtime */
 export type PortNumber = PositiveInteger & { __PortNumber: true };
 
+export const NetscriptPorts = new Map<PortNumber, Port>();
+
 function isObjectLike(value: unknown): value is object {
   return (typeof value === "object" && value !== null) || typeof value === "function";
+}
+
+function isSymbol(value: unknown): value is symbol {
+  return typeof value === "symbol";
 }
 
 /** Gets the numbered port, initializing it if it doesn't already exist.
@@ -28,7 +34,7 @@ export class Port {
   promise: Promise<void> | null = null;
   add(data: unknown) {
     let value = data;
-    if (isObjectLike(data)) {
+    if (isObjectLike(data) || isSymbol(data)) {
       try {
         value = structuredClone(data);
       } catch (ex) {
@@ -54,7 +60,6 @@ export class PortHandle implements NetscriptPort {
 
   write(value: unknown): unknown {
     const port = getPort(this.n);
-    // Primitives don't need to be cloned.
     port.add(value);
     if (port.data.length > Settings.MaxPortCapacity) return port.data.shift();
     return null;
@@ -63,7 +68,6 @@ export class PortHandle implements NetscriptPort {
   tryWrite(value: unknown): boolean {
     const port = getPort(this.n);
     if (port.data.length >= Settings.MaxPortCapacity) return false;
-    // Primitives don't need to be cloned.
     port.add(value);
     return true;
   }
@@ -90,12 +94,22 @@ export class PortHandle implements NetscriptPort {
   }
 
   full(): boolean {
+    deprecationWarning("portHandle.full", "Use portHandle.isFull instead.");
+    return this.isFull();
+  }
+
+  isFull(): boolean {
     const port = NetscriptPorts.get(this.n);
     if (!port) return false;
     return port.data.length >= Settings.MaxPortCapacity;
   }
 
   empty(): boolean {
+    deprecationWarning("portHandle.empty", "Use portHandle.isEmpty instead.");
+    return this.isEmpty();
+  }
+
+  isEmpty(): boolean {
     const port = NetscriptPorts.get(this.n);
     if (!port) return true;
     return port.data.length === 0;

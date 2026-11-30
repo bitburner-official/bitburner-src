@@ -7,22 +7,23 @@ import {
   handleLabyrinthPassword,
   labData,
 } from "../../../src/DarkNet/effects/labyrinth";
-import { initGameEnvironment, setupBasicTestingEnvironment } from "../Utilities";
+import { fixDoImportIssue, getNS, initGameEnvironment, setupBasicTestingEnvironment } from "../Utilities";
 import { getDarkscapeNavigator } from "../../../src/DarkNet/effects/effects";
 import { Player } from "@player";
-import { DarknetState } from "../../../src/DarkNet/models/DarknetState";
-import { populateDarknet } from "../../../src/DarkNet/controllers/NetworkGenerator";
+import { clearDarknet, populateDarknet } from "../../../src/DarkNet/controllers/NetworkGenerator";
 import { SpecialServers } from "../../../src/Server/data/SpecialServers";
-import { MAX_NET_DEPTH, NET_WIDTH } from "../../../src/DarkNet/Enums";
-import type { DarknetServer } from "../../../src/Server/DarknetServer";
 import { PlayerOwnedAugmentation } from "../../../src/Augmentation/PlayerOwnedAugmentation";
 import { AugmentationName } from "@enums";
 import { getAuthResult } from "../../../src/DarkNet/effects/authentication";
 import { getMostRecentAuthLog } from "../../../src/DarkNet/models/packetSniffing";
+import { applyAugmentation } from "../../../src/Augmentation/AugmentationHelpers";
+import { DarknetState } from "../../../src/DarkNet/models/DarknetState";
+
+fixDoImportIssue();
 
 beforeAll(() => {
   initGameEnvironment();
-  setupBasicTestingEnvironment({ purchasePServer: true, purchaseHacknetServer: true });
+  setupBasicTestingEnvironment({ purchaseCloudServer: true, purchaseHacknetServer: true });
   getDarkscapeNavigator();
   Player.gainCharismaExp(1e100);
 });
@@ -37,14 +38,12 @@ const setupBN15Environment = (labAugCount: number) => {
     AugmentationName.TheRedPill,
     AugmentationName.TheLaw,
     AugmentationName.TheSword,
-    AugmentationName.NeuroFluxGovernor,
+    AugmentationName.TheThread,
   ];
 
   Player.augmentations = augs.slice(0, labAugCount).map((aug) => new PlayerOwnedAugmentation(aug));
 
-  DarknetState.Network = new Array(MAX_NET_DEPTH)
-    .fill(null)
-    .map(() => new Array<DarknetServer | null>(NET_WIDTH).fill(null));
+  clearDarknet();
   populateDarknet();
 };
 
@@ -66,10 +65,37 @@ const setupNonBN15Environment = (labAugCount: number, hasSf15 = false, allowTRPI
     Player.augmentations.push(new PlayerOwnedAugmentation(augs[i]));
   }
 
-  DarknetState.Network = new Array(MAX_NET_DEPTH)
-    .fill(null)
-    .map(() => new Array<DarknetServer | null>(NET_WIDTH).fill(null));
+  clearDarknet();
   populateDarknet();
+};
+
+const isMazeSolvable = (maze: string[]): boolean => {
+  const height = maze.length;
+  const width = maze[0].length;
+  const endX = width - 2;
+  const endY = height - 2;
+  const visited = Array.from({ length: height }, () => new Array<boolean>(width).fill(false));
+  visited[1][1] = true;
+  const roomQueue: Array<[number, number]> = [[1, 1]];
+  const directions: Array<[number, number]> = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ];
+  for (const [x, y] of roomQueue) {
+    if (x === endX && y === endY) return true;
+    for (const [dx, dy] of directions) {
+      const newX = x + dx;
+      const newY = y + dy;
+      if (newX < 0 || newX >= width || newY < 0 || newY >= height) continue;
+      if (visited[newY][newX]) continue;
+      if (maze[newY][newX] !== " ") continue;
+      visited[newY][newX] = true;
+      roomQueue.push([newX, newY]);
+    }
+  }
+  return false;
 };
 
 describe("Labyrinth Tests", () => {
@@ -93,6 +119,47 @@ describe("Labyrinth Tests", () => {
 
     expect(maze).toHaveLength(height + 1);
     expect(maze[0]).toHaveLength(width - 1);
+  });
+
+  it.each([
+    [10, 10],
+    [20, 14],
+    [30, 20],
+    [40, 26],
+    [60, 40],
+    [100, 80],
+    [900, 800],
+  ])("generates solvable %ix%i mazes with paths only on valid cells", (width, height) => {
+    for (let trial = 0; trial < 10; trial++) {
+      const maze = generateMaze(width, height);
+      const hasInvalidPaths = maze.some((row, y) =>
+        row.split("").some((cell, x) => cell === " " && x % 2 === 0 && y % 2 === 0),
+      );
+      expect(hasInvalidPaths).toBe(false);
+      expect(isMazeSolvable(maze)).toBe(true);
+    }
+  });
+
+  it("should grow the maze size with each additional Thread aug stack", () => {
+    const sizesByLevel: Array<{ level: number; width: number; height: number }> = [];
+    for (const level of [0, 1, 3, 7, 15, 21, 34]) {
+      setupBN15Environment(7);
+      if (level > 0) {
+        const threadAug = new PlayerOwnedAugmentation(AugmentationName.TheThread);
+        threadAug.level = level;
+        Player.augmentations.push(threadAug);
+      }
+      DarknetState.labyrinth = null;
+      DarknetState.labEndpoint = null;
+
+      const maze = getLabMaze();
+      sizesByLevel.push({ level, width: maze[0].length, height: maze.length });
+    }
+
+    for (let i = 1; i < sizesByLevel.length; i++) {
+      expect(sizesByLevel[i].width).toBeGreaterThan(sizesByLevel[i - 1].width);
+      expect(sizesByLevel[i].height).toBeGreaterThan(sizesByLevel[i - 1].height);
+    }
   });
 
   it("should accept basic commands", () => {
@@ -229,7 +296,7 @@ describe("Labyrinth Tests", () => {
       expect(labDetails.name).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.hostname).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.requiredCharismaSkill).toEqual(labData[SpecialServers.BonusLab].cha);
-      expect(getLabAugReward()).toEqual(AugmentationName.NeuroFluxGovernor);
+      expect(getLabAugReward()).toEqual(AugmentationName.TheThread);
     });
     it("should attach bonus lab if the player has SF15 access and final lab aug", () => {
       setupNonBN15Environment(6, true, true);
@@ -247,7 +314,7 @@ describe("Labyrinth Tests", () => {
       expect(labDetails.name).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.hostname).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.requiredCharismaSkill).toEqual(labData[SpecialServers.BonusLab].cha);
-      expect(getLabAugReward()).toEqual(AugmentationName.NeuroFluxGovernor);
+      expect(getLabAugReward()).toEqual(AugmentationName.TheThread);
     });
   });
 
@@ -322,7 +389,44 @@ describe("Labyrinth Tests", () => {
       expect(labDetails.name).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.hostname).toEqual(SpecialServers.BonusLab);
       expect(labDetails.lab?.requiredCharismaSkill).toEqual(labData[SpecialServers.BonusLab].cha);
-      expect(getLabAugReward()).toEqual(AugmentationName.NeuroFluxGovernor);
+      expect(getLabAugReward()).toEqual(AugmentationName.TheThread);
+    });
+  });
+
+  describe("current lab progression", () => {
+    it("should return the current lab's info via ns.dnet.getServerDetails", () => {
+      setupBN15Environment(0);
+      const currentLabName = getLabyrinthDetails().name;
+      expect(currentLabName).toEqual(SpecialServers.NormalLab);
+
+      const ns = getNS(SpecialServers.Home);
+      const serverDetails = ns.dnet.getServerDetails(currentLabName);
+
+      expect(serverDetails.isOnline).toBe(true);
+      expect(serverDetails.requiredCharismaSkill).toEqual(labData[SpecialServers.NormalLab].cha);
+      expect(serverDetails.depth).toEqual(labData[SpecialServers.NormalLab].depth);
+    });
+
+    it("should not return other lab's info via ns.dnet.getServerDetails", () => {
+      setupBN15Environment(0);
+      const currentLabName = getLabyrinthDetails().name;
+      expect(currentLabName).toEqual(SpecialServers.NormalLab);
+
+      const ns = getNS(SpecialServers.Home);
+      expect(() => ns.dnet.getServerDetails(SpecialServers.CruelLab)).toThrow("Invalid host: 'cru3l_l4byr1nth'");
+    });
+
+    it("should not change the current lab when queueing a lab aug, only when installing it", () => {
+      setupBN15Environment(0);
+      expect(getLabyrinthDetails().name).toEqual(SpecialServers.NormalLab);
+
+      const queuedAug = new PlayerOwnedAugmentation(AugmentationName.TheBrokenWings);
+      Player.queuedAugmentations.push(queuedAug);
+      expect(getLabyrinthDetails().name).toEqual(SpecialServers.NormalLab);
+
+      applyAugmentation(queuedAug);
+      Player.queuedAugmentations = [];
+      expect(getLabyrinthDetails().name).toEqual(SpecialServers.CruelLab);
     });
   });
 });

@@ -229,6 +229,7 @@ import nsDoc_bitburner_bladeburnerrankrequirement_type_md from "../../markdown/b
 import nsDoc_bitburner_bladeburnerskillname_md from "../../markdown/bitburner.bladeburnerskillname.md?raw";
 import nsDoc_bitburner_bladeburnerskillnameenumtype_md from "../../markdown/bitburner.bladeburnerskillnameenumtype.md?raw";
 import nsDoc_bitburner_cacheresult_md from "../../markdown/bitburner.cacheresult.md?raw";
+import nsDoc_bitburner_cachereward_md from "../../markdown/bitburner.cachereward.md?raw";
 import nsDoc_bitburner_cityname_md from "../../markdown/bitburner.cityname.md?raw";
 import nsDoc_bitburner_citynameenumtype_md from "../../markdown/bitburner.citynameenumtype.md?raw";
 import nsDoc_bitburner_cityrequirement_city_md from "../../markdown/bitburner.cityrequirement.city.md?raw";
@@ -425,6 +426,7 @@ import nsDoc_bitburner_crimetask_type_md from "../../markdown/bitburner.crimetas
 import nsDoc_bitburner_crimetype_md from "../../markdown/bitburner.crimetype.md?raw";
 import nsDoc_bitburner_darknet_authenticate_md from "../../markdown/bitburner.darknet.authenticate.md?raw";
 import nsDoc_bitburner_darknet_connecttosession_md from "../../markdown/bitburner.darknet.connecttosession.md?raw";
+import nsDoc_bitburner_darknet_freezeserver_md from "../../markdown/bitburner.darknet.freezeserver.md?raw";
 import nsDoc_bitburner_darknet_getblockedram_md from "../../markdown/bitburner.darknet.getblockedram.md?raw";
 import nsDoc_bitburner_darknet_getdarknetinstability_md from "../../markdown/bitburner.darknet.getdarknetinstability.md?raw";
 import nsDoc_bitburner_darknet_getdepth_md from "../../markdown/bitburner.darknet.getdepth.md?raw";
@@ -447,6 +449,7 @@ import nsDoc_bitburner_darknet_promotestock_md from "../../markdown/bitburner.da
 import nsDoc_bitburner_darknet_setstasislink_md from "../../markdown/bitburner.darknet.setstasislink.md?raw";
 import nsDoc_bitburner_darknet_unleashstormseed_md from "../../markdown/bitburner.darknet.unleashstormseed.md?raw";
 import nsDoc_bitburner_darknetformulas_getauthenticatetime_md from "../../markdown/bitburner.darknetformulas.getauthenticatetime.md?raw";
+import nsDoc_bitburner_darknetformulas_getexpectedmigrationcharge_md from "../../markdown/bitburner.darknetformulas.getexpectedmigrationcharge.md?raw";
 import nsDoc_bitburner_darknetformulas_getexpectedramblockremoved_md from "../../markdown/bitburner.darknetformulas.getexpectedramblockremoved.md?raw";
 import nsDoc_bitburner_darknetformulas_getheartbleedtime_md from "../../markdown/bitburner.darknetformulas.getheartbleedtime.md?raw";
 import nsDoc_bitburner_darknetformulas_md from "../../markdown/bitburner.darknetformulas.md?raw";
@@ -486,6 +489,8 @@ import nsDoc_bitburner_division_products_md from "../../markdown/bitburner.divis
 import nsDoc_bitburner_division_researchpoints_md from "../../markdown/bitburner.division.researchpoints.md?raw";
 import nsDoc_bitburner_division_thiscycleexpenses_md from "../../markdown/bitburner.division.thiscycleexpenses.md?raw";
 import nsDoc_bitburner_division_thiscyclerevenue_md from "../../markdown/bitburner.division.thiscyclerevenue.md?raw";
+import nsDoc_bitburner_editoroptions_md from "../../markdown/bitburner.editoroptions.md?raw";
+import nsDoc_bitburner_editoroptions_vim_md from "../../markdown/bitburner.editoroptions.vim.md?raw";
 import nsDoc_bitburner_employedbyrequirement_company_md from "../../markdown/bitburner.employedbyrequirement.company.md?raw";
 import nsDoc_bitburner_employedbyrequirement_md from "../../markdown/bitburner.employedbyrequirement.md?raw";
 import nsDoc_bitburner_employedbyrequirement_type_md from "../../markdown/bitburner.employedbyrequirement.type.md?raw";
@@ -521,6 +526,7 @@ import nsDoc_bitburner_filerequirement_file_md from "../../markdown/bitburner.fi
 import nsDoc_bitburner_filerequirement_md from "../../markdown/bitburner.filerequirement.md?raw";
 import nsDoc_bitburner_filerequirement_type_md from "../../markdown/bitburner.filerequirement.type.md?raw";
 import nsDoc_bitburner_format_md from "../../markdown/bitburner.format.md?raw";
+import nsDoc_bitburner_format_money_md from "../../markdown/bitburner.format.money.md?raw";
 import nsDoc_bitburner_format_number_md from "../../markdown/bitburner.format.number.md?raw";
 import nsDoc_bitburner_format_percent_md from "../../markdown/bitburner.format.percent.md?raw";
 import nsDoc_bitburner_format_ram_md from "../../markdown/bitburner.format.ram.md?raw";
@@ -583,6 +589,7 @@ import nsDoc_bitburner_gangformulas_ascensionmultiplier_md from "../../markdown/
 import nsDoc_bitburner_gangformulas_ascensionpointsgain_md from "../../markdown/bitburner.gangformulas.ascensionpointsgain.md?raw";
 import nsDoc_bitburner_gangformulas_md from "../../markdown/bitburner.gangformulas.md?raw";
 import nsDoc_bitburner_gangformulas_moneygain_md from "../../markdown/bitburner.gangformulas.moneygain.md?raw";
+import nsDoc_bitburner_gangformulas_reputationgain_md from "../../markdown/bitburner.gangformulas.reputationgain.md?raw";
 import nsDoc_bitburner_gangformulas_respectgain_md from "../../markdown/bitburner.gangformulas.respectgain.md?raw";
 import nsDoc_bitburner_gangformulas_wantedlevelgain_md from "../../markdown/bitburner.gangformulas.wantedlevelgain.md?raw";
 import nsDoc_bitburner_gangformulas_wantedpenalty_md from "../../markdown/bitburner.gangformulas.wantedpenalty.md?raw";
@@ -663,9 +670,13 @@ import nsDoc_bitburner_gangmemberinstall_dex_md from "../../markdown/bitburner.g
 import nsDoc_bitburner_gangmemberinstall_hack_md from "../../markdown/bitburner.gangmemberinstall.hack.md?raw";
 import nsDoc_bitburner_gangmemberinstall_md from "../../markdown/bitburner.gangmemberinstall.md?raw";
 import nsDoc_bitburner_gangmemberinstall_str_md from "../../markdown/bitburner.gangmemberinstall.str.md?raw";
+import nsDoc_bitburner_gangmemberupgradename_md from "../../markdown/bitburner.gangmemberupgradename.md?raw";
+import nsDoc_bitburner_gangmemberupgradenameenumtype_md from "../../markdown/bitburner.gangmemberupgradenameenumtype.md?raw";
 import nsDoc_bitburner_gangotherinfoobject_md from "../../markdown/bitburner.gangotherinfoobject.md?raw";
 import nsDoc_bitburner_gangotherinfoobject_power_md from "../../markdown/bitburner.gangotherinfoobject.power.md?raw";
 import nsDoc_bitburner_gangotherinfoobject_territory_md from "../../markdown/bitburner.gangotherinfoobject.territory.md?raw";
+import nsDoc_bitburner_gangtaskname_md from "../../markdown/bitburner.gangtaskname.md?raw";
+import nsDoc_bitburner_gangtasknameenumtype_md from "../../markdown/bitburner.gangtasknameenumtype.md?raw";
 import nsDoc_bitburner_gangtaskstats_agiweight_md from "../../markdown/bitburner.gangtaskstats.agiweight.md?raw";
 import nsDoc_bitburner_gangtaskstats_basemoney_md from "../../markdown/bitburner.gangtaskstats.basemoney.md?raw";
 import nsDoc_bitburner_gangtaskstats_baserespect_md from "../../markdown/bitburner.gangtaskstats.baserespect.md?raw";
@@ -820,6 +831,7 @@ import nsDoc_bitburner_hacknetserverconstants_upgradecoremult_md from "../../mar
 import nsDoc_bitburner_hacknetserverconstants_upgradelevelmult_md from "../../markdown/bitburner.hacknetserverconstants.upgradelevelmult.md?raw";
 import nsDoc_bitburner_hacknetserverconstants_upgraderammult_md from "../../markdown/bitburner.hacknetserverconstants.upgraderammult.md?raw";
 import nsDoc_bitburner_hacknetserverhashupgrade_md from "../../markdown/bitburner.hacknetserverhashupgrade.md?raw";
+import nsDoc_bitburner_hacknetserverhashupgradeenumtype_md from "../../markdown/bitburner.hacknetserverhashupgradeenumtype.md?raw";
 import nsDoc_bitburner_hacknetserversformulas_cacheupgradecost_md from "../../markdown/bitburner.hacknetserversformulas.cacheupgradecost.md?raw";
 import nsDoc_bitburner_hacknetserversformulas_constants_md from "../../markdown/bitburner.hacknetserversformulas.constants.md?raw";
 import nsDoc_bitburner_hacknetserversformulas_coreupgradecost_md from "../../markdown/bitburner.hacknetserversformulas.coreupgradecost.md?raw";
@@ -912,6 +924,7 @@ import nsDoc_bitburner_moneysource_class_md from "../../markdown/bitburner.money
 import nsDoc_bitburner_moneysource_codingcontract_md from "../../markdown/bitburner.moneysource.codingcontract.md?raw";
 import nsDoc_bitburner_moneysource_corporation_md from "../../markdown/bitburner.moneysource.corporation.md?raw";
 import nsDoc_bitburner_moneysource_crime_md from "../../markdown/bitburner.moneysource.crime.md?raw";
+import nsDoc_bitburner_moneysource_darknet_md from "../../markdown/bitburner.moneysource.darknet.md?raw";
 import nsDoc_bitburner_moneysource_gang_expenses_md from "../../markdown/bitburner.moneysource.gang_expenses.md?raw";
 import nsDoc_bitburner_moneysource_gang_md from "../../markdown/bitburner.moneysource.gang.md?raw";
 import nsDoc_bitburner_moneysource_hacking_md from "../../markdown/bitburner.moneysource.hacking.md?raw";
@@ -964,6 +977,8 @@ import nsDoc_bitburner_multipliers_work_money_md from "../../markdown/bitburner.
 import nsDoc_bitburner_netscriptport_clear_md from "../../markdown/bitburner.netscriptport.clear.md?raw";
 import nsDoc_bitburner_netscriptport_empty_md from "../../markdown/bitburner.netscriptport.empty.md?raw";
 import nsDoc_bitburner_netscriptport_full_md from "../../markdown/bitburner.netscriptport.full.md?raw";
+import nsDoc_bitburner_netscriptport_isempty_md from "../../markdown/bitburner.netscriptport.isempty.md?raw";
+import nsDoc_bitburner_netscriptport_isfull_md from "../../markdown/bitburner.netscriptport.isfull.md?raw";
 import nsDoc_bitburner_netscriptport_md from "../../markdown/bitburner.netscriptport.md?raw";
 import nsDoc_bitburner_netscriptport_nextwrite_md from "../../markdown/bitburner.netscriptport.nextwrite.md?raw";
 import nsDoc_bitburner_netscriptport_peek_md from "../../markdown/bitburner.netscriptport.peek.md?raw";
@@ -1075,6 +1090,7 @@ import nsDoc_bitburner_ns_nextportwrite_md from "../../markdown/bitburner.ns.nex
 import nsDoc_bitburner_ns_nuke_md from "../../markdown/bitburner.ns.nuke.md?raw";
 import nsDoc_bitburner_ns_peek_md from "../../markdown/bitburner.ns.peek.md?raw";
 import nsDoc_bitburner_ns_pid_md from "../../markdown/bitburner.ns.pid.md?raw";
+import nsDoc_bitburner_ns_port_md from "../../markdown/bitburner.ns.port.md?raw";
 import nsDoc_bitburner_ns_print_md from "../../markdown/bitburner.ns.print.md?raw";
 import nsDoc_bitburner_ns_printf_md from "../../markdown/bitburner.ns.printf.md?raw";
 import nsDoc_bitburner_ns_printraw_md from "../../markdown/bitburner.ns.printraw.md?raw";
@@ -1168,6 +1184,16 @@ import nsDoc_bitburner_player_totalplaytime_md from "../../markdown/bitburner.pl
 import nsDoc_bitburner_playerbasetask_cyclesworked_md from "../../markdown/bitburner.playerbasetask.cyclesworked.md?raw";
 import nsDoc_bitburner_playerbasetask_md from "../../markdown/bitburner.playerbasetask.md?raw";
 import nsDoc_bitburner_playerrequirement_md from "../../markdown/bitburner.playerrequirement.md?raw";
+import nsDoc_bitburner_port_clear_md from "../../markdown/bitburner.port.clear.md?raw";
+import nsDoc_bitburner_port_gethandle_md from "../../markdown/bitburner.port.gethandle.md?raw";
+import nsDoc_bitburner_port_isempty_md from "../../markdown/bitburner.port.isempty.md?raw";
+import nsDoc_bitburner_port_isfull_md from "../../markdown/bitburner.port.isfull.md?raw";
+import nsDoc_bitburner_port_md from "../../markdown/bitburner.port.md?raw";
+import nsDoc_bitburner_port_nextwrite_md from "../../markdown/bitburner.port.nextwrite.md?raw";
+import nsDoc_bitburner_port_peek_md from "../../markdown/bitburner.port.peek.md?raw";
+import nsDoc_bitburner_port_read_md from "../../markdown/bitburner.port.read.md?raw";
+import nsDoc_bitburner_port_trywrite_md from "../../markdown/bitburner.port.trywrite.md?raw";
+import nsDoc_bitburner_port_write_md from "../../markdown/bitburner.port.write.md?raw";
 import nsDoc_bitburner_positionenumtype_md from "../../markdown/bitburner.positionenumtype.md?raw";
 import nsDoc_bitburner_positiontype_md from "../../markdown/bitburner.positiontype.md?raw";
 import nsDoc_bitburner_processinfo_args_md from "../../markdown/bitburner.processinfo.args.md?raw";
@@ -1267,7 +1293,14 @@ import nsDoc_bitburner_server_servergrowth_md from "../../markdown/bitburner.ser
 import nsDoc_bitburner_server_smtpportopen_md from "../../markdown/bitburner.server.smtpportopen.md?raw";
 import nsDoc_bitburner_server_sqlportopen_md from "../../markdown/bitburner.server.sqlportopen.md?raw";
 import nsDoc_bitburner_server_sshportopen_md from "../../markdown/bitburner.server.sshportopen.md?raw";
+import nsDoc_bitburner_simpleopponentstats_bonusdescription_md from "../../markdown/bitburner.simpleopponentstats.bonusdescription.md?raw";
+import nsDoc_bitburner_simpleopponentstats_bonuspercent_md from "../../markdown/bitburner.simpleopponentstats.bonuspercent.md?raw";
+import nsDoc_bitburner_simpleopponentstats_highestwinstreak_md from "../../markdown/bitburner.simpleopponentstats.highestwinstreak.md?raw";
+import nsDoc_bitburner_simpleopponentstats_losses_md from "../../markdown/bitburner.simpleopponentstats.losses.md?raw";
 import nsDoc_bitburner_simpleopponentstats_md from "../../markdown/bitburner.simpleopponentstats.md?raw";
+import nsDoc_bitburner_simpleopponentstats_rep_md from "../../markdown/bitburner.simpleopponentstats.rep.md?raw";
+import nsDoc_bitburner_simpleopponentstats_wins_md from "../../markdown/bitburner.simpleopponentstats.wins.md?raw";
+import nsDoc_bitburner_simpleopponentstats_winstreak_md from "../../markdown/bitburner.simpleopponentstats.winstreak.md?raw";
 import nsDoc_bitburner_singularity_applytocompany_md from "../../markdown/bitburner.singularity.applytocompany.md?raw";
 import nsDoc_bitburner_singularity_b1tflum3_md from "../../markdown/bitburner.singularity.b1tflum3.md?raw";
 import nsDoc_bitburner_singularity_cat_md from "../../markdown/bitburner.singularity.cat.md?raw";
@@ -1312,6 +1345,7 @@ import nsDoc_bitburner_singularity_getupgradehomecorescost_md from "../../markdo
 import nsDoc_bitburner_singularity_getupgradehomeramcost_md from "../../markdown/bitburner.singularity.getupgradehomeramcost.md?raw";
 import nsDoc_bitburner_singularity_gotolocation_md from "../../markdown/bitburner.singularity.gotolocation.md?raw";
 import nsDoc_bitburner_singularity_gymworkout_md from "../../markdown/bitburner.singularity.gymworkout.md?raw";
+import nsDoc_bitburner_singularity_hasexportgamebonus_md from "../../markdown/bitburner.singularity.hasexportgamebonus.md?raw";
 import nsDoc_bitburner_singularity_hospitalize_md from "../../markdown/bitburner.singularity.hospitalize.md?raw";
 import nsDoc_bitburner_singularity_installaugmentations_md from "../../markdown/bitburner.singularity.installaugmentations.md?raw";
 import nsDoc_bitburner_singularity_installbackdoor_md from "../../markdown/bitburner.singularity.installbackdoor.md?raw";
@@ -1498,14 +1532,19 @@ import nsDoc_bitburner_universityclassenumtype_md from "../../markdown/bitburner
 import nsDoc_bitburner_universityclasstype_md from "../../markdown/bitburner.universityclasstype.md?raw";
 import nsDoc_bitburner_universitylocationname_md from "../../markdown/bitburner.universitylocationname.md?raw";
 import nsDoc_bitburner_universitylocationnameenumtype_md from "../../markdown/bitburner.universitylocationnameenumtype.md?raw";
+import nsDoc_bitburner_userinterface_alias_md from "../../markdown/bitburner.userinterface.alias.md?raw";
 import nsDoc_bitburner_userinterface_clearterminal_md from "../../markdown/bitburner.userinterface.clearterminal.md?raw";
 import nsDoc_bitburner_userinterface_closetail_md from "../../markdown/bitburner.userinterface.closetail.md?raw";
+import nsDoc_bitburner_userinterface_createconnectlink_md from "../../markdown/bitburner.userinterface.createconnectlink.md?raw";
+import nsDoc_bitburner_userinterface_getallaliases_md from "../../markdown/bitburner.userinterface.getallaliases.md?raw";
 import nsDoc_bitburner_userinterface_getgameinfo_md from "../../markdown/bitburner.userinterface.getgameinfo.md?raw";
 import nsDoc_bitburner_userinterface_getstyles_md from "../../markdown/bitburner.userinterface.getstyles.md?raw";
 import nsDoc_bitburner_userinterface_gettheme_md from "../../markdown/bitburner.userinterface.gettheme.md?raw";
 import nsDoc_bitburner_userinterface_md from "../../markdown/bitburner.userinterface.md?raw";
 import nsDoc_bitburner_userinterface_movetail_md from "../../markdown/bitburner.userinterface.movetail.md?raw";
+import nsDoc_bitburner_userinterface_opencodeeditor_md from "../../markdown/bitburner.userinterface.opencodeeditor.md?raw";
 import nsDoc_bitburner_userinterface_opentail_md from "../../markdown/bitburner.userinterface.opentail.md?raw";
+import nsDoc_bitburner_userinterface_renderpage_md from "../../markdown/bitburner.userinterface.renderpage.md?raw";
 import nsDoc_bitburner_userinterface_rendertail_md from "../../markdown/bitburner.userinterface.rendertail.md?raw";
 import nsDoc_bitburner_userinterface_resetstyles_md from "../../markdown/bitburner.userinterface.resetstyles.md?raw";
 import nsDoc_bitburner_userinterface_resettheme_md from "../../markdown/bitburner.userinterface.resettheme.md?raw";
@@ -1515,6 +1554,7 @@ import nsDoc_bitburner_userinterface_settailfontsize_md from "../../markdown/bit
 import nsDoc_bitburner_userinterface_settailminimized_md from "../../markdown/bitburner.userinterface.settailminimized.md?raw";
 import nsDoc_bitburner_userinterface_settailtitle_md from "../../markdown/bitburner.userinterface.settailtitle.md?raw";
 import nsDoc_bitburner_userinterface_settheme_md from "../../markdown/bitburner.userinterface.settheme.md?raw";
+import nsDoc_bitburner_userinterface_unalias_md from "../../markdown/bitburner.userinterface.unalias.md?raw";
 import nsDoc_bitburner_userinterface_windowsize_md from "../../markdown/bitburner.userinterface.windowsize.md?raw";
 import nsDoc_bitburner_userinterfacetheme_backgroundprimary_md from "../../markdown/bitburner.userinterfacetheme.backgroundprimary.md?raw";
 import nsDoc_bitburner_userinterfacetheme_backgroundsecondary_md from "../../markdown/bitburner.userinterfacetheme.backgroundsecondary.md?raw";
@@ -1837,6 +1877,7 @@ AllPages["nsDoc/bitburner.bladeburnerrankrequirement.type.md"] = nsDoc_bitburner
 AllPages["nsDoc/bitburner.bladeburnerskillname.md"] = nsDoc_bitburner_bladeburnerskillname_md;
 AllPages["nsDoc/bitburner.bladeburnerskillnameenumtype.md"] = nsDoc_bitburner_bladeburnerskillnameenumtype_md;
 AllPages["nsDoc/bitburner.cacheresult.md"] = nsDoc_bitburner_cacheresult_md;
+AllPages["nsDoc/bitburner.cachereward.md"] = nsDoc_bitburner_cachereward_md;
 AllPages["nsDoc/bitburner.cityname.md"] = nsDoc_bitburner_cityname_md;
 AllPages["nsDoc/bitburner.citynameenumtype.md"] = nsDoc_bitburner_citynameenumtype_md;
 AllPages["nsDoc/bitburner.cityrequirement.city.md"] = nsDoc_bitburner_cityrequirement_city_md;
@@ -2033,6 +2074,7 @@ AllPages["nsDoc/bitburner.crimetask.type.md"] = nsDoc_bitburner_crimetask_type_m
 AllPages["nsDoc/bitburner.crimetype.md"] = nsDoc_bitburner_crimetype_md;
 AllPages["nsDoc/bitburner.darknet.authenticate.md"] = nsDoc_bitburner_darknet_authenticate_md;
 AllPages["nsDoc/bitburner.darknet.connecttosession.md"] = nsDoc_bitburner_darknet_connecttosession_md;
+AllPages["nsDoc/bitburner.darknet.freezeserver.md"] = nsDoc_bitburner_darknet_freezeserver_md;
 AllPages["nsDoc/bitburner.darknet.getblockedram.md"] = nsDoc_bitburner_darknet_getblockedram_md;
 AllPages["nsDoc/bitburner.darknet.getdarknetinstability.md"] = nsDoc_bitburner_darknet_getdarknetinstability_md;
 AllPages["nsDoc/bitburner.darknet.getdepth.md"] = nsDoc_bitburner_darknet_getdepth_md;
@@ -2055,6 +2097,7 @@ AllPages["nsDoc/bitburner.darknet.promotestock.md"] = nsDoc_bitburner_darknet_pr
 AllPages["nsDoc/bitburner.darknet.setstasislink.md"] = nsDoc_bitburner_darknet_setstasislink_md;
 AllPages["nsDoc/bitburner.darknet.unleashstormseed.md"] = nsDoc_bitburner_darknet_unleashstormseed_md;
 AllPages["nsDoc/bitburner.darknetformulas.getauthenticatetime.md"] = nsDoc_bitburner_darknetformulas_getauthenticatetime_md;
+AllPages["nsDoc/bitburner.darknetformulas.getexpectedmigrationcharge.md"] = nsDoc_bitburner_darknetformulas_getexpectedmigrationcharge_md;
 AllPages["nsDoc/bitburner.darknetformulas.getexpectedramblockremoved.md"] = nsDoc_bitburner_darknetformulas_getexpectedramblockremoved_md;
 AllPages["nsDoc/bitburner.darknetformulas.getheartbleedtime.md"] = nsDoc_bitburner_darknetformulas_getheartbleedtime_md;
 AllPages["nsDoc/bitburner.darknetformulas.md"] = nsDoc_bitburner_darknetformulas_md;
@@ -2094,6 +2137,8 @@ AllPages["nsDoc/bitburner.division.products.md"] = nsDoc_bitburner_division_prod
 AllPages["nsDoc/bitburner.division.researchpoints.md"] = nsDoc_bitburner_division_researchpoints_md;
 AllPages["nsDoc/bitburner.division.thiscycleexpenses.md"] = nsDoc_bitburner_division_thiscycleexpenses_md;
 AllPages["nsDoc/bitburner.division.thiscyclerevenue.md"] = nsDoc_bitburner_division_thiscyclerevenue_md;
+AllPages["nsDoc/bitburner.editoroptions.md"] = nsDoc_bitburner_editoroptions_md;
+AllPages["nsDoc/bitburner.editoroptions.vim.md"] = nsDoc_bitburner_editoroptions_vim_md;
 AllPages["nsDoc/bitburner.employedbyrequirement.company.md"] = nsDoc_bitburner_employedbyrequirement_company_md;
 AllPages["nsDoc/bitburner.employedbyrequirement.md"] = nsDoc_bitburner_employedbyrequirement_md;
 AllPages["nsDoc/bitburner.employedbyrequirement.type.md"] = nsDoc_bitburner_employedbyrequirement_type_md;
@@ -2129,6 +2174,7 @@ AllPages["nsDoc/bitburner.filerequirement.file.md"] = nsDoc_bitburner_filerequir
 AllPages["nsDoc/bitburner.filerequirement.md"] = nsDoc_bitburner_filerequirement_md;
 AllPages["nsDoc/bitburner.filerequirement.type.md"] = nsDoc_bitburner_filerequirement_type_md;
 AllPages["nsDoc/bitburner.format.md"] = nsDoc_bitburner_format_md;
+AllPages["nsDoc/bitburner.format.money.md"] = nsDoc_bitburner_format_money_md;
 AllPages["nsDoc/bitburner.format.number.md"] = nsDoc_bitburner_format_number_md;
 AllPages["nsDoc/bitburner.format.percent.md"] = nsDoc_bitburner_format_percent_md;
 AllPages["nsDoc/bitburner.format.ram.md"] = nsDoc_bitburner_format_ram_md;
@@ -2191,6 +2237,7 @@ AllPages["nsDoc/bitburner.gangformulas.ascensionmultiplier.md"] = nsDoc_bitburne
 AllPages["nsDoc/bitburner.gangformulas.ascensionpointsgain.md"] = nsDoc_bitburner_gangformulas_ascensionpointsgain_md;
 AllPages["nsDoc/bitburner.gangformulas.md"] = nsDoc_bitburner_gangformulas_md;
 AllPages["nsDoc/bitburner.gangformulas.moneygain.md"] = nsDoc_bitburner_gangformulas_moneygain_md;
+AllPages["nsDoc/bitburner.gangformulas.reputationgain.md"] = nsDoc_bitburner_gangformulas_reputationgain_md;
 AllPages["nsDoc/bitburner.gangformulas.respectgain.md"] = nsDoc_bitburner_gangformulas_respectgain_md;
 AllPages["nsDoc/bitburner.gangformulas.wantedlevelgain.md"] = nsDoc_bitburner_gangformulas_wantedlevelgain_md;
 AllPages["nsDoc/bitburner.gangformulas.wantedpenalty.md"] = nsDoc_bitburner_gangformulas_wantedpenalty_md;
@@ -2271,9 +2318,13 @@ AllPages["nsDoc/bitburner.gangmemberinstall.dex.md"] = nsDoc_bitburner_gangmembe
 AllPages["nsDoc/bitburner.gangmemberinstall.hack.md"] = nsDoc_bitburner_gangmemberinstall_hack_md;
 AllPages["nsDoc/bitburner.gangmemberinstall.md"] = nsDoc_bitburner_gangmemberinstall_md;
 AllPages["nsDoc/bitburner.gangmemberinstall.str.md"] = nsDoc_bitburner_gangmemberinstall_str_md;
+AllPages["nsDoc/bitburner.gangmemberupgradename.md"] = nsDoc_bitburner_gangmemberupgradename_md;
+AllPages["nsDoc/bitburner.gangmemberupgradenameenumtype.md"] = nsDoc_bitburner_gangmemberupgradenameenumtype_md;
 AllPages["nsDoc/bitburner.gangotherinfoobject.md"] = nsDoc_bitburner_gangotherinfoobject_md;
 AllPages["nsDoc/bitburner.gangotherinfoobject.power.md"] = nsDoc_bitburner_gangotherinfoobject_power_md;
 AllPages["nsDoc/bitburner.gangotherinfoobject.territory.md"] = nsDoc_bitburner_gangotherinfoobject_territory_md;
+AllPages["nsDoc/bitburner.gangtaskname.md"] = nsDoc_bitburner_gangtaskname_md;
+AllPages["nsDoc/bitburner.gangtasknameenumtype.md"] = nsDoc_bitburner_gangtasknameenumtype_md;
 AllPages["nsDoc/bitburner.gangtaskstats.agiweight.md"] = nsDoc_bitburner_gangtaskstats_agiweight_md;
 AllPages["nsDoc/bitburner.gangtaskstats.basemoney.md"] = nsDoc_bitburner_gangtaskstats_basemoney_md;
 AllPages["nsDoc/bitburner.gangtaskstats.baserespect.md"] = nsDoc_bitburner_gangtaskstats_baserespect_md;
@@ -2428,6 +2479,7 @@ AllPages["nsDoc/bitburner.hacknetserverconstants.upgradecoremult.md"] = nsDoc_bi
 AllPages["nsDoc/bitburner.hacknetserverconstants.upgradelevelmult.md"] = nsDoc_bitburner_hacknetserverconstants_upgradelevelmult_md;
 AllPages["nsDoc/bitburner.hacknetserverconstants.upgraderammult.md"] = nsDoc_bitburner_hacknetserverconstants_upgraderammult_md;
 AllPages["nsDoc/bitburner.hacknetserverhashupgrade.md"] = nsDoc_bitburner_hacknetserverhashupgrade_md;
+AllPages["nsDoc/bitburner.hacknetserverhashupgradeenumtype.md"] = nsDoc_bitburner_hacknetserverhashupgradeenumtype_md;
 AllPages["nsDoc/bitburner.hacknetserversformulas.cacheupgradecost.md"] = nsDoc_bitburner_hacknetserversformulas_cacheupgradecost_md;
 AllPages["nsDoc/bitburner.hacknetserversformulas.constants.md"] = nsDoc_bitburner_hacknetserversformulas_constants_md;
 AllPages["nsDoc/bitburner.hacknetserversformulas.coreupgradecost.md"] = nsDoc_bitburner_hacknetserversformulas_coreupgradecost_md;
@@ -2520,6 +2572,7 @@ AllPages["nsDoc/bitburner.moneysource.class.md"] = nsDoc_bitburner_moneysource_c
 AllPages["nsDoc/bitburner.moneysource.codingcontract.md"] = nsDoc_bitburner_moneysource_codingcontract_md;
 AllPages["nsDoc/bitburner.moneysource.corporation.md"] = nsDoc_bitburner_moneysource_corporation_md;
 AllPages["nsDoc/bitburner.moneysource.crime.md"] = nsDoc_bitburner_moneysource_crime_md;
+AllPages["nsDoc/bitburner.moneysource.darknet.md"] = nsDoc_bitburner_moneysource_darknet_md;
 AllPages["nsDoc/bitburner.moneysource.gang_expenses.md"] = nsDoc_bitburner_moneysource_gang_expenses_md;
 AllPages["nsDoc/bitburner.moneysource.gang.md"] = nsDoc_bitburner_moneysource_gang_md;
 AllPages["nsDoc/bitburner.moneysource.hacking.md"] = nsDoc_bitburner_moneysource_hacking_md;
@@ -2572,6 +2625,8 @@ AllPages["nsDoc/bitburner.multipliers.work_money.md"] = nsDoc_bitburner_multipli
 AllPages["nsDoc/bitburner.netscriptport.clear.md"] = nsDoc_bitburner_netscriptport_clear_md;
 AllPages["nsDoc/bitburner.netscriptport.empty.md"] = nsDoc_bitburner_netscriptport_empty_md;
 AllPages["nsDoc/bitburner.netscriptport.full.md"] = nsDoc_bitburner_netscriptport_full_md;
+AllPages["nsDoc/bitburner.netscriptport.isempty.md"] = nsDoc_bitburner_netscriptport_isempty_md;
+AllPages["nsDoc/bitburner.netscriptport.isfull.md"] = nsDoc_bitburner_netscriptport_isfull_md;
 AllPages["nsDoc/bitburner.netscriptport.md"] = nsDoc_bitburner_netscriptport_md;
 AllPages["nsDoc/bitburner.netscriptport.nextwrite.md"] = nsDoc_bitburner_netscriptport_nextwrite_md;
 AllPages["nsDoc/bitburner.netscriptport.peek.md"] = nsDoc_bitburner_netscriptport_peek_md;
@@ -2683,6 +2738,7 @@ AllPages["nsDoc/bitburner.ns.nextportwrite.md"] = nsDoc_bitburner_ns_nextportwri
 AllPages["nsDoc/bitburner.ns.nuke.md"] = nsDoc_bitburner_ns_nuke_md;
 AllPages["nsDoc/bitburner.ns.peek.md"] = nsDoc_bitburner_ns_peek_md;
 AllPages["nsDoc/bitburner.ns.pid.md"] = nsDoc_bitburner_ns_pid_md;
+AllPages["nsDoc/bitburner.ns.port.md"] = nsDoc_bitburner_ns_port_md;
 AllPages["nsDoc/bitburner.ns.print.md"] = nsDoc_bitburner_ns_print_md;
 AllPages["nsDoc/bitburner.ns.printf.md"] = nsDoc_bitburner_ns_printf_md;
 AllPages["nsDoc/bitburner.ns.printraw.md"] = nsDoc_bitburner_ns_printraw_md;
@@ -2776,6 +2832,16 @@ AllPages["nsDoc/bitburner.player.totalplaytime.md"] = nsDoc_bitburner_player_tot
 AllPages["nsDoc/bitburner.playerbasetask.cyclesworked.md"] = nsDoc_bitburner_playerbasetask_cyclesworked_md;
 AllPages["nsDoc/bitburner.playerbasetask.md"] = nsDoc_bitburner_playerbasetask_md;
 AllPages["nsDoc/bitburner.playerrequirement.md"] = nsDoc_bitburner_playerrequirement_md;
+AllPages["nsDoc/bitburner.port.clear.md"] = nsDoc_bitburner_port_clear_md;
+AllPages["nsDoc/bitburner.port.gethandle.md"] = nsDoc_bitburner_port_gethandle_md;
+AllPages["nsDoc/bitburner.port.isempty.md"] = nsDoc_bitburner_port_isempty_md;
+AllPages["nsDoc/bitburner.port.isfull.md"] = nsDoc_bitburner_port_isfull_md;
+AllPages["nsDoc/bitburner.port.md"] = nsDoc_bitburner_port_md;
+AllPages["nsDoc/bitburner.port.nextwrite.md"] = nsDoc_bitburner_port_nextwrite_md;
+AllPages["nsDoc/bitburner.port.peek.md"] = nsDoc_bitburner_port_peek_md;
+AllPages["nsDoc/bitburner.port.read.md"] = nsDoc_bitburner_port_read_md;
+AllPages["nsDoc/bitburner.port.trywrite.md"] = nsDoc_bitburner_port_trywrite_md;
+AllPages["nsDoc/bitburner.port.write.md"] = nsDoc_bitburner_port_write_md;
 AllPages["nsDoc/bitburner.positionenumtype.md"] = nsDoc_bitburner_positionenumtype_md;
 AllPages["nsDoc/bitburner.positiontype.md"] = nsDoc_bitburner_positiontype_md;
 AllPages["nsDoc/bitburner.processinfo.args.md"] = nsDoc_bitburner_processinfo_args_md;
@@ -2875,7 +2941,14 @@ AllPages["nsDoc/bitburner.server.servergrowth.md"] = nsDoc_bitburner_server_serv
 AllPages["nsDoc/bitburner.server.smtpportopen.md"] = nsDoc_bitburner_server_smtpportopen_md;
 AllPages["nsDoc/bitburner.server.sqlportopen.md"] = nsDoc_bitburner_server_sqlportopen_md;
 AllPages["nsDoc/bitburner.server.sshportopen.md"] = nsDoc_bitburner_server_sshportopen_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.bonusdescription.md"] = nsDoc_bitburner_simpleopponentstats_bonusdescription_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.bonuspercent.md"] = nsDoc_bitburner_simpleopponentstats_bonuspercent_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.highestwinstreak.md"] = nsDoc_bitburner_simpleopponentstats_highestwinstreak_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.losses.md"] = nsDoc_bitburner_simpleopponentstats_losses_md;
 AllPages["nsDoc/bitburner.simpleopponentstats.md"] = nsDoc_bitburner_simpleopponentstats_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.rep.md"] = nsDoc_bitburner_simpleopponentstats_rep_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.wins.md"] = nsDoc_bitburner_simpleopponentstats_wins_md;
+AllPages["nsDoc/bitburner.simpleopponentstats.winstreak.md"] = nsDoc_bitburner_simpleopponentstats_winstreak_md;
 AllPages["nsDoc/bitburner.singularity.applytocompany.md"] = nsDoc_bitburner_singularity_applytocompany_md;
 AllPages["nsDoc/bitburner.singularity.b1tflum3.md"] = nsDoc_bitburner_singularity_b1tflum3_md;
 AllPages["nsDoc/bitburner.singularity.cat.md"] = nsDoc_bitburner_singularity_cat_md;
@@ -2920,6 +2993,7 @@ AllPages["nsDoc/bitburner.singularity.getupgradehomecorescost.md"] = nsDoc_bitbu
 AllPages["nsDoc/bitburner.singularity.getupgradehomeramcost.md"] = nsDoc_bitburner_singularity_getupgradehomeramcost_md;
 AllPages["nsDoc/bitburner.singularity.gotolocation.md"] = nsDoc_bitburner_singularity_gotolocation_md;
 AllPages["nsDoc/bitburner.singularity.gymworkout.md"] = nsDoc_bitburner_singularity_gymworkout_md;
+AllPages["nsDoc/bitburner.singularity.hasexportgamebonus.md"] = nsDoc_bitburner_singularity_hasexportgamebonus_md;
 AllPages["nsDoc/bitburner.singularity.hospitalize.md"] = nsDoc_bitburner_singularity_hospitalize_md;
 AllPages["nsDoc/bitburner.singularity.installaugmentations.md"] = nsDoc_bitburner_singularity_installaugmentations_md;
 AllPages["nsDoc/bitburner.singularity.installbackdoor.md"] = nsDoc_bitburner_singularity_installbackdoor_md;
@@ -3106,14 +3180,19 @@ AllPages["nsDoc/bitburner.universityclassenumtype.md"] = nsDoc_bitburner_univers
 AllPages["nsDoc/bitburner.universityclasstype.md"] = nsDoc_bitburner_universityclasstype_md;
 AllPages["nsDoc/bitburner.universitylocationname.md"] = nsDoc_bitburner_universitylocationname_md;
 AllPages["nsDoc/bitburner.universitylocationnameenumtype.md"] = nsDoc_bitburner_universitylocationnameenumtype_md;
+AllPages["nsDoc/bitburner.userinterface.alias.md"] = nsDoc_bitburner_userinterface_alias_md;
 AllPages["nsDoc/bitburner.userinterface.clearterminal.md"] = nsDoc_bitburner_userinterface_clearterminal_md;
 AllPages["nsDoc/bitburner.userinterface.closetail.md"] = nsDoc_bitburner_userinterface_closetail_md;
+AllPages["nsDoc/bitburner.userinterface.createconnectlink.md"] = nsDoc_bitburner_userinterface_createconnectlink_md;
+AllPages["nsDoc/bitburner.userinterface.getallaliases.md"] = nsDoc_bitburner_userinterface_getallaliases_md;
 AllPages["nsDoc/bitburner.userinterface.getgameinfo.md"] = nsDoc_bitburner_userinterface_getgameinfo_md;
 AllPages["nsDoc/bitburner.userinterface.getstyles.md"] = nsDoc_bitburner_userinterface_getstyles_md;
 AllPages["nsDoc/bitburner.userinterface.gettheme.md"] = nsDoc_bitburner_userinterface_gettheme_md;
 AllPages["nsDoc/bitburner.userinterface.md"] = nsDoc_bitburner_userinterface_md;
 AllPages["nsDoc/bitburner.userinterface.movetail.md"] = nsDoc_bitburner_userinterface_movetail_md;
+AllPages["nsDoc/bitburner.userinterface.opencodeeditor.md"] = nsDoc_bitburner_userinterface_opencodeeditor_md;
 AllPages["nsDoc/bitburner.userinterface.opentail.md"] = nsDoc_bitburner_userinterface_opentail_md;
+AllPages["nsDoc/bitburner.userinterface.renderpage.md"] = nsDoc_bitburner_userinterface_renderpage_md;
 AllPages["nsDoc/bitburner.userinterface.rendertail.md"] = nsDoc_bitburner_userinterface_rendertail_md;
 AllPages["nsDoc/bitburner.userinterface.resetstyles.md"] = nsDoc_bitburner_userinterface_resetstyles_md;
 AllPages["nsDoc/bitburner.userinterface.resettheme.md"] = nsDoc_bitburner_userinterface_resettheme_md;
@@ -3123,6 +3202,7 @@ AllPages["nsDoc/bitburner.userinterface.settailfontsize.md"] = nsDoc_bitburner_u
 AllPages["nsDoc/bitburner.userinterface.settailminimized.md"] = nsDoc_bitburner_userinterface_settailminimized_md;
 AllPages["nsDoc/bitburner.userinterface.settailtitle.md"] = nsDoc_bitburner_userinterface_settailtitle_md;
 AllPages["nsDoc/bitburner.userinterface.settheme.md"] = nsDoc_bitburner_userinterface_settheme_md;
+AllPages["nsDoc/bitburner.userinterface.unalias.md"] = nsDoc_bitburner_userinterface_unalias_md;
 AllPages["nsDoc/bitburner.userinterface.windowsize.md"] = nsDoc_bitburner_userinterface_windowsize_md;
 AllPages["nsDoc/bitburner.userinterfacetheme.backgroundprimary.md"] = nsDoc_bitburner_userinterfacetheme_backgroundprimary_md;
 AllPages["nsDoc/bitburner.userinterfacetheme.backgroundsecondary.md"] = nsDoc_bitburner_userinterfacetheme_backgroundsecondary_md;
