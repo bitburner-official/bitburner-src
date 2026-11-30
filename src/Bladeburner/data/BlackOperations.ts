@@ -136,9 +136,9 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `Several months ago,${LocationName.AevumNetLinkTechnologies}' Bioengineering department was infiltrated by Synthoids. As far as we ` +
-        `know, ${LocationName.AevumNetLinkTechnologies}' management has no knowledge about this. We don't know what the Synthoids are up to, ` +
-        `but the research that they could be conducting using ${LocationName.AevumNetLinkTechnologies}' vast resources is potentially very ` +
+        `Several months ago, Titan Laboratories' Bioengineering department was infiltrated by Synthoids. As far as we ` +
+        `know, Titan Laboratories' management has no knowledge about this. We don't know what the Synthoids are up to, ` +
+        `but the research that they could be conducting using Titan Laboratories' vast resources is potentially very ` +
         "dangerous.\n\n" +
         `Your goal is to enter and destroy the Bioengineering department's facility in ${CityName.Aevum}. The task is not ` +
         "just to retire the Synthoids there, but also to destroy any information or research at the facility that is " +
@@ -205,7 +205,7 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `Our analysts have discovered that the popular Red Rabbit brothel in ${CityName.Chongqing} is run and 'staffed' by MK-VI ` +
+        `Our analysts have discovered that the popular Red Rabbit brothel in ${CityName.Volhaven} is run and 'staffed' by MK-VI ` +
         "Synthoids. Intelligence suggests that the profit from this brothel is used to fund a large black market arms " +
         "trafficking operation.\n\n" +
         "The goal of this operation is to take out the leaders that are running the Red Rabbit brothel. Try to limit the " +
