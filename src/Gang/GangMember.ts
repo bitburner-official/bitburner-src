@@ -16,8 +16,13 @@ import {
   calculateAscensionPointsGain,
 } from "./formulas/formulas";
 import { calculateSkill } from "../PersonObjects/formulas/skill";
-import { GangMemberExpGain } from "@nsdefs";
-import { convertV2GangEquipmentNames } from "../utils/APIBreaks/3.0.0";
+import type { GangMemberExpGain, GangMemberUpgradeName, GangTaskName } from "@nsdefs";
+import {
+  convertV2GangEquipmentNames,
+  type RenamedV2GangEquipmentName,
+  RenamedV2GangEquipmentNames,
+} from "../utils/APIBreaks/3.0.0";
+import { GangTaskNameEnum } from "./Enums";
 
 interface IMults {
   hack: number;
@@ -30,7 +35,7 @@ interface IMults {
 
 export class GangMember {
   name: string;
-  task = "Unassigned";
+  task: GangTaskName = GangTaskNameEnum.Unassigned;
 
   earnedRespect = 0;
 
@@ -62,8 +67,8 @@ export class GangMember {
   agi_asc_points = 0;
   cha_asc_points = 0;
 
-  upgrades: string[] = []; // Names of upgrades
-  augmentations: string[] = []; // Names of augmentations only
+  upgrades: GangMemberUpgradeName[] = []; // Names of upgrades
+  augmentations: GangMemberUpgradeName[] = []; // Names of augmentations only
 
   constructor(name = "") {
     this.name = name;
@@ -86,9 +91,9 @@ export class GangMember {
     return (this.hack + this.str + this.def + this.dex + this.agi + this.cha) / 95;
   }
 
-  assignToTask(taskName: string): boolean {
+  assignToTask(taskName: GangTaskName): boolean {
     if (!Object.hasOwn(GangMemberTasks, taskName)) {
-      this.task = "Unassigned";
+      this.task = GangTaskNameEnum.Unassigned;
       return false;
     }
     this.task = taskName;
@@ -96,7 +101,7 @@ export class GangMember {
   }
 
   unassignFromTask(): void {
-    this.task = "Unassigned";
+    this.task = GangTaskNameEnum.Unassigned;
   }
 
   getTask(): GangMemberTask {
@@ -368,7 +373,11 @@ export class GangMember {
   static jsonReviver(value: IReviverValue): GangMember {
     const member = Generic_fromJSON(GangMember, value.data, GangMember.includedKeys);
     for (let i = 0; i < member.upgrades.length; ++i) {
-      member.upgrades[i] = convertV2GangEquipmentNames(member.upgrades[i]);
+      const memberUpgrade = member.upgrades[i];
+      if (!(RenamedV2GangEquipmentNames as readonly string[]).includes(memberUpgrade)) {
+        continue;
+      }
+      member.upgrades[i] = convertV2GangEquipmentNames(memberUpgrade as RenamedV2GangEquipmentName);
     }
     return member;
   }
