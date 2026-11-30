@@ -15,8 +15,7 @@ import TableCell from "@mui/material/TableCell";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { makeStyles } from "tss-react/mui";
-import { Theme } from "@mui/material/styles";
+import { SxProps, Theme } from "@mui/material/styles";
 
 import WarningIcon from "@mui/icons-material/Warning";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
@@ -48,52 +47,46 @@ const ComparisonIcon = ({ isBetter }: { isBetter: boolean }): JSX.Element => {
   return <Tooltip title={title}>{icon}</Tooltip>;
 };
 
-const useStyles = makeStyles()((theme: Theme) => ({
-  root: {
-    padding: theme.spacing(2),
-    maxWidth: "1000px",
+const rootSx: SxProps<Theme> = (theme) => ({
+  padding: theme.spacing(2),
+  maxWidth: "1000px",
 
-    "& .MuiTable-root": {
+  "& .MuiTable-root": {
+    "& .MuiTableCell-root": {
+      borderBottom: `1px solid ${theme.colors.welllight}`,
+      width: "30%",
+    },
+    "& .MuiTableCell-root:last-child": {
+      width: "10%",
+    },
+
+    "& .MuiTableHead-root .MuiTableRow-root": {
+      backgroundColor: theme.colors.backgroundsecondary,
+
       "& .MuiTableCell-root": {
-        borderBottom: `1px solid ${Settings.theme.welllight}`,
-        width: "30%",
+        color: theme.palette.primary.main,
+        fontWeight: "bold",
       },
-      "& .MuiTableCell-root:last-child": {
-        width: "10%",
-      },
+    },
 
-      "& .MuiTableHead-root .MuiTableRow-root": {
-        backgroundColor: Settings.theme.backgroundsecondary,
+    "& .MuiTableBody-root": {
+      "& .MuiTableRow-root:nth-of-type(odd)": {
+        backgroundColor: theme.palette.background.paper,
 
         "& .MuiTableCell-root": {
-          color: Settings.theme.primary,
-          fontWeight: "bold",
+          color: theme.palette.primary.light,
         },
       },
+      "& .MuiTableRow-root:nth-of-type(even)": {
+        backgroundColor: theme.colors.backgroundsecondary,
 
-      "& .MuiTableBody-root": {
-        "& .MuiTableRow-root:nth-of-type(odd)": {
-          backgroundColor: Settings.theme.well,
-
-          "& .MuiTableCell-root": {
-            color: Settings.theme.primarylight,
-          },
-        },
-        "& .MuiTableRow-root:nth-of-type(even)": {
-          backgroundColor: Settings.theme.backgroundsecondary,
-
-          "& .MuiTableCell-root": {
-            color: Settings.theme.primarylight,
-          },
+        "& .MuiTableCell-root": {
+          color: theme.palette.primary.light,
         },
       },
     },
   },
-
-  skillTitle: {
-    textTransform: "capitalize",
-  },
-}));
+});
 
 // TODO: move to game constants and/or extract as an enum
 const playerSkills: (keyof Skills)[] = ["hacking", "strength", "defense", "dexterity", "agility", "charisma"];
@@ -101,7 +94,6 @@ const playerSkills: (keyof Skills)[] = ["hacking", "strength", "defense", "dexte
 let initialAutosave = 0;
 
 export const ImportSaveComparison = (props: { saveData: SaveData; automatic: boolean }): JSX.Element => {
-  const { classes } = useStyles();
   const [importData, setImportData] = useState<ImportData | undefined>();
   const [currentData, setCurrentData] = useState<ImportData | undefined>();
   const [isImportModalOpen, { on: openImportModal, off: closeImportModal }] = useBoolean(false);
@@ -164,7 +156,7 @@ export const ImportSaveComparison = (props: { saveData: SaveData; automatic: boo
   if (!importData || !currentData) return <></>;
 
   return (
-    <Box className={classes.root}>
+    <Box sx={rootSx}>
       <Typography variant="h4" sx={{ mb: 2 }}>
         Import Save Comparison
       </Typography>
@@ -270,7 +262,7 @@ export const ImportSaveComparison = (props: { saveData: SaveData; automatic: boo
                         const importSkill = importData.playerData?.skills[skill] ?? 0;
                         return (
                           <TableRow key={skill}>
-                            <TableCell className={classes.skillTitle}>{skill}</TableCell>
+                            <TableCell sx={{ textTransform: "capitalize" }}>{skill}</TableCell>
                             <TableCell>{formatNumberNoSuffix(currentSkill, 0)}</TableCell>
                             <TableCell>{formatNumberNoSuffix(importSkill, 0)}</TableCell>
                             <TableCell>

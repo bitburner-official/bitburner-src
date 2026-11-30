@@ -1,9 +1,15 @@
 import React, { useEffect } from "react";
-import { makeStyles } from "tss-react/mui";
 import { type ErrorRecord, ErrorState } from "./ErrorState";
 import { useRerender } from "../ui/React/hooks";
-import { Typography, Tooltip } from "@mui/material";
-import { Theme } from "@mui/material/styles";
+import { Box, Typography, Tooltip } from "@mui/material";
+
+const cellTextSx = {
+  verticalAlign: "top",
+  padding: "4px",
+  textAlign: "left",
+};
+
+const xsmallSx = { maxWidth: "110px", fontSize: "14px", lineHeight: 1.2 };
 
 export function RecentErrorsPage(): React.ReactElement {
   const rerender = useRerender();
@@ -22,8 +28,6 @@ export function RecentErrorsPage(): React.ReactElement {
     });
   }, []);
 
-  const { classes } = useStyles();
-
   const showError = (error: ErrorRecord): void => {
     ErrorState.ErrorUpdate.emit({ ...error, force: true });
   };
@@ -39,86 +43,86 @@ export function RecentErrorsPage(): React.ReactElement {
   return (
     <div>
       <Typography component="div" sx={{ height: "100vh", overflowY: "auto", scrollbarWidth: "thin" }}>
-        <table className={classes.errorTable}>
+        <Box component="table" sx={{ width: "100%", maxWidth: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
-              <th className={classes.cellText}>Count</th>
-              <th className={classes.cellText}>Type</th>
-              <th className={classes.cellText}>Message</th>
-              <th className={classes.cellText}>Script</th>
-              <th className={classes.cellText}>Time</th>
+              <Box component="th" sx={cellTextSx}>
+                Count
+              </Box>
+              <Box component="th" sx={cellTextSx}>
+                Type
+              </Box>
+              <Box component="th" sx={cellTextSx}>
+                Message
+              </Box>
+              <Box component="th" sx={cellTextSx}>
+                Script
+              </Box>
+              <Box component="th" sx={cellTextSx}>
+                Time
+              </Box>
             </tr>
           </thead>
           <tbody>
             {ErrorState.Errors.map((e, i) => (
-              <tr key={i} className={classes.errorRow} onClick={() => showError(e)}>
-                <td className={classes.cellText}>
-                  <div className={classes.xsmall}>{e.occurrences}</div>
-                </td>
-                <td className={classes.cellText}>
-                  <div className={classes.xsmall}>{e.errorType}</div>
-                </td>
+              <Box
+                component="tr"
+                key={i}
+                sx={(theme) => ({
+                  borderTop: `1px solid ${theme.colors.button}`,
+                  "&:hover": { backgroundColor: theme.colors.button },
+                })}
+                onClick={() => showError(e)}
+              >
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.occurrences}
+                  </Box>
+                </Box>
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.errorType}
+                  </Box>
+                </Box>
                 <td>
-                  <div className={classes.errorText} key={i}>
+                  <Box
+                    component="div"
+                    sx={{
+                      margin: "4px",
+                      color: "primary.main",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "pre-wrap",
+                      lineHeight: 1.1,
+                      // The unprefixed line-clamp property currently requires players to use experimental browser flags.
+                      lineClamp: "6",
+                      // Use the prefixed properties for compatibility.
+                      display: "-webkit-box",
+                      WebkitLineClamp: 6,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
+                    key={i}
+                  >
                     {formatMessage(e.message)}
-                  </div>
+                  </Box>
                 </td>
-                <td className={classes.cellText}>
-                  <div className={classes.small}>
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={{ maxWidth: "200px" }}>
                     <Tooltip title={<>{formatMessage(e.scriptName)}</>}>
                       <div style={{ textOverflow: "ellipsis", overflow: "auto" }}>{formatMessage(e.scriptName)}</div>
                     </Tooltip>
-                  </div>
-                </td>
-                <td className={classes.cellText}>
-                  <div className={classes.xsmall}>{e.time.toLocaleString()}</div>
-                </td>
-              </tr>
+                  </Box>
+                </Box>
+                <Box component="td" sx={cellTextSx}>
+                  <Box component="div" sx={xsmallSx}>
+                    {e.time.toLocaleString()}
+                  </Box>
+                </Box>
+              </Box>
             ))}
           </tbody>
-        </table>
+        </Box>
       </Typography>
     </div>
   );
 }
-
-const useStyles = makeStyles()((theme: Theme) => ({
-  errorTable: {
-    width: "100%",
-    maxWidth: "100%",
-    borderCollapse: "collapse",
-  },
-  errorRow: {
-    borderTop: `1px solid ${theme.colors.button}`,
-    "&:hover": {
-      backgroundColor: theme.colors.button,
-    },
-  },
-  cellText: {
-    verticalAlign: "top",
-    padding: "4px",
-    textAlign: "left",
-  },
-  errorText: {
-    margin: "4px",
-    color: theme.colors.primary,
-    textOverflow: "ellipsis",
-    whiteSpace: "pre-wrap",
-    lineHeight: 1.1,
-    // The unprefixed line-clamp property currently requires players to use experimental browser flags.
-    lineClamp: "6",
-    // Use the prefixed properties for compatibility.
-    display: "-webkit-box",
-    WebkitLineClamp: 6,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-  },
-  xsmall: {
-    maxWidth: "110px",
-    fontSize: "14px",
-    lineHeight: 1.2,
-  },
-  small: {
-    maxWidth: "200px",
-  },
-}));
