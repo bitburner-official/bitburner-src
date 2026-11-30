@@ -1,6 +1,6 @@
 import { assertLoadingType } from "../../utils/TypeAssertion";
 import { BlackOperation } from "../Actions/BlackOperation";
-import { BladeburnerBlackOpName, CityName, FactionName, LocationName } from "@enums";
+import { BladeburnerBlackOpName, CityName, FactionNameEnum, LocationName } from "@enums";
 
 export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOperation> {
   return {
@@ -274,10 +274,10 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `The ${FactionName.Tetrads} criminal organization is suspected of reverse-engineering the MK-VI Synthoid design. ` +
+        `The ${FactionNameEnum.Tetrads} criminal organization is suspected of reverse-engineering the MK-VI Synthoid design. ` +
         "We believe they altered and possibly improved the design and began manufacturing their own Synthoid models in " +
         "order to bolster their criminal activities.\n\n" +
-        `Your task is to infiltrate and destroy the ${FactionName.Tetrads}' base of operations in ${CityName.NewTokyo}. ` +
+        `Your task is to infiltrate and destroy the ${FactionNameEnum.Tetrads}' base of operations in ${CityName.NewTokyo}. ` +
         "Intelligence tells us that their base houses one of their Synthoid manufacturing units.",
     }),
     [BladeburnerBlackOpName.OperationK]: new BlackOperation({
@@ -380,11 +380,11 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `A week ago, ${FactionName.BladeIndustries} reported a small break-in at one of their ${CityName.Aevum} ` +
-        `Augmentation storage facilities. We figured out that ${FactionName.TheDarkArmy} was behind the heist and didn't think ` +
+        `A week ago, ${FactionNameEnum.BladeIndustries} reported a small break-in at one of their ${CityName.Aevum} ` +
+        `Augmentation storage facilities. We figured out that ${FactionNameEnum.TheDarkArmy} was behind the heist and didn't think ` +
         "any more of it. However, we've just discovered that several known MK-VI Synthoids were part of that break-in group.\n\n" +
         "We cannot have Synthoids upgrading their already-enhanced abilities with augmentations. Your task is to hunt " +
-        `down associated members of ${FactionName.TheDarkArmy} and eliminate them.`,
+        `down associated members of ${FactionNameEnum.TheDarkArmy} and eliminate them.`,
     }),
     [BladeburnerBlackOpName.OperationWallace]: new BlackOperation({
       name: BladeburnerBlackOpName.OperationWallace,
@@ -415,13 +415,13 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       isKill: true,
       desc:
         `Based on information gathered from ${BladeburnerBlackOpName.OperationTyrell}, we've discovered that ` +
-        `${FactionName.TheDarkArmy} was well aware that there were Synthoids amongst their ranks. Even worse, we believe ` +
-        `that ${FactionName.TheDarkArmy} is working together with other criminal organizations such as ` +
-        `${FactionName.TheSyndicate} and that they are planning some sort of large-scale takeover of multiple major ` +
+        `${FactionNameEnum.TheDarkArmy} was well aware that there were Synthoids amongst their ranks. Even worse, we believe ` +
+        `that ${FactionNameEnum.TheDarkArmy} is working together with other criminal organizations such as ` +
+        `${FactionNameEnum.TheSyndicate} and that they are planning some sort of large-scale takeover of multiple major ` +
         `cities, most notably ${CityName.Aevum}. We suspect that Synthoids have infiltrated the ranks of these criminal ` +
         "factions and are trying to stage another Synthoid uprising.\n\n" +
         "The best way to deal with this is to prevent it before it even happens. The goal of " +
-        `${BladeburnerBlackOpName.OperationWallace} is to destroy ${FactionName.TheDarkArmy} and ${FactionName.TheSyndicate} factions in ` +
+        `${BladeburnerBlackOpName.OperationWallace} is to destroy ${FactionNameEnum.TheDarkArmy} and ${FactionNameEnum.TheSyndicate} factions in ` +
         `${CityName.Aevum} immediately. Leave no survivors.`,
     }),
     [BladeburnerBlackOpName.OperationShoulderOfOrion]: new BlackOperation({
@@ -486,12 +486,12 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `Our intelligence tells us that ${FactionName.FulcrumSecretTechnologies} is developing a quantum supercomputer ` +
+        `Our intelligence tells us that ${FactionNameEnum.FulcrumSecretTechnologies} is developing a quantum supercomputer ` +
         "using human brains as core processors. This supercomputer is rumored to be able to store vast amounts of data " +
         "and perform computations unmatched by any other supercomputer on the planet. But more importantly, the use of " +
         "organic human brains means that the supercomputer may be able to reason abstractly and become self-aware.\n\n" +
         "We do not need to remind you why sentient-level AIs pose a serious threat to all of mankind.\n\n" +
-        `The research for this project is being conducted at one of ${FactionName.FulcrumSecretTechnologies} secret ` +
+        `The research for this project is being conducted at one of ${FactionNameEnum.FulcrumSecretTechnologies} secret ` +
         `facilities in ${CityName.Aevum}, codenamed 'Alpha Ranch'. Infiltrate the compound, delete and destroy the work, ` +
         "and then find and kill the project lead.",
     }),
@@ -593,7 +593,7 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       desc:
         "Our superiors have ordered us to eradicate everything and everyone in an underground facility located in " +
         `${CityName.Aevum}. They tell us that the facility houses many dangerous Synthoids and belongs to a terrorist ` +
-        `organization called '${FactionName.TheCovenant}'. We have no prior intelligence about this organization, so you ` +
+        `organization called '${FactionNameEnum.TheCovenant}'. We have no prior intelligence about this organization, so you ` +
         "are going in blind.",
     }),
     [BladeburnerBlackOpName.OperationUltron]: new BlackOperation({
@@ -624,11 +624,11 @@ export function createBlackOperations(): Record<BladeburnerBlackOpName, BlackOpe
       },
       isKill: true,
       desc:
-        `${FactionName.OmniTekIncorporated}, the original designer and manufacturer of Synthoids, has notified us of a ` +
+        `${FactionNameEnum.OmniTekIncorporated}, the original designer and manufacturer of Synthoids, has notified us of a ` +
         "malfunction in their AI design. This malfunction, when triggered, causes MK-VI Synthoids to become radicalized " +
         "and seek out the destruction of humanity. They say that this bug affects all MK-VI Synthoids, not just the rogue " +
         "ones from the Uprising.\n\n" +
-        `${FactionName.OmniTekIncorporated} has also told us they believe someone has triggered this malfunction in a ` +
+        `${FactionNameEnum.OmniTekIncorporated} has also told us they believe someone has triggered this malfunction in a ` +
         "large group of MK-VI Synthoids, and these newly radicalized Synthoids are now amassing in " +
         `${CityName.Volhaven} to form a terrorist group called Ultron.\n\n` +
         "Intelligence suggests Ultron is heavily armed and that their members are augmented. We believe Ultron is making " +

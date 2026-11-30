@@ -35,7 +35,7 @@ export const FactionNameEnum = {
   ShadowsOfAnarchy: "Shadows of Anarchy",
 } as const;
 
-export const FactionDiscovery = {
+export const FactionDiscoveryEnum = {
   unknown: "unknown",
   rumored: "rumored",
   known: "known",

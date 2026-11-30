@@ -258,13 +258,13 @@ export const breakingChanges300: VersionBreakingChange = {
     {
       brokenAPIs: [
         {
-          name: "ns.enums.FactionName.BachmanAssociates",
+          name: "ns.enums.FactionNameEnum.BachmanAssociates",
           migration: { searchValue: "BachmanAssociates", replaceValue: "BachmanAndAssociates" },
         },
       ],
       info:
         'The key of "Bachman & Associates" faction in the FactionName enum was renamed.\n' +
-        '"ns.enums.FactionName.BachmanAssociates" has been automatically replaced with "ns.enums.FactionName.BachmanAndAssociates".',
+        '"ns.enums.FactionNameEnum.BachmanAssociates" has been automatically replaced with "ns.enums.FactionNameEnum.BachmanAndAssociates".',
       showWarning: false,
     },
     {

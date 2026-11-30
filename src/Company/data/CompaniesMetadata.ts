@@ -1,6 +1,6 @@
 import { CompanyCtorParams } from "../Company";
 
-import { CompanyName, FactionName, JobName } from "@enums";
+import { CompanyName, FactionNameEnum, JobName } from "@enums";
 import {
   softwareJobs,
   businessJobs,
@@ -25,7 +25,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 3,
       salaryMultiplier: 3,
       jobStatReqOffset: 249,
-      relatedFaction: FactionName.ECorp,
+      relatedFaction: FactionNameEnum.ECorp,
     },
     [CompanyName.MegaCorp]: {
       name: CompanyName.MegaCorp,
@@ -33,7 +33,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 3,
       salaryMultiplier: 3,
       jobStatReqOffset: 249,
-      relatedFaction: FactionName.MegaCorp,
+      relatedFaction: FactionNameEnum.MegaCorp,
     },
     [CompanyName.BachmanAndAssociates]: {
       name: CompanyName.BachmanAndAssociates,
@@ -41,7 +41,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.6,
       salaryMultiplier: 2.6,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.BachmanAndAssociates,
+      relatedFaction: FactionNameEnum.BachmanAndAssociates,
     },
     [CompanyName.BladeIndustries]: {
       name: CompanyName.BladeIndustries,
@@ -49,7 +49,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.75,
       salaryMultiplier: 2.75,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.BladeIndustries,
+      relatedFaction: FactionNameEnum.BladeIndustries,
     },
     [CompanyName.NWO]: {
       name: CompanyName.NWO,
@@ -57,7 +57,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.75,
       salaryMultiplier: 2.75,
       jobStatReqOffset: 249,
-      relatedFaction: FactionName.NWO,
+      relatedFaction: FactionNameEnum.NWO,
     },
     [CompanyName.ClarkeIncorporated]: {
       name: CompanyName.ClarkeIncorporated,
@@ -65,7 +65,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.25,
       salaryMultiplier: 2.25,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.ClarkeIncorporated,
+      relatedFaction: FactionNameEnum.ClarkeIncorporated,
     },
     [CompanyName.OmniTekIncorporated]: {
       name: CompanyName.OmniTekIncorporated,
@@ -73,7 +73,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.25,
       salaryMultiplier: 2.25,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.OmniTekIncorporated,
+      relatedFaction: FactionNameEnum.OmniTekIncorporated,
     },
     [CompanyName.FourSigma]: {
       name: CompanyName.FourSigma,
@@ -81,7 +81,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.5,
       salaryMultiplier: 2.5,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.FourSigma,
+      relatedFaction: FactionNameEnum.FourSigma,
     },
     [CompanyName.KuaiGongInternational]: {
       name: CompanyName.KuaiGongInternational,
@@ -89,7 +89,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2.2,
       salaryMultiplier: 2.2,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.KuaiGongInternational,
+      relatedFaction: FactionNameEnum.KuaiGongInternational,
     },
     [CompanyName.FulcrumTechnologies]: {
       name: CompanyName.FulcrumTechnologies,
@@ -97,7 +97,7 @@ export function getCompaniesMetadata(): Record<CompanyName, CompanyCtorParams> {
       expMultiplier: 2,
       salaryMultiplier: 2,
       jobStatReqOffset: 224,
-      relatedFaction: FactionName.FulcrumSecretTechnologies,
+      relatedFaction: FactionNameEnum.FulcrumSecretTechnologies,
     },
     [CompanyName.StormTechnologies]: {
       name: CompanyName.StormTechnologies,

@@ -9981,6 +9981,15 @@ type CorpIndustryName =
 /** @public */
 type CorpSmartSupplyOption = "leftovers" | "imports" | "none";
 
+/** @private */
+type FactionDiscoveryEnumType = {
+  unknown: "unknown";
+  rumored: "rumored";
+  known: "known";
+};
+
+type FactionDiscovery = _ValueOf<FactionDiscoveryEnumType>;
+
 /**
  * Names of all cities
  *

@@ -1,6 +1,6 @@
 import type { InternalAPI, NetscriptContext } from "../Netscript/APIWrapper";
 import type { Infiltration as NetscriptInfiltation, InfiltrationLocation } from "@nsdefs";
-import { FactionName, LocationName } from "@enums";
+import { FactionNameEnum, LocationName } from "@enums";
 import { Location } from "../Locations/Location";
 import { Locations } from "../Locations/Locations";
 import { calculateDifficulty, calculateReward } from "../Infiltration/formulas/game";
@@ -54,7 +54,7 @@ export function NetscriptInfiltration(): InternalAPI<NetscriptInfiltation> {
         tradeRep: calculateTradeInformationRepReward(reward, maxLevel, startingSecurityLevel, timestamp),
         sellCash: calculateSellInformationCashReward(reward, maxLevel, startingSecurityLevel, timestamp),
         SoARep: calculateInfiltratorsRepReward(
-          Factions[FactionName.ShadowsOfAnarchy],
+          Factions[FactionNameEnum.ShadowsOfAnarchy],
           maxLevel,
           startingSecurityLevel,
           timestamp,

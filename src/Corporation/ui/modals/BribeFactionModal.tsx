@@ -1,4 +1,4 @@
-import type { FactionName } from "@enums";
+import type { FactionName } from "@nsdefs";
 
 import React, { useState } from "react";
 import { Box, Button, MenuItem, Select, SelectChangeEvent, Typography } from "@mui/material";
@@ -33,7 +33,7 @@ export function BribeFactionModal(props: IProps): React.ReactElement {
   const disabled = money === 0 || isNaN(money) || money < 0 || corp.funds < money;
 
   function changeFaction(event: SelectChangeEvent): void {
-    if (!getEnumHelper("FactionName").isMember(event.target.value)) return;
+    if (!getEnumHelper("FactionNameEnum").isMember(event.target.value)) return;
     setSelectedFaction(event.target.value);
   }
 

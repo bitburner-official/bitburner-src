@@ -3,7 +3,7 @@ import { Factions } from "../../src/Faction/Factions";
 import { Player, setPlayer } from "../../src/Player";
 import { PlayerObject } from "../../src/PersonObjects/Player/PlayerObject";
 import { joinFaction } from "../../src/Faction/FactionHelpers";
-import { AugmentationName, CompanyName, CrimeType, FactionName } from "../../src/Enums";
+import { AugmentationName, CompanyName, CrimeType, FactionNameEnum } from "../../src/Enums";
 import { Augmentations } from "../../src/Augmentation/Augmentations";
 import { SleeveCrimeWork } from "../../src/PersonObjects/Sleeve/Work/SleeveCrimeWork";
 import { Companies } from "../../src/Company/Companies";
@@ -50,9 +50,9 @@ function establishInitialConditions() {
   Player.sleeves[0].startWork(new SleeveCrimeWork(CrimeType.homicide));
 
   // Factions
-  const bladeburnerFaction = Factions[FactionName.Bladeburners];
-  const csec = Factions[FactionName.CyberSec];
-  const slumSnakes = Factions[FactionName.SlumSnakes];
+  const bladeburnerFaction = Factions[FactionNameEnum.Bladeburners];
+  const csec = Factions[FactionNameEnum.CyberSec];
+  const slumSnakes = Factions[FactionNameEnum.SlumSnakes];
   joinFaction(bladeburnerFaction);
   joinFaction(csec);
   joinFaction(slumSnakes);
@@ -72,5 +72,5 @@ function establishInitialConditions() {
   Player.startCorporation("Test Corp", false);
 
   // Gang
-  Player.startGang(FactionName.SlumSnakes, false);
+  Player.startGang(FactionNameEnum.SlumSnakes, false);
 }

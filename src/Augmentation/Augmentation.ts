@@ -1,6 +1,6 @@
 // Class definition for a single Augmentation object
-import type { AugmentationName, CompletedProgramName, FactionName } from "@enums";
-import type { Multipliers } from "@nsdefs";
+import type { AugmentationName, CompletedProgramName } from "@enums";
+import type { FactionName, Multipliers } from "@nsdefs";
 import { formatPercent } from "../ui/formatNumber";
 import { defaultMultipliers } from "../PersonObjects/Multipliers";
 import { getRecordKeys } from "../Types/Record";

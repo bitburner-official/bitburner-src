@@ -12,7 +12,7 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import { Player } from "@player";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { useRerender } from "../../ui/React/hooks";
 import { Money } from "../../ui/React/Money";
 import { NumberInput } from "../../ui/React/NumberInput";
@@ -30,7 +30,7 @@ export function GeneralDev({ parentRerender }: { parentRerender: () => void }): 
   const rerender = useRerender(400);
   const [error, setError] = useState(false);
   const [corporationName, setCorporationName] = useState("");
-  const [gangFaction, setGangFaction] = useState(FactionName.SlumSnakes);
+  const [gangFaction, setGangFaction] = useState(FactionNameEnum.SlumSnakes);
   const [devMoney, setDevMoney] = useState(0);
   const [hash, setHash] = useState(Player.hashManager.hashes);
 
@@ -88,7 +88,7 @@ export function GeneralDev({ parentRerender }: { parentRerender: () => void }): 
 
   // Gang functions
   const startGang = () => {
-    const isHacking = gangFaction === FactionName.NiteSec || gangFaction === FactionName.TheBlackHand;
+    const isHacking = gangFaction === FactionNameEnum.NiteSec || gangFaction === FactionNameEnum.TheBlackHand;
     Player.startGang(gangFaction, isHacking);
     parentRerender();
   };
@@ -99,7 +99,7 @@ export function GeneralDev({ parentRerender }: { parentRerender: () => void }): 
   };
   const setGangFactionDropdown = (event: SelectChangeEvent) => {
     // Todo: Make this a more specific check when a GangName enumlike is added
-    if (!getEnumHelper("FactionName").isMember(event.target.value)) return;
+    if (!getEnumHelper("FactionNameEnum").isMember(event.target.value)) return;
     setGangFaction(event.target.value);
   };
 

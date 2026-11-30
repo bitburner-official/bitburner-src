@@ -15,7 +15,7 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Button from "@mui/material/Button";
 import { SelectChangeEvent } from "@mui/material/Select";
-import { CompanyName, FactionName, HashUpgradeEnum } from "@enums";
+import { CompanyName, FactionNameEnum, HashUpgradeEnum } from "@enums";
 import { PartialRecord } from "../../Types/Record";
 import { isMember } from "../../utils/EnumHelper";
 import { ServerOwnershipType } from "../../Server/ServerHelpers";
@@ -32,7 +32,7 @@ const companiesMap: PartialRecord<string, CompanyName> = {};
 
 export function HacknetUpgradeElem(props: IProps): React.ReactElement {
   const [selectedServer, setSelectedServer] = useState(
-    serversMap[props.upg.name] ? serversMap[props.upg.name] : FactionName.ECorp.toLowerCase(),
+    serversMap[props.upg.name] ? serversMap[props.upg.name] : FactionNameEnum.ECorp.toLowerCase(),
   );
   function changeTargetServer(event: SelectChangeEvent): void {
     setSelectedServer(event.target.value);

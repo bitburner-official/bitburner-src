@@ -1,4 +1,4 @@
-import { CityName, FactionName, CompanyName, LiteratureName, CompletedProgramName } from "@enums";
+import { CityName, FactionNameEnum, CompanyName, LiteratureName, CompletedProgramName } from "@enums";
 import { Literature } from "./Literature";
 import { Typography } from "@mui/material";
 import React from "react";
@@ -153,7 +153,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.HistoryOfSynthoids]: new Literature({
     title: "A Brief History of Synthoids",
     filename: LiteratureName.HistoryOfSynthoids,
-    factionRumors: [FactionName.OmniTekIncorporated, FactionName.Bladeburners],
+    factionRumors: [FactionNameEnum.OmniTekIncorporated, FactionNameEnum.Bladeburners],
     text: (
       <Typography>
         Synthetic androids, or Synthoids for short, are genetically engineered robots and, short of Augmentations, are
@@ -161,21 +161,21 @@ export const Literatures: Record<LiteratureName, Literature> = {
         composition, and appearance.
         <br />
         <br />
-        Synthoids were first designed and manufactured by {FactionName.OmniTekIncorporated} sometime around the middle
-        of the century. Their original purpose was to be used for manual labor and as emergency responders for
+        Synthoids were first designed and manufactured by {FactionNameEnum.OmniTekIncorporated} sometime around the
+        middle of the century. Their original purpose was to be used for manual labor and as emergency responders for
         disasters. As such, they were initially programmed only for their specific tasks. Each iteration that followed
         improved upon the intelligence and capabilities of the Synthoids. By the 6th iteration, called MK-VI, the
         Synthoids were so smart and capable enough of making their own decisions that many argued{" "}
-        {FactionName.OmniTekIncorporated} had created the first sentient AI. These MK-VI Synthoids were produced in mass
-        quantities (estimates up to 50 billion) with the hopes of increasing society's productivity and bolstering the
-        global economy. Stemming from humanity's desire for technological advancement, optimism and excitement about the
-        future had never been higher.
+        {FactionNameEnum.OmniTekIncorporated} had created the first sentient AI. These MK-VI Synthoids were produced in
+        mass quantities (estimates up to 50 billion) with the hopes of increasing society's productivity and bolstering
+        the global economy. Stemming from humanity's desire for technological advancement, optimism and excitement about
+        the future had never been higher.
         <br />
         <br />
         All of that excitement and optimism quickly turned to fear, panic, and dread in 2070, when a terrorist group
-        called Ascendis Totalis hacked into {FactionName.OmniTekIncorporated} and uploaded a rogue AI into several of
-        their Synthoid manufacturing facilities. This hack went undetected and for months{" "}
-        {FactionName.OmniTekIncorporated} unknowingly churned out legions of Synthoids embedded with this rogue AI.
+        called Ascendis Totalis hacked into {FactionNameEnum.OmniTekIncorporated} and uploaded a rogue AI into several
+        of their Synthoid manufacturing facilities. This hack went undetected and for months{" "}
+        {FactionNameEnum.OmniTekIncorporated} unknowingly churned out legions of Synthoids embedded with this rogue AI.
         Then, on December 24th, 2070, Omnica activated dormant protocols in the rogue AI, causing all of the infected
         Synthoids to immediately launch a military campaign to seek and destroy all of humanity.
         <br />
@@ -187,25 +187,25 @@ export const Literatures: Record<LiteratureName, Literature> = {
         <br />
         <br />
         It wasn't until the sacrifice of an elite international military taskforce, called the{" "}
-        {FactionName.Bladeburners}, that humanity was finally able to defeat the Synthoids. The{" "}
-        {FactionName.Bladeburners}' final act was a suicide bombing mission that destroyed a large portion of the MK-VI
-        Synthoids, including many of its leaders. In the following weeks militaries from around the world were able to
-        round up and shut down the remaining rogue MK-VI Synthoids, ending the Synthoid Uprising.
+        {FactionNameEnum.Bladeburners}, that humanity was finally able to defeat the Synthoids. The{" "}
+        {FactionNameEnum.Bladeburners}' final act was a suicide bombing mission that destroyed a large portion of the
+        MK-VI Synthoids, including many of its leaders. In the following weeks militaries from around the world were
+        able to round up and shut down the remaining rogue MK-VI Synthoids, ending the Synthoid Uprising.
         <br />
         <br />
         In the aftermath of the bloodshed, the Synthoid Accords were drawn up. These Accords banned{" "}
-        {FactionName.OmniTekIncorporated} from manufacturing any Synthoids beyond the MK-III series. They also banned
-        any other corporation from constructing androids with advanced, near-sentient AI. MK-VI Synthoids that did not
-        have the rogue Ascendis Totalis AI were allowed to continue their existence, but they were stripped of all
-        rights and protections as they were not considered humans. They were also banned from doing anything that may
-        pose a global security threat, such as working for any military/defense organization or conducting any
+        {FactionNameEnum.OmniTekIncorporated} from manufacturing any Synthoids beyond the MK-III series. They also
+        banned any other corporation from constructing androids with advanced, near-sentient AI. MK-VI Synthoids that
+        did not have the rogue Ascendis Totalis AI were allowed to continue their existence, but they were stripped of
+        all rights and protections as they were not considered humans. They were also banned from doing anything that
+        may pose a global security threat, such as working for any military/defense organization or conducting any
         bioengineering, computing, or robotics related research.
         <br />
         <br />
         Unfortunately, many believe that not all of the rogue MK-VI Synthoids from the Uprising were found and
         destroyed, and that many of them are blending in as normal humans in society today. In response, many nations
-        have created {FactionName.Bladeburners} divisions, special military branches that are tasked with investigating
-        and dealing with any Synthoid threats.
+        have created {FactionNameEnum.Bladeburners} divisions, special military branches that are tasked with
+        investigating and dealing with any Synthoid threats.
         <br />
         <br />
         To this day, tensions still exist between the remaining Synthoids and humans as a result of the Uprising.
@@ -326,7 +326,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.BrighterThanTheSun]: new Literature({
     title: "Brighter than the Sun",
     filename: LiteratureName.BrighterThanTheSun,
-    factionRumors: [FactionName.KuaiGongInternational, FactionName.OmniTekIncorporated],
+    factionRumors: [FactionNameEnum.KuaiGongInternational, FactionNameEnum.OmniTekIncorporated],
     text: (
       <Typography>
         When people think about the corporations that dominate the East, they typically think of{" "}
@@ -396,7 +396,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.Sector12Crime]: new Literature({
     title: `Figures Show Rising Crime Rates in ${CityName.Sector12}`,
     filename: LiteratureName.Sector12Crime,
-    factionRumors: [FactionName.TheSyndicate, FactionName.SlumSnakes],
+    factionRumors: [FactionNameEnum.TheSyndicate, FactionNameEnum.SlumSnakes],
     text: (
       <Typography>
         A recent study by analytics company Wilson Inc. shows a significant rise in criminal activity in{" "}
@@ -409,7 +409,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
         sustained increase in crime rates, or whether the year was just an unfortunate outlier. He states that many
         intelligence and law enforcement agents have noticed an increase in organized crime activities, and believes
         that these figures may be the result of an uprising from criminal organizations such as{" "}
-        {FactionName.TheSyndicate} or the {FactionName.SlumSnakes}.
+        {FactionNameEnum.TheSyndicate} or the {FactionNameEnum.SlumSnakes}.
       </Typography>
     ),
   }),
@@ -438,7 +438,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.SecretSocieties]: new Literature({
     title: "Secret Societies",
     filename: LiteratureName.SecretSocieties,
-    factionRumors: [FactionName.TheBlackHand, FactionName.NiteSec, FactionName.BitRunners],
+    factionRumors: [FactionNameEnum.TheBlackHand, FactionNameEnum.NiteSec, FactionNameEnum.BitRunners],
     text: (
       <Typography>
         The idea of secret societies has long intrigued the general public by inspiring curiosity, fascination, and
@@ -448,17 +448,17 @@ export const Literatures: Record<LiteratureName, Literature> = {
         <br />
         <br />
         However, the secret societies of the modern world are nothing like those that (supposedly) existed decades and
-        centuries ago. The Freemasons, Knights Templar, and {FactionName.Illuminati}, while they may have been around at
-        the turn of the 21st century, almost assuredly do not exist today. The dominance of the Web in our everyday
-        lives and the fact that so much of the world is now digital has given rise to a new breed of secret societies:
-        Internet-based ones.
+        centuries ago. The Freemasons, Knights Templar, and {FactionNameEnum.Illuminati}, while they may have been
+        around at the turn of the 21st century, almost assuredly do not exist today. The dominance of the Web in our
+        everyday lives and the fact that so much of the world is now digital has given rise to a new breed of secret
+        societies: Internet-based ones.
         <br />
         <br />
         Commonly called "hacker groups", Internet-based secret societies have become well-known in today's world. Some
-        of these, such as {FactionName.TheBlackHand}, are black hat groups that claim they are trying to help the
-        oppressed by attacking the elite and powerful. Others, such as {FactionName.NiteSec}, are hacktivist groups that
-        try to push political and social agendas. Perhaps the most intriguing hacker group is the mysterious{" "}
-        {FactionName.BitRunners}, whose purpose still remains unknown.
+        of these, such as {FactionNameEnum.TheBlackHand}, are black hat groups that claim they are trying to help the
+        oppressed by attacking the elite and powerful. Others, such as {FactionNameEnum.NiteSec}, are hacktivist groups
+        that try to push political and social agendas. Perhaps the most intriguing hacker group is the mysterious{" "}
+        {FactionNameEnum.BitRunners}, whose purpose still remains unknown.
       </Typography>
     ),
   }),
@@ -489,7 +489,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.CodedIntelligence]: new Literature({
     title: "Coded Intelligence: Myth or Reality?",
     filename: LiteratureName.CodedIntelligence,
-    factionRumors: [FactionName.OmniTekIncorporated],
+    factionRumors: [FactionNameEnum.OmniTekIncorporated],
     text: (
       <Typography>
         Tremendous progress has been made in the field of Artificial Intelligence over the past few decades. Our
@@ -532,7 +532,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.TensionsInTechRace]: new Literature({
     title: "Tensions rise in global tech race",
     filename: LiteratureName.TensionsInTechRace,
-    factionRumors: [FactionName.OmniTekIncorporated, FactionName.MegaCorp, FactionName.ECorp],
+    factionRumors: [FactionNameEnum.OmniTekIncorporated, FactionNameEnum.MegaCorp, FactionNameEnum.ECorp],
     text: (
       <Typography>
         Have we entered a new Cold War? Is WWIII just beyond the horizon?
@@ -577,7 +577,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.TheHiddenWorld]: new Literature({
     title: "The Hidden World",
     filename: LiteratureName.TheHiddenWorld,
-    factionRumors: [FactionName.Illuminati],
+    factionRumors: [FactionNameEnum.Illuminati],
     text: (
       <Typography>
         WAKE UP SHEEPLE
@@ -586,19 +586,19 @@ export const Literatures: Record<LiteratureName, Literature> = {
         THE GOVERNMENT DOES NOT EXIST. CORPORATIONS DO NOT RUN SOCIETY
         <br />
         <br />
-        THE {FactionName.Illuminati.toUpperCase()} ARE THE SECRET RULERS OF THE WORLD!
+        THE {FactionNameEnum.Illuminati.toUpperCase()} ARE THE SECRET RULERS OF THE WORLD!
         <br />
         <br />
-        Yes, the {FactionName.Illuminati} of legends. The ancient secret society that controls the entire world from the
-        shadows with their invisible hand. With their personal wealth and skills they have penetrated every major
+        Yes, the {FactionNameEnum.Illuminati} of legends. The ancient secret society that controls the entire world from
+        the shadows with their invisible hand. With their personal wealth and skills they have penetrated every major
         government, financial agency, and corporation in the last three hundred years.
         <br />
         <br />
         OPEN YOUR EYES
         <br />
         <br />
-        It was the {FactionName.Illuminati} that brought an end to democracy in the world. They are the driving force
-        behind everything that happens.
+        It was the {FactionNameEnum.Illuminati} that brought an end to democracy in the world. They are the driving
+        force behind everything that happens.
         <br />
         <br />
         THEY ARE ALL AROUND YOU
@@ -613,7 +613,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.TheNewGod]: new Literature({
     title: "The New God",
     filename: LiteratureName.TheNewGod,
-    factionRumors: [FactionName.ChurchOfTheMachineGod],
+    factionRumors: [FactionNameEnum.ChurchOfTheMachineGod],
     text: (
       <Typography>
         Everyone has a moment in their life when they wonder about the bigger questions.
@@ -643,26 +643,27 @@ export const Literatures: Record<LiteratureName, Literature> = {
   [LiteratureName.NewTriads]: new Literature({
     title: "The New Triads",
     filename: LiteratureName.NewTriads,
-    factionRumors: [FactionName.Tetrads],
+    factionRumors: [FactionNameEnum.Tetrads],
     text: (
       <Typography>
         The Triads were an ancient transnational crime syndicate based in China, Hong Kong, and other Asian territories.
         They were often considered one of the first and biggest criminal secret societies. While most of the branches of
         the Triads have been destroyed over the past few decades, the crime faction has spawned and inspired a number of
-        other Asian crime organizations over the past few years. The most notable of these is the {FactionName.Tetrads}.
+        other Asian crime organizations over the past few years. The most notable of these is the{" "}
+        {FactionNameEnum.Tetrads}.
         <br />
         <br />
-        It is widely believed that the {FactionName.Tetrads} are a rogue group that splintered off from the Triads
-        sometime in the mid 21st century. The founders of the {FactionName.Tetrads}, all of whom were ex-Triad members,
-        believed that the Triads were losing their purpose and direction. The {FactionName.Tetrads} started off as a
-        small group that mainly engaged in fraud and extortion. They were largely unknown until just a few years ago
-        when they took over the illegal drug trade in all of the major Asian cities. They quickly became the most
-        powerful crime syndicate in the continent.
+        It is widely believed that the {FactionNameEnum.Tetrads} are a rogue group that splintered off from the Triads
+        sometime in the mid 21st century. The founders of the {FactionNameEnum.Tetrads}, all of whom were ex-Triad
+        members, believed that the Triads were losing their purpose and direction. The {FactionNameEnum.Tetrads} started
+        off as a small group that mainly engaged in fraud and extortion. They were largely unknown until just a few
+        years ago when they took over the illegal drug trade in all of the major Asian cities. They quickly became the
+        most powerful crime syndicate in the continent.
         <br />
         <br />
-        Not much else is known about the {FactionName.Tetrads}, or about the efforts the Asian governments and
+        Not much else is known about the {FactionNameEnum.Tetrads}, or about the efforts the Asian governments and
         corporations are making to take down this large new crime organization. Many believe that the{" "}
-        {FactionName.Tetrads} have infiltrated the governments and powerful corporations in Asia, which has helped
+        {FactionNameEnum.Tetrads} have infiltrated the governments and powerful corporations in Asia, which has helped
         facilitate their recent rapid rise.
       </Typography>
     ),
@@ -726,8 +727,8 @@ export const Literatures: Record<LiteratureName, Literature> = {
     text: (
       <Typography>
         There is a legend of a powerful augment, known as the <span style={{ color: "red" }}>"Red Pill"</span>, that can
-        only be found deep within the darknet. The mysterious faction {FactionName.Daedalus} has been searching for it
-        for years, hoping to monopolize it one day.
+        only be found deep within the darknet. The mysterious faction {FactionNameEnum.Daedalus} has been searching for
+        it for years, hoping to monopolize it one day.
         <br />
         <br />
         However, the legendary augment is hidden in the depths of a labyrinth. You will need to delve far into the dark

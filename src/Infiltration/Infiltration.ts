@@ -1,5 +1,5 @@
 import type { InfiltrationStage } from "./InfiltrationStage";
-import { AugmentationName, FactionName, ToastVariant } from "@enums";
+import { AugmentationName, FactionNameEnum, ToastVariant } from "@enums";
 import { Player } from "@player";
 import { Page, Router } from "../ui/Router";
 import { Location } from "../Locations/Location";
@@ -139,7 +139,7 @@ export class Infiltration {
     this.results += "✗";
     this.clearTimeouts();
     this.stage = new CountdownModel(this);
-    Player.receiveRumor(FactionName.ShadowsOfAnarchy);
+    Player.receiveRumor(FactionNameEnum.ShadowsOfAnarchy);
     let damage = calculateDamageAfterFailingInfiltration(this.startingSecurityLevel);
     // Kill the player immediately if they use automation, so it's clear they're not meant to
     if (options?.automated) {

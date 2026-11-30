@@ -65,7 +65,7 @@ export class Gang {
 
   notifyMemberDeath: boolean;
 
-  constructor(facName = FactionNameEnum.SlumSnakes, hacking = false) {
+  constructor(facName = FactionNameEnum.SlumSnakes as GangFactionName, hacking = false) {
     this.facName = facName;
     this.members = [];
     this.wanted = 1;

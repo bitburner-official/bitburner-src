@@ -3,11 +3,11 @@ import {
   CityName,
   CompanyName,
   CompletedProgramName,
-  FactionName,
-  FactionDiscovery,
+  FactionNameEnum,
   JobName,
   LocationName,
   ToastVariant,
+  FactionDiscoveryEnum,
 } from "@enums";
 
 import type { PlayerObject } from "./PlayerObject";
@@ -52,7 +52,7 @@ import { canAccessBitNodeFeature } from "../../BitNode/BitNodeUtils";
 import { AlertEvents } from "../../ui/React/AlertManager";
 import { Augmentations } from "../../Augmentation/Augmentations";
 import { PlayerEventType, PlayerEvents } from "./PlayerEvents";
-import type { Result } from "@nsdefs";
+import type { FactionName, Result } from "@nsdefs";
 import type { AchievementId } from "../../Achievements/Types";
 import { Infiltration } from "../../Infiltration/Infiltration";
 import { recalculateNumberOfOwnedSleeves } from "../Sleeve/SleeveCovenantPurchases";
@@ -180,13 +180,13 @@ export function receiveInvite(this: PlayerObject, factionName: FactionName): voi
     return;
   }
   this.factionInvitations.push(factionName);
-  faction.discovery = FactionDiscovery.known;
+  faction.discovery = FactionDiscoveryEnum.known;
 }
 
 export function receiveRumor(this: PlayerObject, factionName: FactionName): void {
   const faction = Factions[factionName];
-  if (faction.discovery === FactionDiscovery.unknown) {
-    faction.discovery = FactionDiscovery.rumored;
+  if (faction.discovery === FactionDiscoveryEnum.unknown) {
+    faction.discovery = FactionDiscoveryEnum.rumored;
   }
   if (this.factionRumors.has(factionName) || faction.isMember || faction.alreadyInvited) {
     return;
@@ -471,8 +471,8 @@ export function queueAugmentation(this: PlayerObject, name: AugmentationName): v
     return;
   }
 
-  if (!Player.factions.includes(FactionName.ChurchOfTheMachineGod) && name !== AugmentationName.NeuroFluxGovernor) {
-    Factions[FactionName.ChurchOfTheMachineGod].isBanned = true;
+  if (!Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod) && name !== AugmentationName.NeuroFluxGovernor) {
+    Factions[FactionNameEnum.ChurchOfTheMachineGod].isBanned = true;
   }
 
   const queuedAugmentation = new PlayerOwnedAugmentation(name);

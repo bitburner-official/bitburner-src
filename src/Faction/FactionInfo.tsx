@@ -1,5 +1,5 @@
 import React from "react";
-import { FactionName, CompanyName, CityName, LiteratureName, MessageFilename, LocationName } from "@enums";
+import { FactionNameEnum, CompanyName, CityName, LiteratureName, MessageFilename, LocationName } from "@enums";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 import { Page, Router } from "../ui/Router";
 import { Option } from "./ui/Option";
@@ -41,6 +41,7 @@ import type { PlayerObject } from "../PersonObjects/Player/PlayerObject";
 import { CovenantCampaign } from "./ui/CovenantCampaign";
 import { GangCampaign } from "./ui/GangCampaign";
 import { GangConstants } from "../Gang/data/Constants";
+import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
 
 interface FactionInfoParams {
   infoText?: JSX.Element;
@@ -114,7 +115,7 @@ export class FactionInfo {
 /** A map of all factions and associated info to them. */
 export const FactionInfos: Record<FactionName, FactionInfo> = {
   // Endgame
-  [FactionName.Illuminati]: new FactionInfo({
+  [FactionNameEnum.Illuminati]: new FactionInfo({
     infoText: (
       <>
         Humanity never changes. No matter how civilized society becomes, it will eventually fall back into chaos. And
@@ -134,7 +135,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerFieldWork: true,
   }),
 
-  [FactionName.Daedalus]: new FactionInfo({
+  [FactionNameEnum.Daedalus]: new FactionInfo({
     infoText: <>Yesterday we obeyed kings and bent our necks to emperors. Today we kneel only to truth.</>,
     rumorText: <>Follow the thread. Take fl1ght.</>,
     inviteReqs: [
@@ -147,7 +148,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerFieldWork: true,
   }),
 
-  [FactionName.TheCovenant]: new FactionInfo({
+  [FactionNameEnum.TheCovenant]: new FactionInfo({
     infoText: (
       <>
         Surrender yourself. Give up your empty individuality to become part of something great, something eternal.
@@ -159,8 +160,8 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     ),
     rumorText: (
       <>
-        {FactionName.TheCovenant} offers an exclusive service to those who have reached the limits of individual fitness
-        and wish to go further.
+        {FactionNameEnum.TheCovenant} offers an exclusive service to those who have reached the limits of individual
+        fitness and wish to go further.
       </>
     ),
     inviteReqs: [haveAugmentations(20), haveMoney(75e9), haveSkill("hacking", 850), haveCombatSkills(850)],
@@ -178,11 +179,11 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Megacorporations, each forms its own faction
-  [FactionName.ECorp]: new FactionInfo({
+  [FactionNameEnum.ECorp]: new FactionInfo({
     infoText: (
       <>
-        {FactionName.ECorp}'s mission is simple: to connect the world of today with the technology of tomorrow. With our
-        wide range of Internet-related software and commercial hardware, {FactionName.ECorp} makes the world's
+        {FactionNameEnum.ECorp}'s mission is simple: to connect the world of today with the technology of tomorrow. With
+        our wide range of Internet-related software and commercial hardware, {FactionNameEnum.ECorp} makes the world's
         information universally accessible.
       </>
     ),
@@ -195,16 +196,16 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.MegaCorp]: new FactionInfo({
+  [FactionNameEnum.MegaCorp]: new FactionInfo({
     infoText: (
       <>
-        {FactionName.MegaCorp} does what no other dares to do. We imagine. We create. We invent. We create what others
-        have never even dreamed of. Our work fills the world's needs for food, water, power, and transportation on an
-        unprecedented scale, in ways that no other company can.
+        {FactionNameEnum.MegaCorp} does what no other dares to do. We imagine. We create. We invent. We create what
+        others have never even dreamed of. Our work fills the world's needs for food, water, power, and transportation
+        on an unprecedented scale, in ways that no other company can.
         <br />
         <br />
-        In our labs and factories and on the ground with customers, {FactionName.MegaCorp} is ushering in a new era for
-        the world.
+        In our labs and factories and on the ground with customers, {FactionNameEnum.MegaCorp} is ushering in a new era
+        for the world.
       </>
     ),
     rumorText: (
@@ -221,7 +222,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.BachmanAndAssociates]: new FactionInfo({
+  [FactionNameEnum.BachmanAndAssociates]: new FactionInfo({
     infoText: (
       <>
         Where Law and Business meet - that's where we are.
@@ -247,7 +248,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.BladeIndustries]: new FactionInfo({
+  [FactionNameEnum.BladeIndustries]: new FactionInfo({
     infoText: <>Augmentation is Salvation.</>,
     rumorText: (
       <>High-ranking employees of {CompanyName.BladeIndustries} can gain access to proprietary bionic augmentations.</>
@@ -263,7 +264,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.NWO]: new FactionInfo({
+  [FactionNameEnum.NWO]: new FactionInfo({
     infoText: (
       <>
         Humans don't truly desire freedom. They want to be observed, understood, and judged. They want to be given
@@ -280,7 +281,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.ClarkeIncorporated]: new FactionInfo({
+  [FactionNameEnum.ClarkeIncorporated]: new FactionInfo({
     infoText: <>The Power of the Genome - Unlocked.</>,
     rumorText: (
       <>
@@ -299,7 +300,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.OmniTekIncorporated]: new FactionInfo({
+  [FactionNameEnum.OmniTekIncorporated]: new FactionInfo({
     infoText: <>Simply put, our mission is to design and build robots that make a difference.</>,
     rumorText: (
       <>
@@ -318,11 +319,11 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.FourSigma]: new FactionInfo({
+  [FactionNameEnum.FourSigma]: new FactionInfo({
     infoText: (
       <>
         The scientific method is the best way to approach investing. Big strategies backed up with big data. Driven by
-        deep learning and innovative ideas. And improved by iteration. That's {FactionName.FourSigma}.
+        deep learning and innovative ideas. And improved by iteration. That's {FactionNameEnum.FourSigma}.
       </>
     ),
     rumorText: (
@@ -339,7 +340,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: true,
   }),
 
-  [FactionName.KuaiGongInternational]: new FactionInfo({
+  [FactionNameEnum.KuaiGongInternational]: new FactionInfo({
     infoText: <>Dream big. Work hard. Make history.</>,
     rumorText: (
       <>
@@ -359,7 +360,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Other Corporations
-  [FactionName.FulcrumSecretTechnologies]: new FactionInfo({
+  [FactionNameEnum.FulcrumSecretTechnologies]: new FactionInfo({
     infoText: (
       <>
         The human organism has an innate desire to worship. That is why they created gods. If there were no gods, it
@@ -384,7 +385,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Hacker groups
-  [FactionName.BitRunners]: new FactionInfo({
+  [FactionNameEnum.BitRunners]: new FactionInfo({
     infoText: (
       <>
         Our entire lives are controlled by bits. All of our actions, our thoughts, our personal information. It's all
@@ -403,7 +404,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerHackingWork: true,
   }),
 
-  [FactionName.TheBlackHand]: new FactionInfo({
+  [FactionNameEnum.TheBlackHand]: new FactionInfo({
     infoText: (
       <>
         The world, so afraid of strong government, now has no government. Only power - Digital power. Financial power.
@@ -422,7 +423,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // prettier-ignore
-  [FactionName.NiteSec]: new FactionInfo({
+  [FactionNameEnum.NiteSec]: new FactionInfo({
     infoText:(<>
     {"                  __..__               "}<br />
     {"                _.nITESECNIt.            "}<br />
@@ -459,7 +460,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     {"        d      .dNITESEC          $   |  "}<br />
     {"       :bp.__.gNITESEC/$         :$   ;  "}<br />
     {"       NITESECNITESECNIT         /$b :   "}<br /></>),
-    rumorText: <>A hacking group known as {FactionName.NiteSec} may recruit you if you impress them with your hacking skills.</>,
+    rumorText: <>A hacking group known as {FactionNameEnum.NiteSec} may recruit you if you impress them with your hacking skills.</>,
     inviteReqs: [
       haveBackdooredServer(SpecialServers.NiteSecServer)
     ],
@@ -471,7 +472,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     keepOnInstall: false,
   }),
 
-  [FactionName.CyberSec]: new FactionInfo({
+  [FactionNameEnum.CyberSec]: new FactionInfo({
     infoText: (
       <>
         The Internet is the first thing that was built that we don't fully understand, the largest experiment in anarchy
@@ -481,7 +482,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     ),
     rumorText: (
       <>
-        A hacking group known as {FactionName.CyberSec} will invite you to join them if you demonstrate your hacking
+        A hacking group known as {FactionNameEnum.CyberSec} will invite you to join them if you demonstrate your hacking
         skills on their server.
       </>
     ),
@@ -491,64 +492,70 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // City factions, essentially governments
-  [FactionName.Aevum]: new FactionInfo({
+  [FactionNameEnum.Aevum]: new FactionInfo({
     infoText: <>The Silicon City.</>,
     rumorText: <>Wealthy residents of {CityName.Aevum} may be invited to work for the Silicon City.</>,
-    enemies: [FactionName.Chongqing, FactionName.NewTokyo, FactionName.Ishima, FactionName.Volhaven],
+    enemies: [FactionNameEnum.Chongqing, FactionNameEnum.NewTokyo, FactionNameEnum.Ishima, FactionNameEnum.Volhaven],
     inviteReqs: [locatedInCity(CityName.Aevum), haveMoney(40e6)],
     rumorReqs: [locatedInCity(CityName.Aevum), haveMoney(20e6)],
     offerHackingWork: true,
     offerFieldWork: true,
     offerSecurityWork: true,
   }),
-  [FactionName.Chongqing]: new FactionInfo({
+  [FactionNameEnum.Chongqing]: new FactionInfo({
     infoText: <>Serve the People.</>,
     rumorText: <>Wealthy residents of {CityName.Chongqing} may be invited to serve the people.</>,
-    enemies: [FactionName.Sector12, FactionName.Aevum, FactionName.Volhaven],
+    enemies: [FactionNameEnum.Sector12, FactionNameEnum.Aevum, FactionNameEnum.Volhaven],
     inviteReqs: [locatedInCity(CityName.Chongqing), haveMoney(20e6)],
     rumorReqs: [locatedInCity(CityName.Chongqing), haveMoney(10e6)],
     offerHackingWork: true,
     offerFieldWork: true,
     offerSecurityWork: true,
   }),
-  [FactionName.Ishima]: new FactionInfo({
+  [FactionNameEnum.Ishima]: new FactionInfo({
     infoText: <>The East Asian Order of the Future.</>,
     rumorText: (
       <>Wealthy residents of {CityName.Ishima} may be invited to work for the East Asian Order of the Future.</>
     ),
-    enemies: [FactionName.Sector12, FactionName.Aevum, FactionName.Volhaven],
+    enemies: [FactionNameEnum.Sector12, FactionNameEnum.Aevum, FactionNameEnum.Volhaven],
     inviteReqs: [locatedInCity(CityName.Ishima), haveMoney(30e6)],
     rumorReqs: [locatedInCity(CityName.Ishima), haveMoney(15e6)],
     offerHackingWork: true,
     offerFieldWork: true,
     offerSecurityWork: true,
   }),
-  [FactionName.NewTokyo]: new FactionInfo({
+  [FactionNameEnum.NewTokyo]: new FactionInfo({
     infoText: <>Asia's World City.</>,
     rumorText: <>Wealthy residents of {CityName.NewTokyo} may be invited to work for Asia's World City.</>,
-    enemies: [FactionName.Sector12, FactionName.Aevum, FactionName.Volhaven],
+    enemies: [FactionNameEnum.Sector12, FactionNameEnum.Aevum, FactionNameEnum.Volhaven],
     inviteReqs: [locatedInCity(CityName.NewTokyo), haveMoney(20e6)],
     rumorReqs: [locatedInCity(CityName.NewTokyo), haveMoney(10e6)],
     offerHackingWork: true,
     offerFieldWork: true,
     offerSecurityWork: true,
   }),
-  [FactionName.Sector12]: new FactionInfo({
+  [FactionNameEnum.Sector12]: new FactionInfo({
     infoText: <>The City of the Future.</>,
     rumorText: <>Wealthy residents of {CityName.Sector12} may be invited to work for the City of the Future.</>,
-    enemies: [FactionName.Chongqing, FactionName.NewTokyo, FactionName.Ishima, FactionName.Volhaven],
+    enemies: [FactionNameEnum.Chongqing, FactionNameEnum.NewTokyo, FactionNameEnum.Ishima, FactionNameEnum.Volhaven],
     inviteReqs: [locatedInCity(CityName.Sector12), haveMoney(15e6)],
     rumorReqs: [locatedInCity(CityName.Sector12), haveMoney(7.5e6)],
     offerHackingWork: true,
     offerFieldWork: true,
     offerSecurityWork: true,
   }),
-  [FactionName.Volhaven]: new FactionInfo({
+  [FactionNameEnum.Volhaven]: new FactionInfo({
     infoText: <>Benefit, Honor, and Glory.</>,
     rumorText: (
       <>Wealthy residents of {CityName.Volhaven} may be invited to work for the city's Benefit, Honor, and Glory.</>
     ),
-    enemies: [FactionName.Chongqing, FactionName.Sector12, FactionName.NewTokyo, FactionName.Aevum, FactionName.Ishima],
+    enemies: [
+      FactionNameEnum.Chongqing,
+      FactionNameEnum.Sector12,
+      FactionNameEnum.NewTokyo,
+      FactionNameEnum.Aevum,
+      FactionNameEnum.Ishima,
+    ],
     inviteReqs: [locatedInCity(CityName.Volhaven), haveMoney(50e6)],
     rumorReqs: [locatedInCity(CityName.Volhaven), haveMoney(25e6)],
     offerHackingWork: true,
@@ -557,7 +564,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Criminal Organizations/Gangs
-  [FactionName.SpeakersForTheDead]: new FactionInfo({
+  [FactionNameEnum.SpeakersForTheDead]: new FactionInfo({
     infoText: <>It is better to reign in Hell than to serve in Heaven.</>,
     rumorText: <>“We know.”</>,
     inviteReqs: [
@@ -574,7 +581,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerSecurityWork: true,
   }),
 
-  [FactionName.TheDarkArmy]: new FactionInfo({
+  [FactionNameEnum.TheDarkArmy]: new FactionInfo({
     infoText: <>The World doesn't care about right or wrong. It only cares about power.</>,
     rumorText: <>A ruthless criminal organization based in {CityName.Chongqing}.</>,
     inviteReqs: [
@@ -597,7 +604,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerFieldWork: true,
   }),
 
-  [FactionName.TheSyndicate]: new FactionInfo({
+  [FactionNameEnum.TheSyndicate]: new FactionInfo({
     infoText: <>Honor holds you back.</>,
     rumorText: <>An elite criminal organization that operates in the western hemisphere.</>,
     inviteReqs: [
@@ -619,7 +626,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerSecurityWork: true,
   }),
 
-  [FactionName.Silhouette]: new FactionInfo({
+  [FactionNameEnum.Silhouette]: new FactionInfo({
     infoText: (
       <>
         Corporations have filled the void of power left behind by the collapse of Western government. The issue is
@@ -641,7 +648,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerFieldWork: true,
   }),
 
-  [FactionName.Tetrads]: new FactionInfo({
+  [FactionNameEnum.Tetrads]: new FactionInfo({
     infoText: <>Following the mandate of Heaven and carrying out the way.</>,
     rumorText: <>A notorious East Asian criminal organization</>,
     inviteReqs: [
@@ -658,9 +665,9 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerSecurityWork: true,
   }),
 
-  [FactionName.SlumSnakes]: new FactionInfo({
-    infoText: <>{FactionName.SlumSnakes} rule!</>,
-    rumorText: <>Graffiti seen in the slums: “{FactionName.SlumSnakes} rule!”</>,
+  [FactionNameEnum.SlumSnakes]: new FactionInfo({
+    infoText: <>{FactionNameEnum.SlumSnakes} rule!</>,
+    rumorText: <>Graffiti seen in the slums: “{FactionNameEnum.SlumSnakes} rule!”</>,
     inviteReqs: [haveCombatSkills(30), haveMoney(1e6), haveKarma(-9)],
     rumorReqs: [haveCombatSkills(10), someCondition([haveKarma(-1), haveFile(LiteratureName.Sector12Crime)])],
     offerFieldWork: true,
@@ -668,7 +675,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Early game factions - factions the player will prestige with early on that don't belong in other categories.
-  [FactionName.Netburners]: new FactionInfo({
+  [FactionNameEnum.Netburners]: new FactionInfo({
     infoText: <>{"~~//*>H4CK|\\|3T 8URN3R5**>?>\\\\~~"}</>,
     rumorText: <>{"~~//*>H4CK|\\|3T 8URN3R5**>?>\\\\~~"}</>,
     inviteReqs: [haveSkill("hacking", 80), totalHacknetRam(8), totalHacknetCores(4), totalHacknetLevels(100)],
@@ -676,7 +683,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     offerHackingWork: true,
   }),
 
-  [FactionName.TianDiHui]: new FactionInfo({
+  [FactionNameEnum.TianDiHui]: new FactionInfo({
     infoText: <>Obey Heaven and work righteously.</>,
     rumorText: <>A Chinese honor society with the motto: “Obey Heaven and work righteously.”</>,
     inviteReqs: [
@@ -694,13 +701,13 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
   }),
 
   // Special Factions
-  [FactionName.Bladeburners]: new FactionInfo({
+  [FactionNameEnum.Bladeburners]: new FactionInfo({
     infoText: (
       <>
         It's too bad they won't live. But then again, who does?
         <br />
         <br />
-        Reputation can only be gained among the {FactionName.Bladeburners} by completing contracts and operations.
+        Reputation can only be gained among the {FactionNameEnum.Bladeburners} by completing contracts and operations.
       </>
     ),
     rumorText: <>The {CompanyName.NSA} would like to have a word with you once you're ready.</>,
@@ -721,7 +728,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     },
   }),
 
-  [FactionName.ChurchOfTheMachineGod]: new FactionInfo({
+  [FactionNameEnum.ChurchOfTheMachineGod]: new FactionInfo({
     // prettier-ignore
     infoText:(<>
     {"                 ``          "}<br />
@@ -762,7 +769,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
         toString: () => `Investigate the dilapidated church in ${CityName.Chongqing}`,
         toJSON: () => ({ type: "location", location: LocationName.ChongqingChurchOfTheMachineGod }),
         isSatisfied: (p: PlayerObject) => {
-          return [...p.factions, ...p.factionInvitations].includes(FactionName.ChurchOfTheMachineGod);
+          return [...p.factions, ...p.factionInvitations].includes(FactionNameEnum.ChurchOfTheMachineGod);
         },
       },
     ],
@@ -785,7 +792,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
       );
     },
   }),
-  [FactionName.ShadowsOfAnarchy]: new FactionInfo({
+  [FactionNameEnum.ShadowsOfAnarchy]: new FactionInfo({
     infoText: (
       <>
         The government is ruled by the corporations that we have allowed to consume it. To release the world from its
@@ -798,7 +805,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
         toString: () => `Complete an infiltration`,
         toJSON: () => ({ type: "numInfiltrations", numInfiltrations: 1 }),
         isSatisfied: (p: PlayerObject) => {
-          return [...p.factions, ...p.factionInvitations].includes(FactionName.ShadowsOfAnarchy);
+          return [...p.factions, ...p.factionInvitations].includes(FactionNameEnum.ShadowsOfAnarchy);
         },
       },
     ],
@@ -808,7 +815,7 @@ export const FactionInfos: Record<FactionName, FactionInfo> = {
     special: true,
     keepOnInstall: true,
     campaign: (): React.ReactElement => {
-      return <Typography>{FactionName.ShadowsOfAnarchy} can only gain reputation by infiltrating.</Typography>;
+      return <Typography>{FactionNameEnum.ShadowsOfAnarchy} can only gain reputation by infiltrating.</Typography>;
     },
   }),
 };

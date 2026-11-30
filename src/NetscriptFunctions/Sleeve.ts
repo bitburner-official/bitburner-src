@@ -140,7 +140,7 @@ export function NetscriptSleeve(): InternalAPI<NetscriptSleeve> {
     },
     setToFactionWork: (ctx, _sleeveNumber, _factionName, _workType) => {
       const sleeveNumber = helpers.integer(ctx, "sleeveNumber", _sleeveNumber);
-      const factionName = getEnumHelper("FactionName").nsGetMember(ctx, _factionName);
+      const factionName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _factionName);
       const workType = getEnumHelper("FactionWorkType").nsGetMember(ctx, _workType);
       checkSleeveAPIAccess(ctx);
       checkSleeveNumber(ctx, sleeveNumber);

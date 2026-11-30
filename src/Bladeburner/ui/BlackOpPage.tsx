@@ -2,7 +2,7 @@ import type { Bladeburner } from "../Bladeburner";
 
 import React from "react";
 import { Button, Typography } from "@mui/material";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { BlackOpElem } from "./BlackOpElem";
 import { Page, Router } from "../../ui/Router";
 import { CorruptibleText } from "../../ui/React/CorruptibleText";
@@ -25,8 +25,8 @@ export function BlackOpPage({ bladeburner }: BlackOpPageProps): React.ReactEleme
         <br />
         <br />
         <b>
-          Your ultimate goal to climb through the ranks of {FactionName.Bladeburners} is to complete all of the Black
-          Ops.
+          Your ultimate goal to climb through the ranks of {FactionNameEnum.Bladeburners} is to complete all of the
+          Black Ops.
         </b>
         <br />
         <br />

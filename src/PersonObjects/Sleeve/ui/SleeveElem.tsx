@@ -156,7 +156,7 @@ export function SleeveElem(props: SleeveElemProps): React.ReactElement {
         }
         break;
       case "Work for Faction":
-        if (getEnumHelper("FactionName").isMember(abc[1])) {
+        if (getEnumHelper("FactionNameEnum").isMember(abc[1])) {
           for (const [factionWorkType, description] of getRecordEntries(factionWorkTypeDescriptions)) {
             if (description === abc[2]) {
               props.sleeve.workForFaction(abc[1], factionWorkType);

@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import ReplyAllIcon from "@mui/icons-material/ReplyAll";
 import ReplyIcon from "@mui/icons-material/Reply";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { Factions } from "../../Faction/Factions";
 import { FactionChooser } from "./FactionChooser";
 import { getFactionAugmentationsFiltered } from "../../Faction/FactionHelpers";
@@ -23,7 +23,7 @@ import { applyAugmentation } from "../../Augmentation/AugmentationHelpers";
 
 export function AugmentationsDev(): React.ReactElement {
   const [augmentation, setAugmentation] = React.useState<AugmentationName | null>(null);
-  const [selectedFaction, setSelectedFaction] = React.useState(Factions[FactionName.Illuminati]);
+  const [selectedFaction, setSelectedFaction] = React.useState(Factions[FactionNameEnum.Illuminati]);
 
   function queueAug(): void {
     if (!augmentation) {

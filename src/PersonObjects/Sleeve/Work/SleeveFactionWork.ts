@@ -3,12 +3,13 @@ import { Generic_fromJSON, type IReviverValue } from "../../../utils/JSONReviver
 import { makeSerializable } from "../../../utils/GenericReviver";
 import { Sleeve } from "../Sleeve";
 import { applySleeveGains, SleeveBaseWork, SleeveWorkType } from "./Work";
-import { FactionName, FactionWorkType } from "@enums";
+import { FactionNameEnum, FactionWorkType } from "@enums";
 import { Factions } from "../../../Faction/Factions";
 import { calculateFactionExp, calculateFactionRep } from "../../../Work/Formulas";
 import { Faction } from "../../../Faction/Faction";
 import { scaleWorkStats, WorkStats } from "../../../Work/WorkStats";
 import { getEnumHelper } from "../../../utils/EnumHelper";
+import { FactionName } from "../../../ScriptEditor/NetscriptDefinitions";
 
 interface SleeveFactionWorkParams {
   factionWorkType: FactionWorkType;
@@ -26,7 +27,7 @@ export class SleeveFactionWork extends SleeveBaseWork {
   constructor(params?: SleeveFactionWorkParams) {
     super();
     this.factionWorkType = params?.factionWorkType ?? FactionWorkType.hacking;
-    this.factionName = params?.factionName ?? FactionName.Sector12;
+    this.factionName = params?.factionName ?? FactionNameEnum.Sector12;
   }
 
   getExpRates(sleeve: Sleeve): WorkStats {
@@ -67,7 +68,9 @@ export class SleeveFactionWork extends SleeveBaseWork {
     factionWork.factionWorkType = getEnumHelper("FactionWorkType").getMember(factionWork.factionWorkType, {
       alwaysMatch: true,
     });
-    factionWork.factionName = getEnumHelper("FactionName").getMember(factionWork.factionName, { alwaysMatch: true });
+    factionWork.factionName = getEnumHelper("FactionNameEnum").getMember(factionWork.factionName, {
+      alwaysMatch: true,
+    });
     return factionWork;
   }
 

@@ -1,7 +1,7 @@
 // This is in a separate file from the normal augmentation helpers to limit import impact on Augmentations.ts
 
 import { Multipliers } from "@nsdefs";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { AugmentationCtorParams } from "./Augmentation";
 import { getRecordKeys } from "../Types/Record";
 import { WHRNG } from "../Casino/RNG";
@@ -16,7 +16,7 @@ export function getUnstableCircadianModulatorParams(): Omit<AugmentationCtorPara
     info:
       "An experimental nanobot injection. Its unstable nature leads to " +
       "unpredictable results based on your circadian rhythm.",
-    factions: [FactionName.SpeakersForTheDead],
+    factions: [FactionNameEnum.SpeakersForTheDead],
   };
   getRecordKeys(randomBonuses.bonuses).forEach(
     (key) => (UnstableCircadianModulatorParams[key] = randomBonuses.bonuses[key]),

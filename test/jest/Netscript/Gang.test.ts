@@ -1,4 +1,4 @@
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { Player } from "@player";
 import { AllGangs } from "../../../src/Gang/AllGangs";
 import { getNS, getWorkerScriptAndNS, initGameEnvironment, setupBasicTestingEnvironment } from "../Utilities";
@@ -18,7 +18,7 @@ beforeEach(() => {
 describe("ns.gang.getAllGangInformation", () => {
   beforeEach(() => {
     // Give the player a gang so gang API is accessible
-    Player.startGang(FactionName.SlumSnakes, false);
+    Player.startGang(FactionNameEnum.SlumSnakes, false);
   });
 
   test("should return territory and power info for all gangs including the player's", () => {
@@ -30,7 +30,7 @@ describe("ns.gang.getAllGangInformation", () => {
     expect(gangNames).toHaveLength(Object.keys(AllGangs).length);
 
     // Should include the player's own gang
-    expect(info[FactionName.SlumSnakes]).toBeDefined();
+    expect(info[FactionNameEnum.SlumSnakes]).toBeDefined();
 
     // Each entry should have power and territory
     for (const name of gangNames) {
@@ -46,8 +46,8 @@ describe("ns.gang.getAllGangInformation", () => {
     const info = ns.gang.getAllGangInformation();
 
     // Mutating the returned data should not affect AllGangs
-    info[FactionName.SlumSnakes].power = 999999;
-    expect(AllGangs[FactionName.SlumSnakes].power).not.toBe(999999);
+    info[FactionNameEnum.SlumSnakes].power = 999999;
+    expect(AllGangs[FactionNameEnum.SlumSnakes].power).not.toBe(999999);
   });
 });
 
@@ -55,49 +55,49 @@ describe("createGang", () => {
   test("Success", () => {
     const ns = getNS();
     Player.karma = GangConstants.GangKarmaRequirement;
-    joinFaction(Factions[FactionName.SlumSnakes]);
-    expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(true);
+    joinFaction(Factions[FactionNameEnum.SlumSnakes]);
+    expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(true);
   });
   describe("Failure", () => {
     test("Already have a gang", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.karma = GangConstants.GangKarmaRequirement;
-      joinFaction(Factions[FactionName.SlumSnakes]);
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(true);
+      joinFaction(Factions[FactionNameEnum.SlumSnakes]);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(true);
 
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("You already have a gang");
-      expect(ns.gang.createGang(FactionName.Tetrads)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.Tetrads)).toBe(false);
       expect(ws.scriptRef.logs[1]).toMatch("You already have a gang");
     });
     test("Disabled by advanced options", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.bitNodeOptions.disableGang = true;
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("Gang is disabled by advanced options");
     });
     test("Not have Source-File 2", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.sourceFiles.set(2, 0);
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("You do not have Source-File 2");
     });
     test("Not enough karma", () => {
       const { ws, ns } = getWorkerScriptAndNS();
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("Your karma must be less than or equal to");
     });
     test("Invalid gang faction", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.karma = GangConstants.GangKarmaRequirement;
-      joinFaction(Factions[FactionName.SlumSnakes]);
-      expect(ns.gang.createGang(FactionName.Illuminati)).toBe(false);
+      joinFaction(Factions[FactionNameEnum.SlumSnakes]);
+      expect(ns.gang.createGang(FactionNameEnum.Illuminati)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("does not allow creating a gang");
     });
     test("Not a faction member", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.karma = GangConstants.GangKarmaRequirement;
-      expect(ns.gang.createGang(FactionName.SlumSnakes)).toBe(false);
+      expect(ns.gang.createGang(FactionNameEnum.SlumSnakes)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("You are not a member of");
     });
   });
@@ -105,11 +105,11 @@ describe("createGang", () => {
 
 test("ns.formulas.gang.reputationGain()", () => {
   Player.karma = GangConstants.GangKarmaRequirement;
-  joinFaction(Factions[FactionName.SlumSnakes]);
+  joinFaction(Factions[FactionNameEnum.SlumSnakes]);
   const ns = getNS();
   ns.singularity.purchaseTor();
   ns.singularity.purchaseProgram("Formulas.exe");
-  ns.gang.createGang(FactionName.SlumSnakes);
+  ns.gang.createGang(FactionNameEnum.SlumSnakes);
   ns.gang.recruitMember("Alice");
   const alice = Player.gang?.members[0];
   if (alice != null) {
@@ -125,7 +125,7 @@ test("ns.formulas.gang.reputationGain()", () => {
 
   const predicted = 10 * ns.formulas.gang.reputationGain(gang, member, task, 0, 1);
   Player.gang?.process(10);
-  const real = ns.singularity.getFactionRep(FactionName.SlumSnakes);
+  const real = ns.singularity.getFactionRep(FactionNameEnum.SlumSnakes);
 
   expect(predicted).toBeCloseTo(real, 8);
 });

@@ -10,7 +10,7 @@ import { formatMoney } from "../ui/formatNumber";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 import { BitFlumeEvent } from "../BitNode/ui/BitFlumeModal";
 import { calculateHackingTime, calculateGrowTime, calculateWeakenTime } from "../Hacking";
-import { CompletedProgramName, FactionName } from "@enums";
+import { CompletedProgramName, FactionNameEnum } from "@enums";
 import { Page, Router } from "../ui/Router";
 import { knowAboutBitverse } from "../BitNode/BitNodeUtils";
 import { handleStormSeed } from "../DarkNet/effects/webstorm";
@@ -362,7 +362,7 @@ export const Programs: Record<CompletedProgramName, Program> = {
       }
 
       Terminal.print("We will contact you.");
-      Terminal.print(`-- ${FactionName.Daedalus} --`);
+      Terminal.print(`-- ${FactionNameEnum.Daedalus} --`);
     },
   }),
   [CompletedProgramName.darkscape]: new Program({

@@ -2,7 +2,7 @@ import type { Augmentation } from "../Augmentation/Augmentation";
 import type { Faction } from "./Faction";
 
 import { Augmentations } from "../Augmentation/Augmentations";
-import { AugmentationName, FactionDiscovery, FactionName } from "@enums";
+import { AugmentationName, FactionDiscoveryEnum, FactionNameEnum } from "@enums";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 
 import { Player } from "@player";
@@ -26,7 +26,7 @@ export function inviteToFaction(faction: Faction): void {
   if (faction.alreadyInvited || faction.isMember) return;
   Player.receiveInvite(faction.name);
   faction.alreadyInvited = true;
-  faction.discovery = FactionDiscovery.known;
+  faction.discovery = FactionDiscoveryEnum.known;
   if (!Settings.SuppressFactionInvites) {
     FactionInvitationEvents.emit({ type: "New", factionName: faction.name });
   }
@@ -43,7 +43,7 @@ export function joinFaction(faction: Faction): void {
   if (faction.isMember) return;
   faction.isMember = true;
   faction.alreadyInvited = true;
-  faction.discovery = FactionDiscovery.known;
+  faction.discovery = FactionDiscoveryEnum.known;
 
   // Add this faction to player's faction list, keeping it in standard order
   Player.factions = getRecordKeys(Factions).filter((facName) => Factions[facName].isMember);
@@ -209,7 +209,7 @@ export const getFactionAugmentationsFiltered = (faction: Faction): AugmentationN
   }
 
   // Remove TRP from daedalus in BN15
-  if (Player.bitNodeN === 15 && faction.name == FactionName.Daedalus) {
+  if (Player.bitNodeN === 15 && faction.name == FactionNameEnum.Daedalus) {
     return faction.augmentations.filter((aug) => aug !== AugmentationName.TheRedPill);
   }
 

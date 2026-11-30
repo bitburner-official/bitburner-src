@@ -16,15 +16,7 @@ export const GangConstants = {
   // Penalty to ascension points on install
   InstallAscensionPenalty: 0.95,
   // Names of possible Gangs
-  Names: [
-    GangFactionNameEnum.SlumSnakes,
-    GangFactionNameEnum.Tetrads,
-    GangFactionNameEnum.TheSyndicate,
-    GangFactionNameEnum.TheDarkArmy,
-    GangFactionNameEnum.SpeakersForTheDead,
-    GangFactionNameEnum.NiteSec,
-    GangFactionNameEnum.TheBlackHand,
-  ] as GangFactionName[],
+  Names: Object.values(GangFactionNameEnum),
   GangKarmaRequirement: -54000,
   /** Normal number of game cycles processed at once (2 seconds) */
   minCyclesToProcess: 2000 / CONSTANTS.MilliPerCycle,

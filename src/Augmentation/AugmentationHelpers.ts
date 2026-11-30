@@ -83,7 +83,10 @@ export function applyAugmentation(aug: PlayerOwnedAugmentation, effectOnly = fal
   }
 
   // CotMG is unavailable after accepting any other aug
-  if (!Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod) && aug.name !== AugmentationName.NeuroFluxGovernor) {
+  if (
+    !Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod) &&
+    aug.name !== AugmentationName.NeuroFluxGovernor
+  ) {
     Factions[FactionNameEnum.ChurchOfTheMachineGod].isBanned = true;
   }
 

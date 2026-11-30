@@ -1,4 +1,4 @@
-import { FactionName, LocationName } from "@enums";
+import { FactionNameEnum, LocationName } from "@enums";
 import { oneInvalidCharacter } from "../../Paths/Directory";
 
 export const numbers = "0123456789";
@@ -155,7 +155,7 @@ export const commonPasswordDictionary = [
 ] as const;
 
 const oneInvalidCharacterRegex = new RegExp(oneInvalidCharacter, "g");
-export const loreNames = [...Object.values(FactionName), ...Object.values(LocationName)].map((n) =>
+export const loreNames = [...Object.values(FactionNameEnum), ...Object.values(LocationName)].map((n) =>
   n.replaceAll(oneInvalidCharacterRegex, "_").toLowerCase(),
 );
 

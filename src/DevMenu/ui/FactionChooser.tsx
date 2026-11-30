@@ -25,7 +25,7 @@ export function FactionChooser({
       value={faction.name}
       renderInput={(params) => <TextField {...params} style={{ height: "100%" }} />}
       onChange={(_, factionName) => {
-        if (!factionName || !getEnumHelper("FactionName").isMember(factionName)) {
+        if (!factionName || !getEnumHelper("FactionNameEnum").isMember(factionName)) {
           return;
         }
         onChange(Factions[factionName]);

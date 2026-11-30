@@ -2,7 +2,7 @@ import { Player } from "@player";
 import type { Result } from "@nsdefs";
 import { Sleeve } from "./Sleeve";
 import { Factions } from "../../Faction/Factions";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { formatMoney } from "../../ui/formatNumber";
 
 /**
@@ -33,16 +33,16 @@ export function canPurchaseSleeve(): Result {
       message: "You must be in BitNode 10 to purchase sleeves.",
     };
   }
-  if (!Factions[FactionName.TheCovenant].isMember) {
+  if (!Factions[FactionNameEnum.TheCovenant].isMember) {
     return {
       success: false,
-      message: `You must be a member of ${FactionName.TheCovenant} to purchase sleeves.`,
+      message: `You must be a member of ${FactionNameEnum.TheCovenant} to purchase sleeves.`,
     };
   }
   if (Player.sleevesFromCovenant >= MaxSleevesFromCovenant) {
     return {
       success: false,
-      message: `You already have the maximum amount of sleeves purchasable from ${FactionName.TheCovenant}.`,
+      message: `You already have the maximum amount of sleeves purchasable from ${FactionNameEnum.TheCovenant}.`,
     };
   }
   const cost = getSleeveCost(Player.sleevesFromCovenant);
@@ -90,10 +90,10 @@ export function canPurchaseMemoryUpgrade(sleeve: Sleeve, amount: number): Result
       message: "You must be in BitNode 10 to purchase sleeves' memory upgrade.",
     };
   }
-  if (!Factions[FactionName.TheCovenant].isMember) {
+  if (!Factions[FactionNameEnum.TheCovenant].isMember) {
     return {
       success: false,
-      message: `You must be a member of ${FactionName.TheCovenant} to purchase sleeves' memory upgrade.`,
+      message: `You must be a member of ${FactionNameEnum.TheCovenant} to purchase sleeves' memory upgrade.`,
     };
   }
   if (sleeve.memory + amount > 100) {

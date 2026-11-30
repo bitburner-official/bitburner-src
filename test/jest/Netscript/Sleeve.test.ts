@@ -1,4 +1,4 @@
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { Player } from "@player";
 import { joinFaction } from "../../../src/Faction/FactionHelpers";
 import { Factions } from "../../../src/Faction/Factions";
@@ -67,7 +67,7 @@ describe("Success", () => {
     Player.sourceFiles.set(10, 0);
     Player.sleevesFromCovenant = 0;
     recalculateNumberOfOwnedSleeves();
-    joinFaction(Factions[FactionName.TheCovenant]);
+    joinFaction(Factions[FactionNameEnum.TheCovenant]);
   });
   test("purchaseSleeve", () => {
     const ns = getNS();
@@ -135,7 +135,7 @@ describe("Failure", () => {
     expect(result.message).toContain("You must be a member of");
 
     // Have max number of purchasable sleeves
-    joinFaction(Factions[FactionName.TheCovenant]);
+    joinFaction(Factions[FactionNameEnum.TheCovenant]);
     Player.sleevesFromCovenant = MaxSleevesFromCovenant;
     recalculateNumberOfOwnedSleeves();
     result = ns.sleeve.purchaseSleeve();
@@ -167,7 +167,7 @@ describe("Failure", () => {
     expect(result.message).toContain("You must be a member of");
 
     // Purchase too many upgrades
-    joinFaction(Factions[FactionName.TheCovenant]);
+    joinFaction(Factions[FactionNameEnum.TheCovenant]);
     result = ns.sleeve.upgradeMemory(0, 100);
     expect(result.success).toStrictEqual(false);
     expect(result.message).toContain("Invalid amount of upgrade");

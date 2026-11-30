@@ -11,7 +11,7 @@ import {
   calculateTradeInformationRepReward,
 } from "../formulas/victory";
 import { Factions } from "../../Faction/Factions";
-import { FactionName } from "../../Faction/Enums";
+import { FactionNameEnum } from "../../Faction/Enums";
 import { calculateMarketDemandMultiplier, calculateReward, MaxDifficultyForInfiltration } from "../formulas/game";
 import { useRerender } from "../../ui/React/hooks";
 
@@ -73,7 +73,7 @@ export function Intro({ state }: IProps): React.ReactElement {
     timestampNow,
   );
   const soaRepGain = calculateInfiltratorsRepReward(
-    Factions[FactionName.ShadowsOfAnarchy],
+    Factions[FactionNameEnum.ShadowsOfAnarchy],
     state.maxLevel,
     state.startingSecurityLevel,
     timestampNow,
@@ -130,7 +130,7 @@ export function Intro({ state }: IProps): React.ReactElement {
           <ul style={{ marginTop: 0 }}>
             <li>Reputation: {formatReputation(repGain)}</li>
             <li>Money: {formatMoney(moneyGain)}</li>
-            {Player.factions.includes(FactionName.ShadowsOfAnarchy) && (
+            {Player.factions.includes(FactionNameEnum.ShadowsOfAnarchy) && (
               <li>SoA reputation: {formatReputation(soaRepGain)}</li>
             )}
             <li>

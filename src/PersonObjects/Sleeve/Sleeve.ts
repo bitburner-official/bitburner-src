@@ -7,7 +7,7 @@
  * Sleeves are unlocked in BitNode-10.
  */
 
-import type { Result, SleevePerson, Multipliers } from "@nsdefs";
+import type { Result, SleevePerson, Multipliers, FactionName } from "@nsdefs";
 import type { Augmentation } from "../../Augmentation/Augmentation";
 import type { SleeveWork } from "./Work/Work";
 
@@ -24,7 +24,7 @@ import {
   LocationName,
   UniversityClassType,
   CompanyName,
-  FactionName,
+  FactionNameEnum,
   BladeburnerActionType,
   BladeburnerGeneralActionName,
   AugmentationName,
@@ -147,8 +147,8 @@ export class Sleeve extends Person implements SleevePerson {
     }
 
     for (const facName of Player.factions) {
-      if (facName === FactionName.Bladeburners) continue;
-      if (facName === FactionName.Netburners) continue;
+      if (facName === FactionNameEnum.Bladeburners) continue;
+      if (facName === FactionNameEnum.Netburners) continue;
       const fac = Factions[facName];
       if (!fac) continue;
 
@@ -163,7 +163,10 @@ export class Sleeve extends Person implements SleevePerson {
     }
 
     // Add the stanek sleeve aug
-    if (!ownedAugNames.includes(AugmentationName.ZOE) && Player.factions.includes(FactionName.ChurchOfTheMachineGod)) {
+    if (
+      !ownedAugNames.includes(AugmentationName.ZOE) &&
+      Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod)
+    ) {
       const aug = Augmentations[AugmentationName.ZOE];
       availableAugs.push(aug);
     }

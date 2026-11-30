@@ -1,7 +1,7 @@
 import type { Board, BoardState, PointState } from "../Types";
 
 import { Player } from "@player";
-import { GoOpponent, GoColor, FactionName } from "@enums";
+import { GoOpponent, GoColor, FactionNameEnum } from "@enums";
 import { newOpponentStats } from "../Constants";
 import { getAllChains, getPlayerNeighbors } from "./boardAnalysis";
 import { getKomi, resetAI } from "./goAI";
@@ -64,7 +64,7 @@ export function endGoGame(boardState: BoardState) {
       statusToUpdate.highestWinStreak = statusToUpdate.winStreak;
     }
 
-    const factionName = getEnumHelper("FactionName").getMember(boardState.ai);
+    const factionName = getEnumHelper("FactionNameEnum").getMember(boardState.ai);
     if (
       factionName &&
       statusToUpdate.winStreak % 2 === 0 &&
@@ -78,7 +78,7 @@ export function endGoGame(boardState: BoardState) {
       statusToUpdate.rep += repToAdd;
     }
 
-    if (factionName === FactionName.Illuminati && statusToUpdate.winStreak >= 10) {
+    if (factionName === FactionNameEnum.Illuminati && statusToUpdate.winStreak >= 10) {
       Player.giveAchievement("IPVGO_WINNING_STREAK");
     }
   }

@@ -1,5 +1,5 @@
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
-import { FactionName } from "../Enums";
+import { FactionNameEnum } from "../Enums";
 import { Factions } from "../Faction/Factions";
 import type { Person } from "../PersonObjects/Person";
 import { BladeburnerConstants } from "./data/Constants";
@@ -44,6 +44,6 @@ export function calculateActionRankLoss(action: Action, level?: number): number 
 }
 
 export function calculateActionReputationGain(person: Person, rankGain: number): number {
-  const favorBonus = 1 + Factions[FactionName.Bladeburners].favor / 100;
+  const favorBonus = 1 + Factions[FactionNameEnum.Bladeburners].favor / 100;
   return BladeburnerConstants.RankToFactionRepFactor * rankGain * person.mults.faction_rep * favorBonus;
 }

@@ -5,13 +5,14 @@ import { PlayerBaseWork, WorkType } from "./Work";
 import { type IReviverValue, Generic_fromJSON } from "../utils/JSONReviver";
 import { makeSerializable } from "../utils/GenericReviver";
 import { Player } from "@player";
-import { FactionName, FactionWorkType } from "@enums";
+import { FactionNameEnum, FactionWorkType } from "@enums";
 import { Factions } from "../Faction/Factions";
 import { applyWorkStats, scaleWorkStats, WorkStats } from "./WorkStats";
 import { dialogBoxCreate } from "../ui/React/DialogBox";
 import { Reputation } from "../ui/React/Reputation";
 import { calculateFactionExp, calculateFactionRep } from "./Formulas";
 import { getEnumHelper } from "../utils/EnumHelper";
+import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
 
 interface FactionWorkParams {
   singularity: boolean;
@@ -28,7 +29,7 @@ export class FactionWork extends PlayerBaseWork {
   constructor(params?: FactionWorkParams) {
     super(WorkType.FACTION, params?.singularity ?? true);
     this.factionWorkType = params?.factionWorkType ?? FactionWorkType.hacking;
-    this.factionName = params?.faction ?? FactionName.Sector12;
+    this.factionName = params?.faction ?? FactionNameEnum.Sector12;
   }
 
   getFaction(): Faction {
@@ -85,7 +86,9 @@ export class FactionWork extends PlayerBaseWork {
     factionWork.factionWorkType = getEnumHelper("FactionWorkType").getMember(factionWork.factionWorkType, {
       alwaysMatch: true,
     });
-    factionWork.factionName = getEnumHelper("FactionName").getMember(factionWork.factionName, { alwaysMatch: true });
+    factionWork.factionName = getEnumHelper("FactionNameEnum").getMember(factionWork.factionName, {
+      alwaysMatch: true,
+    });
     return factionWork;
   }
 

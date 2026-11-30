@@ -7,14 +7,13 @@ import { type InternalAPI, type NetscriptContext, setRemovedFunctions } from "..
 import { GangPromise, RecruitmentResult } from "../Gang/Gang";
 import { Player } from "@player";
 import { FactionNameEnum, GangTaskNameEnum } from "@enums";
-import { FactionName, GangTaskNameEnum } from "@enums";
 import { AllGangs } from "../Gang/AllGangs";
 import { GangMemberTasks } from "../Gang/GangMemberTasks";
 import { GangMemberUpgrades } from "../Gang/GangMemberUpgrades";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import { getEnumHelper } from "../utils/EnumHelper";
 import { CONSTANTS } from "../Constants";
-import { canCreateGang } from "../Gang/helpers";
+import { canCreateGang, isValidGangFaction } from "../Gang/helpers";
 import { getRecordKeys } from "../Types/Record";
 
 export function NetscriptGang(): InternalAPI<IGang> {
@@ -41,13 +40,12 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
   const gangFunctions: InternalAPI<IGang> = {
     createGang: (ctx, _faction) => {
-      const faction = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _faction);
+      const faction = isValidGangFaction(getEnumHelper("FactionNameEnum").nsGetMember(ctx, _faction));
       const checkResult = canCreateGang(faction);
       if (!checkResult.success) {
         helpers.log(ctx, () => checkResult.message);
         return false;
       }
-
       const isHacking = faction === FactionNameEnum.NiteSec || faction === FactionNameEnum.TheBlackHand;
       Player.startGang(faction, isHacking);
       return true;
