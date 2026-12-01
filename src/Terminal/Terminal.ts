@@ -352,7 +352,7 @@ export class Terminal {
         commandArray.length === rightCommand.length && commandArray.every((e, idx) => e === rightCommand[idx]);
 
       const errorMessageForBadCommand =
-        "Bad command. Check the tutorial's instructions, or click 'Exit Tutorial' if you'd like to skip it.";
+        "Wrong command for this tutorial step. Follow the current step, or click 'Exit Tutorial' if you'd like to skip it.";
 
       let isCorrect: boolean;
       let incrementStep = true;
@@ -432,7 +432,7 @@ export class Terminal {
 
         default:
           this.error(
-            "This tutorial step doesn't involve the Terminal. Check the instructions, or click 'Exit Tutorial' if you'd like to skip it.",
+            "This tutorial step doesn't involve the Terminal. Follow the current step, or click 'Exit Tutorial' if you'd like to skip it.",
           );
           return;
       }
