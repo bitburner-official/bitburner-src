@@ -425,6 +425,7 @@ export class Gang {
     return getRecordKeys(GangMemberTasks).filter((taskName) => {
       const task = GangMemberTasks[taskName];
       if (task === null) return false;
+      if (task.name === "Unassigned") return false;
       // yes you need both checks
       return this.isHackingGang === task.isHacking || !this.isHackingGang === task.isCombat;
     });
