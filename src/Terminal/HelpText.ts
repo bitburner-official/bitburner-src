@@ -238,7 +238,7 @@ export const HelpTexts: Record<string, string[]> = {
     " ",
   ],
   expr: [
-    "Usage: expr EXPRESSION",
+    "Usage: expr MATH_EXPRESSION",
     " ",
     "Evaluate a simple mathematical expression. Supports native JavaScript operators:",
     " ",
