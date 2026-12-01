@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "@mui/material";
-import { relativeUrlOfNsApiPage, useNavigator } from "../React/Documentation";
+import { convertNavigatorHref, getExternalUrl, relativeUrlOfNsApiPage, useNavigator } from "../React/Documentation";
 import { CorruptibleText } from "../React/CorruptibleText";
 import { Player } from "@player";
 import { Settings } from "../../Settings/Settings";
@@ -24,9 +24,15 @@ export const A = (props: React.PropsWithChildren<{ href?: string }>): React.Reac
     );
   }
 
-  const onClick = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+  const onClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
+    event.preventDefault();
     navigator.navigate(href, event.ctrlKey);
   };
+  const currentPage = navigator.getCurrentPage();
+  if (!currentPage) {
+    throw new Error(`Invalid currentPage: ${currentPage}`);
+  }
+  const externalUrl = getExternalUrl(convertNavigatorHref(href, currentPage).path ?? "");
   // In the in-game doc viewer, links are highlighted with an underline, but the color is the same as the normal text.
   // In order to improve the discoverability of NS API documentation and external links, we change the text color and
   // make the underline stand out a bit more.
@@ -39,26 +45,7 @@ export const A = (props: React.PropsWithChildren<{ href?: string }>): React.Reac
         }
       : {};
   return (
-    <Link
-      onClick={onClick}
-      onMouseDown={(event) => {
-        // Prevent browsers from entering autoscroll mode when the middle mouse button is pressed, preventing onAuxClick
-        // from firing.
-        if (event.button === 1) {
-          event.preventDefault();
-        }
-      }}
-      onAuxClick={(event) => {
-        // Open the href externally when the middle mouse button is pressed.
-        if (event.button === 1) {
-          navigator.navigate(href, true);
-        }
-      }}
-      component="button"
-      variant="body1"
-      fontSize="inherit"
-      sx={sx}
-    >
+    <Link onClick={onClick} component="a" variant="body1" fontSize="inherit" sx={sx} href={externalUrl}>
       {props.children}
     </Link>
   );

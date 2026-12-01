@@ -35,6 +35,9 @@ export function DocumentationRoot({ docPage }: { docPage?: string }): React.Reac
       }
       history.push(path);
     },
+    getCurrentPage() {
+      return history.page;
+    },
   };
 
   // We need to use "useLayoutEffect" instead of "useEffect". "useLayoutEffect" is fired before the browser repaints the
