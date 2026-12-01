@@ -9,6 +9,7 @@ enum iTutorialSteps {
   Start, // Intro, overview, and housekeeping
 
   // Hacking
+  TerminalHelp,
   TerminalScan,
   TerminalScanAnalyze,
   TerminalScanAnalyze2,
@@ -30,7 +31,6 @@ enum iTutorialSteps {
   TerminalTailOutcome,
   TerminalLs,
   TerminalScp,
-  TerminalHelp,
 
   // Finishing off
   TerminalGoToCharacterStatsPage,

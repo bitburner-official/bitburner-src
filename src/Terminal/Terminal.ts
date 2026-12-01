@@ -351,7 +351,8 @@ export class Terminal {
       const matchesCommandArray = (...rightCommand: (string | number)[]): boolean =>
         commandArray.length === rightCommand.length && commandArray.every((e, idx) => e === rightCommand[idx]);
 
-      const errorMessageForBadCommand = "Wrong command. Try again.";
+      const errorMessageForBadCommand =
+        "Bad command. Check the tutorial's instructions, or click 'Exit Tutorial' if you'd like to skip it.";
 
       let isCorrect: boolean;
       let incrementStep = true;
@@ -430,7 +431,9 @@ export class Terminal {
           break;
 
         default:
-          this.error("This tutorial step doesn't involve the terminal");
+          this.error(
+            "This tutorial step doesn't involve the Terminal. Check the instructions, or click 'Exit Tutorial' if you'd like to skip it.",
+          );
           return;
       }
 

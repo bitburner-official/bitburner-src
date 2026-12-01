@@ -35,6 +35,8 @@ function TerminalText({ children }: { children: React.ReactNode }): React.ReactE
   );
 }
 
+const iconMarginRight = 0.8;
+
 export function InteractiveTutorialRoot(): React.ReactElement {
   const rerender = useRerender();
 
@@ -58,7 +60,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             <br />
             You can also exit the tutorial at any time. If you ever want to review it, go to the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <SettingsIcon sx={{ color: "primary.main", mr: 0.8 }} />
+              <SettingsIcon sx={{ color: "primary.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "primary.main" }}>Options</Typography>
             </Box>{" "}
             tab and select Repeat Tutorial.
@@ -67,13 +69,13 @@ export function InteractiveTutorialRoot(): React.ReactElement {
       ),
       canNext: true,
     },
-    [iTutorialSteps.TerminalScan as number]: {
+    [iTutorialSteps.TerminalHelp as number]: {
       content: (
         <>
           <Typography component="div">
             We're currently on the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <LastPageIcon sx={{ color: "primary.main", mr: 0.8 }} />
+              <LastPageIcon sx={{ color: "primary.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "primary.main" }}>Terminal</Typography>
             </Box>{" "}
             tab.
@@ -81,21 +83,37 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             <br />
             You can use the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <LastPageIcon sx={{ color: "primary.main", mr: 0.8 }} />
+              <LastPageIcon sx={{ color: "primary.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "primary.main" }}>Terminal</Typography>
             </Box>{" "}
             to interface with your home computer, and with other computers around the world.
             <br />
             <br />
-            Let's try that out. Start by entering
-            <br />
-            <br />
+            To start with, enter
           </Typography>
-          <TerminalText>{"[home /]> scan"}</TerminalText>
+          <TerminalText>{"[home /]> help"}</TerminalText>
           <Typography>
             <br />
             (Don't forget to press Enter after typing the command.)
           </Typography>
+        </>
+      ),
+      canNext: false,
+    },
+    [iTutorialSteps.TerminalScan as number]: {
+      content: (
+        <>
+          <TerminalText>{"[home /]> help"}</TerminalText>
+          <Typography>
+            <br />
+            shows you what Terminal commands are available, how to use them, and what they do.
+            <br />
+            <br />
+            OK, let's see what other servers are out there. Try entering
+            <br />
+            <br />
+          </Typography>
+          <TerminalText>{"[home /]> scan"}</TerminalText>
         </>
       ),
       canNext: false,
@@ -363,7 +381,7 @@ export async function main(ns) {
           <Typography component="div">
             Now we know how much RAM we need, let's head back to the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <LastPageIcon sx={{ color: "info.main", mr: 0.8 }} />
+              <LastPageIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Terminal</Typography>
             </Box>{" "}
             to run our script.
@@ -418,7 +436,7 @@ export async function main(ns) {
             <br />
             Let's check how our running scripts are doing by clicking{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <StorageIcon sx={{ color: "info.main", mr: 0.8 }} />
+              <StorageIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Active Scripts</Typography>
             </Box>
           </Typography>
@@ -449,7 +467,7 @@ export async function main(ns) {
             <br />
             When you're ready, let's go back to the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <LastPageIcon sx={{ color: "info.main" }} />
+              <LastPageIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Terminal</Typography>
             </Box>
           </Typography>
@@ -518,26 +536,13 @@ export async function main(ns) {
       ),
       canNext: false,
     },
-    [iTutorialSteps.TerminalHelp as number]: {
-      content: (
-        <>
-          <Typography>
-            The last Terminal command we'll try is the most important of all. To see what commands are available, enter
-            <br />
-            <br />
-          </Typography>
-          <TerminalText>{"[home /]> help"}</TerminalText>
-        </>
-      ),
-      canNext: false,
-    },
     [iTutorialSteps.TerminalGoToCharacterStatsPage as number]: {
       content: (
         <>
           <Typography component="div">
             Now we've gained some money and exp, let's look at the{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <EqualizerIcon sx={{ color: "info.main", mr: 0.8 }} />
+              <EqualizerIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Stats</Typography>
             </Box>{" "}
             tab.
@@ -551,7 +556,7 @@ export async function main(ns) {
         <>
           <Typography component="div">
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <EqualizerIcon sx={{ color: "primary.main", mr: 0.8 }} />
+              <EqualizerIcon sx={{ color: "primary.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "primary.main" }}>Stats</Typography>
             </Box>{" "}
             shows information about your skills, money, and bonuses.
@@ -566,7 +571,7 @@ export async function main(ns) {
           <Typography component="div">
             Next, let's go to{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <LocationCityIcon sx={{ color: "info.main", mr: 0.8 }} />
+              <LocationCityIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>City</Typography>
             </Box>{" "}
           </Typography>
@@ -590,7 +595,7 @@ export async function main(ns) {
             <br />
             Lastly, go to{" "}
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
-              <HelpIcon sx={{ color: "info.main", mr: 0.8 }} />
+              <HelpIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Documentation</Typography>
             </Box>{" "}
           </Typography>
