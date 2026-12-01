@@ -1,3 +1,12 @@
+export const mkdirHelpText =
+  `Bitburner has a "flat" filesystem where directories do not really exist. They are simply part of the file path.\n\n` +
+  "Unlike with real-world CLI commands, you do not need to create a directory before working with files at that path.\n" +
+  "For example: `mv bar.txt /foo/bar.txt` will move `bar.txt` to `/foo/bar.txt`.\n" +
+  "In other environments, you would need to create the `/foo` directory first, but you do not need to do that in Bitburner.\n\n" +
+  "Some commands, such as ls and cd, display and handle directories only for convenience.\n" +
+  "For example, ls groups files by their paths to avoid cluttering the output.\n\n" +
+  "The mkdir command exists only to display this help message; it does not do anything.";
+
 export const TerminalHelpText: string[] = [
   "Type 'help COMMAND' to learn more about the command ",
   " ",
@@ -31,14 +40,15 @@ export const TerminalHelpText: string[] = [
   "    killall                          Stops all running scripts on the current machine",
   "    ls [DIR] [-l] [-h] [-g PATTERN]  Displays all files on the machine",
   "    lscpu                            Displays the number of CPU cores on the machine",
-  "    mem SCRIPT [-t NUM_THREADS]      Displays the amount of RAM required to run the script",
-  "    mv SOURCE DESTINATION            Move/rename a text or script file",
-  "    nano {FILE|GLOB}...              Text editor - Open up and edit one or more scripts or text files",
-  "    ps [-g PATTERN]                  Display all scripts that are currently running",
-  "    rm [OPTION...] FILE...           Delete a file from the server",
-  "    run FILE [-t NUM] [--tail]       Run a program, a script, or a coding contract",
-  "        [--ram-override GB]",
-  "        [--temporary] [ARGS...]",
+  "    mem [script] [-t n]              Displays the amount of RAM required to run the script",
+  "    mkdir                            Does nothing. Read its help text for more information.",
+  "    mv [src] [dest]                  Move/rename a text or script file",
+  "    nano [files...]                  Text editor - Open up and edit one or more scripts or text files",
+  "    ps                               Display all scripts that are currently running",
+  "    rm [OPTIONS]... [FILE]...        Delete a file from the server",
+  "    run [script] [-t n] [--tail]     Run a program, a script, or a coding contract",
+  "        [--ram-override n]",
+  "        [--temporary] [args...]",
   "    scan                             Prints all immediately-available network connections",
   "    scan-analyze [DEPTH [-a]]        Prints info for all servers up to DEPTH nodes away",
   "    scp FILE... HOSTNAME             Copies scripts, text files, or .lit files to a destination server",
@@ -406,6 +416,7 @@ export const HelpTexts: Record<string, string[]> = {
     "above will print the amount of RAM needed to run 'foo.js' with 50 threads.",
     " ",
   ],
+  mkdir: [mkdirHelpText],
   mv: [
     "Usage: mv SOURCE DESTINATION",
     " ",
