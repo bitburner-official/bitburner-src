@@ -451,7 +451,7 @@ function parseOnlyCalculateDeps(
             console.error("Invalid node when walking ImportDeclaration in parseOnlyCalculateDeps. node:", node);
             return;
           }
-          if (rawImportModuleName.startsWith("https://")) {
+          if (rawImportModuleName.startsWith("https://") || rawImportModuleName.startsWith("http://")) {
             return;
           }
           // Skip these modules. They are popular path aliases of NetscriptDefinitions.d.ts.
