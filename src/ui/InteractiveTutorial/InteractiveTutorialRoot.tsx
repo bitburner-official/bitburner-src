@@ -538,12 +538,8 @@ export async function main(ns) {
           inaccessible at the start and will be unlocked later.
           <br />
           <br />
-          You can click the <strong>{isElectronVersion ? "Open in Browser" : "Open in New Tab"}</strong> button to read
-          the current documentation page in {isElectronVersion ? "your default browser" : "a new tab"}.
-          <br />
-          <br />
-          Clicking a link in these pages while holding the Ctrl key (Command key on macOS) also opens the link
-          {isElectronVersion ? " externally" : " in a new tab"}.
+          If you click a link in these pages while holding Ctrl key (Control key on Mac keyboard), it will be opened in
+          a new tab. If you play the Steam version, that link will be opened in your default browser.
           <br />
           <br />
           You should at least check these pages:
