@@ -757,6 +757,36 @@ describe("darkweb", () => {
     ns.dnet.openCache(result.cacheFilename);
     expect(darkweb.caches.length).toBe(0);
   });
+  test.each(["/", "./", "foo/../"])("openCache removes the cache when its name is prefixed with %p", (prefix) => {
+    const ns = getNsOnDarkWeb();
+    const darkweb = getDarknetServerOrThrow(SpecialServers.DarkWeb);
+    const result = addCacheToServer(darkweb, false, "test");
+    if (!result.success || result.cacheFilename == null) {
+      throw new Error("Cannot add cache");
+    }
+    const unnormalizedName = `${prefix}${result.cacheFilename}`;
+    ns.dnet.openCache(unnormalizedName);
+    expect(darkweb.caches).toStrictEqual([]);
+    expect(() => ns.dnet.openCache(unnormalizedName)).toThrow("Cache file not found");
+    expect(() => ns.dnet.openCache(result.cacheFilename)).toThrow("Cache file not found");
+  });
+  test("openCache only removes the opened cache when another cache's name ends with the same text", () => {
+    const ns = getNsOnDarkWeb();
+    const darkweb = getDarknetServerOrThrow(SpecialServers.DarkWeb);
+    const longer = addCacheToServer(darkweb, false, "mywallet");
+    const shorter = addCacheToServer(darkweb, false, "wallet");
+    if (!longer.cacheFilename || !shorter.cacheFilename) {
+      throw new Error("Cannot add cache");
+    }
+    // Force the two names to share a numeric suffix so one ends with the other.
+    const suffix = shorter.cacheFilename.slice("wallet".length);
+    darkweb.caches = darkweb.caches.map((cache) =>
+      cache === longer.cacheFilename ? `mywallet${suffix}` : cache,
+    ) as typeof darkweb.caches;
+
+    ns.dnet.openCache(shorter.cacheFilename);
+    expect(darkweb.caches).toStrictEqual([`mywallet${suffix}`]);
+  });
   test("probe", () => {
     const ns = getNsOnDarkWeb();
     const servers = ns.dnet.probe();
