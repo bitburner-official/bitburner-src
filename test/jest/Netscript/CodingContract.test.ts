@@ -21,8 +21,7 @@ function createMoneyContract() {
   const contract = home.getContract(filename);
   if (!contract) throw new Error("Contract not found after generation");
   contract.reward = { type: CodingContractRewardType.Money };
-  const answer = contract.getAnswer();
-  if (typeof answer !== "number") throw new Error("Unexpected answer type");
+  const answer = `${contract.getAnswer()}`;
   return { filename, answer, maxTries: contract.getMaxNumTries() };
 }
 
