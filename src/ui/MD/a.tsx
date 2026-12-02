@@ -25,7 +25,7 @@ export const A = (props: React.PropsWithChildren<{ href?: string }>): React.Reac
   }
 
   const onClick = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    navigator.navigate(href, event.ctrlKey);
+    navigator.navigate(href, event.ctrlKey || event.metaKey);
   };
   // In the in-game doc viewer, links are highlighted with an underline, but the color is the same as the normal text.
   // In order to improve the discoverability of NS API documentation and external links, we change the text color and

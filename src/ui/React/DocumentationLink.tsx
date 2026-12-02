@@ -17,7 +17,7 @@ export function DocumentationLink(
       target="_blank"
       color={Settings.theme.info}
       onClick={(event) => {
-        if (event.ctrlKey) {
+        if (event.ctrlKey || event.metaKey) {
           openDocExternally(props.page);
           return;
         }
