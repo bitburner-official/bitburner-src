@@ -38,7 +38,6 @@ export function InteractiveTutorialRoot(): React.ReactElement {
   const rerender = useRerender();
 
   const tutorialScriptName = `n00dles.js`;
-  const isElectronVersion = window.electronBridge !== undefined;
 
   const contents: Record<string, IContent | undefined> = {
     [iTutorialSteps.Start as number]: {
