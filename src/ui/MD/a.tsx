@@ -24,15 +24,29 @@ export const A = (props: React.PropsWithChildren<{ href?: string }>): React.Reac
     );
   }
 
-  const onClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
-    event.preventDefault();
-    navigator.navigate(href, event.ctrlKey);
-  };
   const currentPage = navigator.getCurrentPage();
   if (!currentPage) {
     throw new Error(`Invalid currentPage: ${currentPage}`);
   }
+  // Convert hrefs used in md files to external URLs; otherwise, browsers will open an invalid URL when props.href is
+  // an internal path.
+  // For example, props.href of the getting started page is "help/getting_started.md". If we use this value in the
+  // anchor element, browsers will open https://bitburner-official.github.io/help/getting_started.md, which does not
+  // point to a valid page, when middle-clicking.
   const externalUrl = getExternalUrl(convertNavigatorHref(href, currentPage).path ?? "");
+
+  // onClick is only triggered when left-clicking an anchor. Middle-clicking triggers onAuxClick instead of onClick, but
+  // we don't need to handle onAuxClick because we already convert props.href to a proper external URL.
+  // When an anchor element has an href attribute and users middle-click the element, browsers will open that href in a
+  // new tab. Note that if the anchor element does not have an href attribute, browsers will activate the autoscroll
+  // mode when middle-clicking. In that case, neither onClick nor onAuxClick is triggered.
+  const onClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
+    // When left-clicking the anchor element, by default, browsers navigate the current tab to the specified URL.
+    // To perform an in-game UI navigation, we need to cancel this default behavior.
+    event.preventDefault();
+    navigator.navigate(href, event.ctrlKey);
+  };
+
   // In the in-game doc viewer, links are highlighted with an underline, but the color is the same as the normal text.
   // In order to improve the discoverability of NS API documentation and external links, we change the text color and
   // make the underline stand out a bit more.
