@@ -8950,10 +8950,10 @@ export interface NS {
    * Returns a boolean denoting whether or not the specified server exists.
    *
    * @remarks RAM cost: 0.1 GB
-   * @param host - Hostname/IP of the target server. Optional. Defaults to current server if not provided.
+   * @param host - Hostname/IP of the target server.
    * @returns True if the specified server exists, and false otherwise.
    */
-  serverExists(host?: string): boolean;
+  serverExists(host: string): boolean;
 
   /**
    * Check if a file exists.
