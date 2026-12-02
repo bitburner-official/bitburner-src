@@ -111,12 +111,14 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
         data: structuredClone(contract.getData()),
         submit: (answer: unknown) => {
           helpers.checkEnvFlags(ctx);
+          getCodingContract(ctx, _host, filename);
           return attemptContract(ctx, server, contract, answer);
         },
         description: contract.getDescription(),
         difficulty: contract.getDifficulty(),
         numTriesRemaining: () => {
           helpers.checkEnvFlags(ctx);
+          getCodingContract(ctx, _host, filename);
           return contract.getMaxNumTries() - contract.tries;
         },
       } as CodingContractObject;
