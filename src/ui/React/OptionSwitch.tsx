@@ -1,6 +1,6 @@
 import { FormControlLabel, Switch, Tooltip, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { PromptEvent } from "./PromptManager";
+import { PromptEvent } from "../UIEventEmitter";
 
 type OptionSwitchProps = {
   checked: boolean;

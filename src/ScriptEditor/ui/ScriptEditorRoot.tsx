@@ -19,7 +19,7 @@ import { iTutorialNextStep, ITutorial, iTutorialSteps } from "../../InteractiveT
 import { debounce } from "lodash";
 import { GetServer } from "../../Server/AllServers";
 
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 
 import { useRerender } from "../../ui/React/hooks";
 

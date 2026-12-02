@@ -4,7 +4,7 @@ import type { BaseServer } from "../../Server/BaseServer";
 import { combinePath, isFilePath } from "../../Paths/FilePath";
 import { hasTextExtension, validTextExtensions } from "../../Paths/TextFilePath";
 import { hasScriptExtension, validScriptExtensions } from "../../Paths/ScriptFilePath";
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 import type { ContentFilePath } from "../../Paths/ContentFile";
 import { type Directory, invalidCharacters } from "../../Paths/Directory";
 import { pluralize } from "../../utils/I18nUtils";
