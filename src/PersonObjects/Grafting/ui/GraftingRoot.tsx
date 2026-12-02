@@ -202,7 +202,7 @@ export const GraftingRoot = (): React.ReactElement => {
                       augmentation: selected.name,
                       singularity: false,
                     }),
-                    true
+                    true,
                   );
                 }}
                 confirmationText={
