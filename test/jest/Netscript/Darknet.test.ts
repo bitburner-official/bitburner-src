@@ -775,7 +775,7 @@ describe("darkweb", () => {
     const darkweb = getDarknetServerOrThrow(SpecialServers.DarkWeb);
     const longer = addCacheToServer(darkweb, false, "mywallet");
     const shorter = addCacheToServer(darkweb, false, "wallet");
-    if (!longer.cacheFilename || !shorter.cacheFilename) {
+    if (!longer.success || !shorter.success) {
       throw new Error("Cannot add cache");
     }
     // Force the two names to share a numeric suffix so one ends with the other.
