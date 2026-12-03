@@ -1,6 +1,6 @@
 import { Player } from "@player";
 import { CodingContractName } from "@enums";
-import { generateDummyContract } from "../../../src/CodingContract/ContractGenerator";
+import { generateContract } from "../../../src/CodingContract/ContractGenerator";
 import { CodingContractRewardType } from "../../../src/CodingContract/Contract";
 import { getNS, initGameEnvironment, setupBasicTestingEnvironment } from "../Utilities";
 import { SpecialServers } from "../../../src/Server/data/SpecialServers";
@@ -16,12 +16,15 @@ beforeEach(() => {
 /** Creates a contract on home that grants a money reward, and returns its filename and correct answer. */
 function createMoneyContract() {
   const home = Player.getHomeComputer();
-  const filename = generateDummyContract(CodingContractName.FindLargestPrimeFactor, home);
+  const filename = generateContract({
+    server: home.hostname,
+    problemType: CodingContractName.FindLargestPrimeFactor,
+    reward: { type: CodingContractRewardType.Money },
+  });
   if (!filename) throw new Error("Cannot generate contract");
   const contract = home.getContract(filename);
   if (!contract) throw new Error("Contract not found after generation");
-  contract.reward = { type: CodingContractRewardType.Money };
-  const answer = `${contract.getAnswer()}`;
+  const answer = String(contract.getAnswer());
   return { filename, answer, maxTries: contract.getMaxNumTries() };
 }
 
