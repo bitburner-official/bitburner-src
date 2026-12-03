@@ -761,7 +761,7 @@ describe("darkweb", () => {
     const ns = getNsOnDarkWeb();
     const darkweb = getDarknetServerOrThrow(SpecialServers.DarkWeb);
     const result = addCacheToServer(darkweb, false, "test");
-    if (!result.success || result.cacheFilename == null) {
+    if (!result.success) {
       throw new Error("Cannot add cache");
     }
     const unnormalizedName = `${prefix}${result.cacheFilename}`;
