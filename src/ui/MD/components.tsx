@@ -78,18 +78,17 @@ export const li = (props: React.PropsWithChildren<LiProps>): React.ReactElement 
 };
 
 // This function is needed because native td have different values for `align` than Mui TableCell.
-// I really hate the implementation but I don't know how to get typescript to cooperate.
 const fixAlign = (align: React.CSSProperties["textAlign"]): TableCellProps["align"] => {
-  if (align === "-moz-initial") return "inherit";
-  if (align === "-webkit-match-parent") return "inherit";
-  if (align === "initial") return "inherit";
-  if (align === "revert") return "inherit";
-  if (align === "revert-layer") return "inherit";
-  if (align === "unset") return "inherit";
-  if (align === "end") return "inherit";
-  if (align === "start") return "inherit";
-  if (align === "match-parent") return "inherit";
-  return align;
+  switch (align) {
+    case "left":
+    case "right":
+    case "center":
+    case "justify":
+    case "inherit":
+      return align;
+    default:
+      return "inherit";
+  }
 };
 
 export const Td = (props: React.PropsWithChildren<TableDataCellProps>): React.ReactElement => {
