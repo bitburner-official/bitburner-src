@@ -2017,6 +2017,25 @@ Errors:
 </td></tr>
 <tr><td>
 
+[FactionDiscovery](./bitburner.factiondiscovery.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[FactionDiscoveryEnumType](./bitburner.factiondiscoveryenumtype.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
 [FactionName](./bitburner.factionname.md)
 
 
@@ -2095,6 +2114,24 @@ Warning: Spoiler ahead. This enum contains names of \*\*all\*\* factions. If you
 
 </td><td>
 
+
+
+</td></tr>
+<tr><td>
+
+[GangFactionName](./bitburner.gangfactionname.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[GangFactionNameEnumType](./bitburner.gangfactionnameenumtype.md)
+
+
+</td><td>
 
 
 </td></tr>
