@@ -84,7 +84,6 @@ const fixAlign = (align: React.CSSProperties["textAlign"]): TableCellProps["alig
     case "right":
     case "center":
     case "justify":
-    case "inherit":
       return align;
     default:
       return "inherit";
