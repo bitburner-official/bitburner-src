@@ -67,7 +67,7 @@ export function loadAllGangs(saveString: string): void {
     }, 1000);
     return;
   }
-  AllGangs = allGangsData;
+  AllGangs = allGangsData as typeof AllGangs;
 }
 
 export function getClashWinChance(thisGang: GangFactionName, otherGang: GangFactionName): number {

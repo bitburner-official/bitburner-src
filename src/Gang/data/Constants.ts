@@ -1,5 +1,4 @@
 import { CONSTANTS } from "../../Constants";
-import { GangFactionName } from "@nsdefs";
 import { GangFactionNameEnum } from "../Enums";
 
 export const GangConstants = {
