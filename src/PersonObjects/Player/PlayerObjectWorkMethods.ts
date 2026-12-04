@@ -31,19 +31,19 @@ export function startWork(this: PlayerObject, newWork: PlayerBaseWork, skipConfi
     return;
   }
 
-  if (this.currentWork?.type === WorkType.GRAFTING && !skipConfirmation) {
-    PromptEvent.emit({
-      txt: "Starting this action will cancel grafting.\n\nAre you sure?",
-      resolve: (value: string | boolean) => {
-        if (value === true) {
-          assignWorkAndNavigateUI.call(this, newWork);
-        }
-      },
-    });
+  if (this.currentWork?.type !== WorkType.GRAFTING || skipConfirmation) {
+    assignWorkAndNavigateUI.call(this, newWork);
     return;
   }
 
-  assignWorkAndNavigateUI.call(this, newWork);
+  PromptEvent.emit({
+    txt: "Starting this action will cancel grafting.\n\nAre you sure?",
+    resolve: (value: string | boolean) => {
+      if (value === true) {
+        assignWorkAndNavigateUI.call(this, newWork);
+      }
+    },
+  });
 }
 
 export function processWork(this: PlayerObject, cycles = 1): void {
