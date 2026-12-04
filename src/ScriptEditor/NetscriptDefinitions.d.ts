@@ -8638,7 +8638,7 @@ export interface NS {
    * If no host is defined, it will kill all scripts, where the script is running.
    *
    * @param host - Hostname/IP of the server on which to kill all scripts. Optional. Defaults to current server if not provided.
-   * @param safetyGuard - Skips the script that calls this function
+   * @param safetyGuard - Skips the script that calls this function, defaults to true if not provided.
    * @returns True if any scripts were killed, and false otherwise.
    */
   killall(host?: string, safetyGuard?: boolean): boolean;
