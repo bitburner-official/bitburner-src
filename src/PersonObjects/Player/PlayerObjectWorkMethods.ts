@@ -4,10 +4,10 @@ import { WorkType, type PlayerBaseWork } from "../../Work/Work";
 
 import type { PlayerObject } from "./PlayerObject";
 
-function assignWorkAndNavigateUI(this: PlayerObject, newWork: PlayerBaseWork): void {
-  this.currentWork?.finish(true);
-  this.currentWork = newWork;
-  this.startFocusing();
+function assignWorkAndNavigateUI(playerObject: PlayerObject, newWork: PlayerBaseWork): void {
+  playerObject.currentWork?.finish(true);
+  playerObject.currentWork = newWork;
+  playerObject.startFocusing();
   Router.toPage(Page.Work);
 }
 
@@ -32,7 +32,7 @@ export function startWork(this: PlayerObject, newWork: PlayerBaseWork, skipConfi
   }
 
   if (this.currentWork?.type !== WorkType.GRAFTING || skipConfirmation) {
-    assignWorkAndNavigateUI.call(this, newWork);
+    assignWorkAndNavigateUI(this, newWork);
     return;
   }
 
@@ -40,7 +40,7 @@ export function startWork(this: PlayerObject, newWork: PlayerBaseWork, skipConfi
     txt: "Starting this action will cancel grafting.\n\nAre you sure?",
     resolve: (value: string | boolean) => {
       if (value === true) {
-        assignWorkAndNavigateUI.call(this, newWork);
+        assignWorkAndNavigateUI(this, newWork);
       }
     },
   });
