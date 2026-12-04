@@ -740,6 +740,7 @@ export const RamCosts: RamCostTree<NSFull> = {
       reputationGain: 0,
       wantedLevelGain: 0,
       moneyGain: 0,
+      expGain: 0,
       ascensionPointsGain: 0,
       ascensionMultiplier: 0,
     },
