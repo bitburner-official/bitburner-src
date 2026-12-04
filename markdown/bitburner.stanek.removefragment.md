@@ -42,7 +42,7 @@ number
 
 </td><td>
 
-X against which to align the top left of the fragment.
+X against which to align the top left of the fragment. Must be a non-negative integer.
 
 
 </td></tr>
@@ -58,7 +58,7 @@ number
 
 </td><td>
 
-Y against which to align the top left of the fragment.
+Y against which to align the top left of the fragment. Must be a non-negative integer.
 
 
 </td></tr>
