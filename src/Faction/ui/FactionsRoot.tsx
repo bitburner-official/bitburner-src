@@ -16,7 +16,7 @@ import { Faction } from "../Faction";
 import { getFactionAugmentationsFiltered, joinFaction } from "../FactionHelpers";
 import { Factions } from "../Factions";
 import { ShareOption } from "./ShareOption";
-import { FactionName } from "../../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 export const InvitationsSeen = new Set<FactionName>();
 

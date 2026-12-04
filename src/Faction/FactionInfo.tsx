@@ -41,7 +41,7 @@ import type { PlayerObject } from "../PersonObjects/Player/PlayerObject";
 import { CovenantCampaign } from "./ui/CovenantCampaign";
 import { GangCampaign } from "./ui/GangCampaign";
 import { GangConstants } from "../Gang/data/Constants";
-import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 interface FactionInfoParams {
   infoText?: JSX.Element;

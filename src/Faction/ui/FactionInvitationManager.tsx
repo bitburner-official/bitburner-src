@@ -7,7 +7,7 @@ import Button from "@mui/material/Button";
 import { Report } from "@mui/icons-material";
 import { Settings } from "../../Settings/Settings";
 import { Factions } from "../Factions";
-import { FactionName } from "../../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 type NewInvitation = {
   type: "New";

@@ -8,7 +8,7 @@ import { KEY } from "../../utils/KeyboardEventKey";
 import { FactionNameEnum } from "@enums";
 import { canCreateGang } from "../../Gang/helpers";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
-import { GangFactionName } from "../../ScriptEditor/NetscriptDefinitions";
+import { GangFactionName } from "@nsdefs";
 
 interface IProps {
   open: boolean;

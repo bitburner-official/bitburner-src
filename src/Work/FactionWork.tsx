@@ -12,7 +12,7 @@ import { dialogBoxCreate } from "../ui/React/DialogBox";
 import { Reputation } from "../ui/React/Reputation";
 import { calculateFactionExp, calculateFactionRep } from "./Formulas";
 import { getEnumHelper } from "../utils/EnumHelper";
-import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 interface FactionWorkParams {
   singularity: boolean;
