@@ -1,6 +1,6 @@
 import { FilePath, asFilePath } from "../Paths/FilePath";
 import type { LiteratureName } from "@enums";
-import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 interface LiteratureConstructorParams {
   title: string;

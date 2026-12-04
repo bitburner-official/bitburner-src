@@ -3,7 +3,7 @@ import { Augmentation, AugmentationCtorParams } from "./Augmentation";
 import { getUnstableCircadianModulatorParams } from "./CircadianModulator";
 import { CONSTANTS } from "../Constants";
 import { createEnumKeyedRecord } from "../Types/Record";
-import { FactionName } from "../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
   // Used to determine strength of NFG

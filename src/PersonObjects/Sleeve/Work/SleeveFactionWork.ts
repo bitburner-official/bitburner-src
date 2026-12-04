@@ -9,7 +9,7 @@ import { calculateFactionExp, calculateFactionRep } from "../../../Work/Formulas
 import { Faction } from "../../../Faction/Faction";
 import { scaleWorkStats, WorkStats } from "../../../Work/WorkStats";
 import { getEnumHelper } from "../../../utils/EnumHelper";
-import { FactionName } from "../../../ScriptEditor/NetscriptDefinitions";
+import { FactionName } from "@nsdefs";
 
 interface SleeveFactionWorkParams {
   factionWorkType: FactionWorkType;
