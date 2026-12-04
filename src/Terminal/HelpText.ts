@@ -514,7 +514,7 @@ export const HelpTexts: Record<string, string[]> = {
     "Copies the specified file(s) from the current server to the target server. ",
     "This command only works for script files (.js, .jsx, .ts, .tsx), text files (.txt, .json, .css), ",
     "and literature files (.lit).",
-    "The second argument passed in must be the hostname or IP of the target server. Examples:",
+    "The last argument passed in must be the hostname or IP of the target server. Examples:",
     " ",
     "    scp foo.js n00dles",
     " ",
