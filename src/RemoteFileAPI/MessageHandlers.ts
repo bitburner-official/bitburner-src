@@ -15,7 +15,7 @@ import {
   RFASuccessResponse,
 } from "./MessageDefinitions";
 
-import libSource from "@nsdefs.d.ts?raw";
+import libSource from "../ScriptEditor/NetscriptDefinitions.d.ts?raw";
 import { getSaveData } from "../SaveObject";
 import { Player } from "@player";
 import type { BaseServer } from "../Server/BaseServer";
