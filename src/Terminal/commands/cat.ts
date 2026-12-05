@@ -8,7 +8,7 @@ import { hasTextExtension } from "../../Paths/TextFilePath";
 import { isMember } from "../../utils/EnumHelper";
 
 export function cat(args: (string | number | boolean)[], server: BaseServer): undefined {
-  if (args.length !== 1) return Terminal.error("Incorrect usage of cat command. Usage: cat [file]");
+  if (args.length !== 1) return Terminal.error("Incorrect usage of cat command. Usage: cat FILE");
 
   const relative_filename = args[0] + "";
   const path = Terminal.getFilepath(relative_filename);
@@ -22,7 +22,7 @@ export function cat(args: (string | number | boolean)[], server: BaseServer): un
   }
   if (!path.endsWith(".msg") && !path.endsWith(".lit")) {
     return Terminal.error(
-      "Invalid file extension. Filename must end with .msg, .lit, a script extension (.js, .jsx, .ts, .tsx) or a text extension (.txt, .json, .css)",
+      "Invalid file extension. Filename must end with .msg, .lit, a script extension (.js, .jsx, .ts, .tsx) or a text extension (.txt, .json, .css).",
     );
   }
 

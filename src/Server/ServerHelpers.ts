@@ -276,7 +276,7 @@ export function validateConnections(start: BaseServer, path: string[]): Result<{
     if (!next.backdoorInstalled && !next.purchasedByPlayer && !current.serversOnNetwork.includes(next.hostname)) {
       return {
         success: false,
-        message: `Cannot directly connect from ${current.hostname} to ${host}. Make sure the server is backdoored or adjacent to ${current.hostname}`,
+        message: `Cannot directly connect from ${current.hostname} to ${host}. Make sure the server is backdoored or adjacent to ${current.hostname}.`,
       };
     }
     current = next;
