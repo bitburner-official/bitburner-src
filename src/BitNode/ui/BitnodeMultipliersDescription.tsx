@@ -316,8 +316,7 @@ function CloudServersMults({ mults }: IMultsProps): React.ReactElement {
     CloudServerSoftcap: {
       name: "Cost Scaling",
       content: mults.CloudServerSoftcap.toFixed(3),
-      tooltipText:
-        "Influences an exponential modifier applied to cloud server purchase and upgrade costs beyond 32 GB.",
+      tooltipText: "Influences an exponential modifier applied to cloud server purchase and upgrade costs beyond 32 GB",
     },
     CloudServerLimit: { name: "Server Count Limit" },
     CloudServerMaxRam: { name: "Max RAM" },
@@ -396,7 +395,7 @@ function GangMults({ mults, hideMultsIfCannotAccessFeature }: IEndGameMultsProps
     GangSoftcap: {
       name: "Respect And Money Gain Softcap",
       content: mults.GangSoftcap.toFixed(3),
-      tooltipText: "Influences an exponential modifier applied to money and respect gain.",
+      tooltipText: "Influences an exponential modifier applied to money and respect gain",
     },
     GangUniqueAugs: { name: "Unique Augmentations" },
   };
@@ -424,7 +423,7 @@ function CorporationMults({ mults, hideMultsIfCannotAccessFeature }: IEndGameMul
     CorporationSoftcap: {
       name: "Dividend Softcap",
       content: mults.CorporationSoftcap.toFixed(3),
-      tooltipText: "Influences an exponential modifier applied to corporation dividends.",
+      tooltipText: "Influences an exponential modifier applied to corporation dividends",
     },
     CorporationValuation: { name: "Valuation" },
     CorporationDivisions: { name: "Division Limit" },
