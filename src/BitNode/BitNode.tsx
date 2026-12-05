@@ -1,6 +1,6 @@
 import React from "react";
 import { Player } from "@player";
-import { AugmentationName, CityName, CompletedProgramName, FactionName } from "@enums";
+import { AugmentationName, CityName, CompletedProgramName, FactionNameEnum } from "@enums";
 import { BitNodeMultipliers, replaceCurrentNodeMults } from "./BitNodeMultipliers";
 
 class BitNode {
@@ -82,10 +82,10 @@ export function initBitNodes() {
         and savagery. The organized crime factions quickly rose to the top of the modern world.
         <br />
         <br />
-        Certain factions ({FactionName.SlumSnakes}, {FactionName.Tetrads}, {FactionName.TheSyndicate},{" "}
-        {FactionName.TheDarkArmy}, {FactionName.SpeakersForTheDead}, {FactionName.NiteSec}, and{" "}
-        {FactionName.TheBlackHand}) give the player the ability to form and manage their own gang, which can earn the
-        player money and reputation with the corresponding faction. The gang faction offers more augmentations than
+        Certain factions ({FactionNameEnum.SlumSnakes}, {FactionNameEnum.Tetrads}, {FactionNameEnum.TheSyndicate},{" "}
+        {FactionNameEnum.TheDarkArmy}, {FactionNameEnum.SpeakersForTheDead}, {FactionNameEnum.NiteSec}, and{" "}
+        {FactionNameEnum.TheBlackHand}) give the player the ability to form and manage their own gang, which can earn
+        the player money and reputation with the corresponding faction. The gang faction offers more augmentations than
         other factions, and in BitNode-2, it offers The Red Pill.
         <br />
         <br />
@@ -210,15 +210,15 @@ export function initBitNodes() {
   );
   BitNodes.BitNode6 = new BitNode(
     6,
-    FactionName.Bladeburners,
+    FactionNameEnum.Bladeburners,
     "Like Tears in Rain",
     (
       <>
-        In the middle of the 21st century, {FactionName.OmniTekIncorporated} began designing and manufacturing advanced
-        synthetic androids, or Synthoids for short. They achieved a major technological breakthrough in the sixth
-        generation of their Synthoid design, called MK-VI, by developing a hyper-intelligent AI. Many argue that this
-        was the first sentient AI ever created. This resulted in Synthoid models that were stronger, faster, and more
-        intelligent than the humans that had created them.
+        In the middle of the 21st century, {FactionNameEnum.OmniTekIncorporated} began designing and manufacturing
+        advanced synthetic androids, or Synthoids for short. They achieved a major technological breakthrough in the
+        sixth generation of their Synthoid design, called MK-VI, by developing a hyper-intelligent AI. Many argue that
+        this was the first sentient AI ever created. This resulted in Synthoid models that were stronger, faster, and
+        more intelligent than the humans that had created them.
         <br />
         <br />
         In this BitNode, you will be able to access the Bladeburner division at the NSA, which provides a new mechanic
@@ -242,12 +242,12 @@ export function initBitNodes() {
   );
   BitNodes.BitNode7 = new BitNode(
     7,
-    `${FactionName.Bladeburners} 2079`,
+    `${FactionNameEnum.Bladeburners} 2079`,
     "More human than humans",
     (
       <>
-        In the middle of the 21st century, you were doing cutting-edge work at {FactionName.OmniTekIncorporated} as part
-        of the AI design team for advanced synthetic androids, or Synthoids for short. You helped achieve a major
+        In the middle of the 21st century, you were doing cutting-edge work at {FactionNameEnum.OmniTekIncorporated} as
+        part of the AI design team for advanced synthetic androids, or Synthoids for short. You helped achieve a major
         technological breakthrough in the sixth generation of the company's Synthoid design, called MK-VI, by developing
         a hyper-intelligent AI. Many argue that this was the first sentient AI ever created. This resulted in Synthoid
         models that were stronger, faster, and more intelligent than the humans that had created them.
@@ -319,10 +319,10 @@ export function initBitNodes() {
     "Hacknet Unleashed",
     (
       <>
-        When {FactionName.FulcrumSecretTechnologies} released their open-source Linux distro Chapeau, it quickly became
-        the OS of choice for the underground hacking community. Chapeau became especially notorious for powering the
-        Hacknet, which is a global, decentralized network used for nefarious purposes.{" "}
-        {FactionName.FulcrumSecretTechnologies} quickly abandoned the project and dissociated themselves from it.
+        When {FactionNameEnum.FulcrumSecretTechnologies} released their open-source Linux distro Chapeau, it quickly
+        became the OS of choice for the underground hacking community. Chapeau became especially notorious for powering
+        the Hacknet, which is a global, decentralized network used for nefarious purposes.{" "}
+        {FactionNameEnum.FulcrumSecretTechnologies} quickly abandoned the project and dissociated themselves from it.
         <br />
         <br />
         This BitNode unlocks the Hacknet Server, which is an upgraded version of the Hacknet Node. Hacknet Servers
@@ -449,7 +449,7 @@ export function initBitNodes() {
     (
       <>
         With the invention of augmentations in the 2040s, a religious group known as the{" "}
-        {FactionName.ChurchOfTheMachineGod} has rallied far more support than anyone would have hoped.
+        {FactionNameEnum.ChurchOfTheMachineGod} has rallied far more support than anyone would have hoped.
         <br />
         <br />
         Their leader, Allison "Mother" Stanek is said to have created her own augmentation whose power goes beyond any
@@ -461,7 +461,7 @@ export function initBitNodes() {
     ),
     (
       <>
-        This Source-File lets the {FactionName.ChurchOfTheMachineGod} appear in other BitNodes.
+        This Source-File lets the {FactionNameEnum.ChurchOfTheMachineGod} appear in other BitNodes.
         <br />
         <br />
         Each level of this Source-File increases the size of Stanek's Gift.

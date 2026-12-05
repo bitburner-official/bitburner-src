@@ -1,7 +1,8 @@
-import { AugmentationName, FactionName, FactionDiscovery } from "@enums";
+import { AugmentationName, FactionDiscoveryEnum } from "@enums";
 import { FactionInfo, FactionInfos } from "./FactionInfo";
 import { MaxFavor, addRepToFavor } from "./formulas/favor";
 import { clampNumber } from "../utils/helpers/clampNumber";
+import { FactionName, FactionDiscovery } from "@nsdefs";
 
 export class Faction {
   /**
@@ -23,7 +24,7 @@ export class Faction {
   isMember = false;
 
   /** Level of player knowledge about this faction (unknown, rumored, known) */
-  discovery: FactionDiscovery = FactionDiscovery.unknown;
+  discovery: FactionDiscovery = FactionDiscoveryEnum.unknown;
 
   /** Name of faction */
   name: FactionName;

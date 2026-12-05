@@ -3,7 +3,7 @@ import { Explore, Info, LastPage, LocalPolice, NewReleases, Report, SportsMma } 
 import { Box, Button, Container, Paper, Tooltip, Typography, useTheme } from "@mui/material";
 
 import { Player } from "@player";
-import { FactionName, FactionDiscovery } from "@enums";
+import { FactionDiscoveryEnum } from "@enums";
 
 import { Settings } from "../../Settings/Settings";
 import { formatFavor, formatReputation } from "../../ui/formatNumber";
@@ -16,6 +16,7 @@ import { Faction } from "../Faction";
 import { getFactionAugmentationsFiltered, joinFaction } from "../FactionHelpers";
 import { Factions } from "../Factions";
 import { ShareOption } from "./ShareOption";
+import { FactionName } from "@nsdefs";
 
 export const InvitationsSeen = new Set<FactionName>();
 
@@ -132,7 +133,7 @@ const FactionElement = (props: FactionElementProps): React.ReactElement => {
               alignItems: "center",
             }}
           >
-            {props.faction.discovery === FactionDiscovery.known ? (
+            {props.faction.discovery === FactionDiscoveryEnum.known ? (
               <Tooltip
                 title={
                   <>
@@ -170,7 +171,7 @@ const FactionElement = (props: FactionElementProps): React.ReactElement => {
                     <Typography component="div">
                       This Faction is enemies with:
                       <ul>
-                        {facInfo.enemies.map((enemy) => (
+                        {facInfo.enemies.map((enemy: FactionName) => (
                           <li key={enemy}>{enemy}</li>
                         ))}
                       </ul>

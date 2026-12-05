@@ -1,5 +1,5 @@
 import { Player } from "@player";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { Augmentations } from "../../Augmentation/Augmentations";
 import { calculateIntelligenceBonus } from "../formulas/intelligence";
 import { GraftableAugmentation } from "./GraftableAugmentation";
@@ -9,8 +9,8 @@ export const getGraftingAvailableAugs = (): AugmentationName[] => {
   const augs: AugmentationName[] = [];
 
   for (const [augName, aug] of getRecordEntries(Augmentations)) {
-    if (Player.factions.includes(FactionName.Bladeburners)) {
-      if (aug.isSpecial && !aug.factions.includes(FactionName.Bladeburners)) continue;
+    if (Player.factions.includes(FactionNameEnum.Bladeburners)) {
+      if (aug.isSpecial && !aug.factions.includes(FactionNameEnum.Bladeburners)) continue;
     } else {
       if (aug.isSpecial) continue;
     }

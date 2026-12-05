@@ -18,7 +18,7 @@ import ChatIcon from "@mui/icons-material/Chat";
 import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
 
 import { Player } from "@player";
-import { FactionName, FactionDiscovery } from "@enums";
+import { FactionDiscoveryEnum, FactionNameEnum } from "@enums";
 import { Adjuster } from "./Adjuster";
 import { Factions } from "../../Faction/Factions";
 import { getRecordValues } from "../../Types/Record";
@@ -31,7 +31,7 @@ import { AutoExpandAccordion } from "../../ui/AutoExpand/AutoExpandAccordion";
 const largeAmountOfReputation = 1e12;
 
 export function FactionsDev(): React.ReactElement {
-  const [selectedFaction, setSelectedFaction] = useState(Factions[FactionName.Illuminati]);
+  const [selectedFaction, setSelectedFaction] = useState(Factions[FactionNameEnum.Illuminati]);
   const rerender = useRerender();
 
   function receiveInvite(): void {
@@ -54,12 +54,12 @@ export function FactionsDev(): React.ReactElement {
   }
 
   function receiveAllRumors(): void {
-    getRecordValues(FactionName).forEach((factionName) => Player.receiveRumor(factionName));
+    getRecordValues(FactionNameEnum).forEach((factionName) => Player.receiveRumor(factionName));
     rerender();
   }
 
   function resetAllDiscovery(): void {
-    getRecordValues(Factions).forEach((faction) => (faction.discovery = FactionDiscovery.unknown));
+    getRecordValues(Factions).forEach((faction) => (faction.discovery = FactionDiscoveryEnum.unknown));
     Player.factionRumors.clear();
     rerender();
   }
@@ -113,7 +113,7 @@ export function FactionsDev(): React.ReactElement {
   }
 
   function setDiscovery(_: React.ChangeEvent<HTMLInputElement>, value: string): void {
-    if (!getEnumHelper("FactionDiscovery").isMember(value)) return;
+    if (!getEnumHelper("FactionDiscoveryEnum").isMember(value)) return;
     selectedFaction.discovery = value;
     rerender();
   }
@@ -157,7 +157,7 @@ export function FactionsDev(): React.ReactElement {
               <td>
                 <FormControl>
                   <RadioGroup onChange={setDiscovery} value={selectedFaction.discovery} row>
-                    {getRecordValues(FactionDiscovery).map((discovery) => (
+                    {getRecordValues(FactionDiscoveryEnum).map((discovery) => (
                       <FormControlLabel key={discovery} value={discovery} label={discovery} control={<Radio />} />
                     ))}
                   </RadioGroup>

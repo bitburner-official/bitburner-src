@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Box, Button, MenuItem, Paper, Select, SelectChangeEvent, Typography } from "@mui/material";
 
 import { Player } from "@player";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 
 import type { Infiltration } from "../Infiltration";
 import type { VictoryModel } from "../model/VictoryModel";
@@ -19,6 +19,7 @@ import {
 import { getEnumHelper } from "../../utils/EnumHelper";
 import { isFactionWork } from "../../Work/FactionWork";
 import { calculateReward, decreaseMarketDemandMultiplier } from "../formulas/game";
+import { FactionName } from "@nsdefs";
 
 interface IProps {
   state: Infiltration;
@@ -45,7 +46,7 @@ export function Victory({ state }: IProps): React.ReactElement {
     state.cancel();
   }
 
-  const soa = Factions[FactionName.ShadowsOfAnarchy];
+  const soa = Factions[FactionNameEnum.ShadowsOfAnarchy];
   const reward = calculateReward(state.startingSecurityLevel);
   const repGain = calculateTradeInformationRepReward(
     reward,
@@ -66,7 +67,7 @@ export function Victory({ state }: IProps): React.ReactElement {
     state.gameStartTimestamp,
   );
 
-  const isMemberOfInfiltrators = Player.factions.includes(FactionName.ShadowsOfAnarchy);
+  const isMemberOfInfiltrators = Player.factions.includes(FactionNameEnum.ShadowsOfAnarchy);
 
   function sell(): void {
     Player.gainMoney(moneyGain, "infiltration");
@@ -74,7 +75,7 @@ export function Victory({ state }: IProps): React.ReactElement {
   }
 
   function trade(): void {
-    if (!getEnumHelper("FactionName").isMember(factionName)) {
+    if (!getEnumHelper("FactionNameEnum").isMember(factionName)) {
       return;
     }
     Factions[factionName].playerReputation += repGain;
@@ -87,7 +88,7 @@ export function Victory({ state }: IProps): React.ReactElement {
   }
 
   function handleInfiltrators(): void {
-    inviteToFaction(Factions[FactionName.ShadowsOfAnarchy]);
+    inviteToFaction(Factions[FactionNameEnum.ShadowsOfAnarchy]);
     if (isMemberOfInfiltrators) {
       soa.playerReputation += infiltrationRepGain;
     }
@@ -100,7 +101,7 @@ export function Victory({ state }: IProps): React.ReactElement {
         You{" "}
         {isMemberOfInfiltrators ? (
           <>
-            have gained {formatNumberNoSuffix(infiltrationRepGain, 2)} rep for {FactionName.ShadowsOfAnarchy} and{" "}
+            have gained {formatNumberNoSuffix(infiltrationRepGain, 2)} rep for {FactionNameEnum.ShadowsOfAnarchy} and{" "}
           </>
         ) : (
           <></>

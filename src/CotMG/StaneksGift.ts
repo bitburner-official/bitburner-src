@@ -1,6 +1,6 @@
 import { Player } from "@player";
 import type { Multipliers } from "@nsdefs";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { Fragment } from "./Fragment";
 import { ActiveFragment } from "./ActiveFragment";
 import { FragmentTypeEnum } from "./FragmentType";
@@ -39,7 +39,7 @@ export class StaneksGift extends BaseGift {
       af.numCharge += threads / af.highestCharge;
     }
 
-    const cotmg = Factions[FactionName.ChurchOfTheMachineGod];
+    const cotmg = Factions[FactionNameEnum.ChurchOfTheMachineGod];
     cotmg.playerReputation += (Player.mults.faction_rep * (Math.pow(threads, 0.95) * (cotmg.favor + 100))) / 1000;
     this.justCharged = true;
   }

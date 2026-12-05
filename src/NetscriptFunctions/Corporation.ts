@@ -779,7 +779,7 @@ export function NetscriptCorporation(): InternalAPI<NSCorporation> {
     },
     bribe: (ctx, _factionName, _amountCash) => {
       checkAccess(ctx);
-      const factionName = getEnumHelper("FactionName").nsGetMember(ctx, _factionName);
+      const factionName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _factionName);
       const amountCash = helpers.positiveNumber(ctx, "amountCash", _amountCash);
       const result = bribe(getCorporation(), amountCash, factionName);
       if (!result.success) {

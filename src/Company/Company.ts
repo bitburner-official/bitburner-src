@@ -1,6 +1,7 @@
 import type { CompanyPosition } from "./CompanyPosition";
 
-import { CompanyName, JobName, FactionName } from "@enums";
+import { CompanyName, JobName } from "@enums";
+import type { FactionName } from "@nsdefs";
 import { MaxFavor, addRepToFavor } from "../Faction/formulas/favor";
 import { clampNumber } from "../utils/helpers/clampNumber";
 

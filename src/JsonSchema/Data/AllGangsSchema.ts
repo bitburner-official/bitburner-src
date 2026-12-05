@@ -1,5 +1,3 @@
-import type { JSONSchemaType } from "ajv";
-import type { AllGangs } from "../../Gang/AllGangs";
 import { GangConstants } from "../../Gang/data/Constants";
 
 /**
@@ -11,7 +9,8 @@ import { GangConstants } from "../../Gang/data/Constants";
  *
  * Gang code assumes that save data contains exactly gangs defined in these places.
  */
-export const AllGangsSchema: JSONSchemaType<typeof AllGangs> = {
+
+export const AllGangsSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
   type: "object",
   patternProperties: {
@@ -32,4 +31,4 @@ export const AllGangsSchema: JSONSchemaType<typeof AllGangs> = {
     enum: GangConstants.Names,
   },
   required: GangConstants.Names,
-};
+} as const;

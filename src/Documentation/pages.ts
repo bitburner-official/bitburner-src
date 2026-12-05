@@ -508,6 +508,8 @@ import nsDoc_bitburner_export_amount_md from "../../markdown/bitburner.export.am
 import nsDoc_bitburner_export_city_md from "../../markdown/bitburner.export.city.md?raw";
 import nsDoc_bitburner_export_division_md from "../../markdown/bitburner.export.division.md?raw";
 import nsDoc_bitburner_export_md from "../../markdown/bitburner.export.md?raw";
+import nsDoc_bitburner_factiondiscovery_md from "../../markdown/bitburner.factiondiscovery.md?raw";
+import nsDoc_bitburner_factiondiscoveryenumtype_md from "../../markdown/bitburner.factiondiscoveryenumtype.md?raw";
 import nsDoc_bitburner_factionname_md from "../../markdown/bitburner.factionname.md?raw";
 import nsDoc_bitburner_factionnameenumtype_md from "../../markdown/bitburner.factionnameenumtype.md?raw";
 import nsDoc_bitburner_factionworkenumtype_md from "../../markdown/bitburner.factionworkenumtype.md?raw";
@@ -585,6 +587,8 @@ import nsDoc_bitburner_gang_renamemember_md from "../../markdown/bitburner.gang.
 import nsDoc_bitburner_gang_respectfornextrecruit_md from "../../markdown/bitburner.gang.respectfornextrecruit.md?raw";
 import nsDoc_bitburner_gang_setmembertask_md from "../../markdown/bitburner.gang.setmembertask.md?raw";
 import nsDoc_bitburner_gang_setterritorywarfare_md from "../../markdown/bitburner.gang.setterritorywarfare.md?raw";
+import nsDoc_bitburner_gangfactionname_md from "../../markdown/bitburner.gangfactionname.md?raw";
+import nsDoc_bitburner_gangfactionnameenumtype_md from "../../markdown/bitburner.gangfactionnameenumtype.md?raw";
 import nsDoc_bitburner_gangformulas_ascensionmultiplier_md from "../../markdown/bitburner.gangformulas.ascensionmultiplier.md?raw";
 import nsDoc_bitburner_gangformulas_ascensionpointsgain_md from "../../markdown/bitburner.gangformulas.ascensionpointsgain.md?raw";
 import nsDoc_bitburner_gangformulas_md from "../../markdown/bitburner.gangformulas.md?raw";
@@ -2156,6 +2160,8 @@ AllPages["nsDoc/bitburner.export.amount.md"] = nsDoc_bitburner_export_amount_md;
 AllPages["nsDoc/bitburner.export.city.md"] = nsDoc_bitburner_export_city_md;
 AllPages["nsDoc/bitburner.export.division.md"] = nsDoc_bitburner_export_division_md;
 AllPages["nsDoc/bitburner.export.md"] = nsDoc_bitburner_export_md;
+AllPages["nsDoc/bitburner.factiondiscovery.md"] = nsDoc_bitburner_factiondiscovery_md;
+AllPages["nsDoc/bitburner.factiondiscoveryenumtype.md"] = nsDoc_bitburner_factiondiscoveryenumtype_md;
 AllPages["nsDoc/bitburner.factionname.md"] = nsDoc_bitburner_factionname_md;
 AllPages["nsDoc/bitburner.factionnameenumtype.md"] = nsDoc_bitburner_factionnameenumtype_md;
 AllPages["nsDoc/bitburner.factionworkenumtype.md"] = nsDoc_bitburner_factionworkenumtype_md;
@@ -2233,6 +2239,8 @@ AllPages["nsDoc/bitburner.gang.renamemember.md"] = nsDoc_bitburner_gang_renameme
 AllPages["nsDoc/bitburner.gang.respectfornextrecruit.md"] = nsDoc_bitburner_gang_respectfornextrecruit_md;
 AllPages["nsDoc/bitburner.gang.setmembertask.md"] = nsDoc_bitburner_gang_setmembertask_md;
 AllPages["nsDoc/bitburner.gang.setterritorywarfare.md"] = nsDoc_bitburner_gang_setterritorywarfare_md;
+AllPages["nsDoc/bitburner.gangfactionname.md"] = nsDoc_bitburner_gangfactionname_md;
+AllPages["nsDoc/bitburner.gangfactionnameenumtype.md"] = nsDoc_bitburner_gangfactionnameenumtype_md;
 AllPages["nsDoc/bitburner.gangformulas.ascensionmultiplier.md"] = nsDoc_bitburner_gangformulas_ascensionmultiplier_md;
 AllPages["nsDoc/bitburner.gangformulas.ascensionpointsgain.md"] = nsDoc_bitburner_gangformulas_ascensionpointsgain_md;
 AllPages["nsDoc/bitburner.gangformulas.md"] = nsDoc_bitburner_gangformulas_md;

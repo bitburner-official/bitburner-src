@@ -1,5 +1,5 @@
 import { Player } from "@player";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 
 import { canAcceptStaneksGift, normalizeFragmentRotation, staneksGift } from "../CotMG/Helper";
 import { Fragments, FragmentById } from "../CotMG/Fragment";
@@ -124,10 +124,10 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       return staneksGift.delete(rootX, rootY);
     },
     acceptGift: (ctx) => {
-      const cotmgFaction = Factions[FactionName.ChurchOfTheMachineGod];
+      const cotmgFaction = Factions[FactionNameEnum.ChurchOfTheMachineGod];
       // Return early if the player is already a member
       if (cotmgFaction.isMember && Player.hasAugmentation(AugmentationName.StaneksGift1, true)) {
-        helpers.log(ctx, () => `You are already a member of ${FactionName.ChurchOfTheMachineGod}.`);
+        helpers.log(ctx, () => `You are already a member of ${FactionNameEnum.ChurchOfTheMachineGod}.`);
         return true;
       }
       // Check if the player is eligible to join the church
@@ -140,7 +140,7 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
         helpers.log(
           ctx,
           () =>
-            `You joined '${FactionName.ChurchOfTheMachineGod}' and have '${AugmentationName.StaneksGift1}' installed.`,
+            `You joined '${FactionNameEnum.ChurchOfTheMachineGod}' and have '${AugmentationName.StaneksGift1}' installed.`,
         );
       } else {
         helpers.log(ctx, () => checkResult.message);

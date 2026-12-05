@@ -7,7 +7,7 @@ import {
   CompanyName,
   CompletedProgramName,
   CrimeType,
-  FactionName,
+  FactionNameEnum,
   FactionWorkType,
   GymType,
   JobField,
@@ -421,9 +421,9 @@ describe("purchaseAugmentation", () => {
     setupBasicTestingEnvironment();
     prestigeSourceFile(true);
     Player.money = 1e100;
-    Player.factions.push(FactionName.CyberSec);
-    Factions[FactionName.CyberSec].playerReputation = 1e10;
-    Player.factions.push(FactionName.Illuminati);
+    Player.factions.push(FactionNameEnum.CyberSec);
+    Factions[FactionNameEnum.CyberSec].playerReputation = 1e10;
+    Player.factions.push(FactionNameEnum.Illuminati);
   });
 
   describe("Success", () => {
@@ -435,7 +435,7 @@ describe("purchaseAugmentation", () => {
     test("NFG", () => {
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.NeuroFluxGovernor),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.NeuroFluxGovernor),
       ).toStrictEqual(true);
       expectQueuedAugmentation(AugmentationName.NeuroFluxGovernor, 1);
     });
@@ -444,14 +444,14 @@ describe("purchaseAugmentation", () => {
       Player.augmentations.push(new PlayerOwnedAugmentation(AugmentationName.NeuroFluxGovernor));
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.NeuroFluxGovernor),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.NeuroFluxGovernor),
       ).toStrictEqual(true);
       expectQueuedAugmentation(AugmentationName.NeuroFluxGovernor, 2);
     });
     test("Normal augmentation", () => {
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG1),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG1),
       ).toStrictEqual(true);
       expectQueuedAugmentation(AugmentationName.CranialSignalProcessorsG1, 1);
     });
@@ -459,16 +459,16 @@ describe("purchaseAugmentation", () => {
       Player.augmentations.push(new PlayerOwnedAugmentation(AugmentationName.CranialSignalProcessorsG1));
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG2),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG2),
       ).toStrictEqual(true);
       expectQueuedAugmentation(AugmentationName.CranialSignalProcessorsG2, 1);
     });
     test("Buy 0-money-cost augmentation with negative money", () => {
       Player.money = -1000;
-      Player.factions.push(FactionName.Daedalus);
-      Factions[FactionName.Daedalus].playerReputation = 1e10;
+      Player.factions.push(FactionNameEnum.Daedalus);
+      Factions[FactionNameEnum.Daedalus].playerReputation = 1e10;
       const ns = getNS();
-      expect(ns.singularity.purchaseAugmentation(FactionName.Daedalus, AugmentationName.TheRedPill)).toStrictEqual(
+      expect(ns.singularity.purchaseAugmentation(FactionNameEnum.Daedalus, AugmentationName.TheRedPill)).toStrictEqual(
         true,
       );
       expectQueuedAugmentation(AugmentationName.TheRedPill, 1);
@@ -484,20 +484,22 @@ describe("purchaseAugmentation", () => {
     test("Not a member of specified faction", () => {
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.Daedalus, AugmentationName.NeuroFluxGovernor),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.Daedalus, AugmentationName.NeuroFluxGovernor),
       ).toStrictEqual(false);
       expectNoQueuedAugmentation(AugmentationName.NeuroFluxGovernor);
     });
     test("Faction does not have specified augmentation", () => {
       const ns = getNS();
-      expect(ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.QLink)).toStrictEqual(false);
+      expect(ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.QLink)).toStrictEqual(
+        false,
+      );
       expectNoQueuedAugmentation(AugmentationName.QLink);
     });
     test("Purchase installed augmentation", () => {
       Player.augmentations.push(new PlayerOwnedAugmentation(AugmentationName.CranialSignalProcessorsG1));
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG1),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG1),
       ).toStrictEqual(false);
       expectNoQueuedAugmentation(AugmentationName.CranialSignalProcessorsG1);
     });
@@ -505,13 +507,13 @@ describe("purchaseAugmentation", () => {
       Player.queuedAugmentations.push(new PlayerOwnedAugmentation(AugmentationName.CranialSignalProcessorsG1));
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG1),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG1),
       ).toStrictEqual(false);
     });
     test("Not have prerequisite augmentation", () => {
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG2),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG2),
       ).toStrictEqual(false);
       expectNoQueuedAugmentation(AugmentationName.CranialSignalProcessorsG2);
     });
@@ -519,13 +521,15 @@ describe("purchaseAugmentation", () => {
       Player.money = 1000;
       const ns = getNS();
       expect(
-        ns.singularity.purchaseAugmentation(FactionName.CyberSec, AugmentationName.CranialSignalProcessorsG1),
+        ns.singularity.purchaseAugmentation(FactionNameEnum.CyberSec, AugmentationName.CranialSignalProcessorsG1),
       ).toStrictEqual(false);
       expectNoQueuedAugmentation(AugmentationName.CranialSignalProcessorsG1);
     });
     test("Not enough reputation", () => {
       const ns = getNS();
-      expect(ns.singularity.purchaseAugmentation(FactionName.Illuminati, AugmentationName.QLink)).toStrictEqual(false);
+      expect(ns.singularity.purchaseAugmentation(FactionNameEnum.Illuminati, AugmentationName.QLink)).toStrictEqual(
+        false,
+      );
       expectNoQueuedAugmentation(AugmentationName.QLink);
     });
   });
@@ -942,7 +946,7 @@ const nextCompletionTestCases = [
   },
   {
     action: () =>
-      expect(getNS().singularity.workForFaction(FactionName.Sector12, FactionWorkType.hacking)).toStrictEqual(true),
+      expect(getNS().singularity.workForFaction(FactionNameEnum.Sector12, FactionWorkType.hacking)).toStrictEqual(true),
     taskType: "FACTION",
     isPlayerTask: true,
   },
@@ -987,7 +991,7 @@ const nextCompletionTestCases = [
   },
   {
     action: () =>
-      expect(getNS().sleeve.setToFactionWork(0, FactionName.Sector12, FactionWorkType.hacking)).toStrictEqual(true),
+      expect(getNS().sleeve.setToFactionWork(0, FactionNameEnum.Sector12, FactionWorkType.hacking)).toStrictEqual(true),
     taskType: "FACTION",
     isPlayerTask: false,
   },
@@ -1192,7 +1196,7 @@ describe("nextCompletion", () => {
     }
     Player.bladeburner.contracts[BladeburnerContractName.Tracking].count = 1e6;
     ns.singularity.checkFactionInvitations();
-    expect(ns.singularity.joinFaction(FactionName.Sector12)).toStrictEqual(true);
+    expect(ns.singularity.joinFaction(FactionNameEnum.Sector12)).toStrictEqual(true);
     ns.sleeve.setToIdle(0);
   });
   test.each(nextCompletionTestCases)(

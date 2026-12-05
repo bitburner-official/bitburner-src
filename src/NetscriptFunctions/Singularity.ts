@@ -135,7 +135,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     getAugmentationsFromFaction: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return getFactionAugmentationsFiltered(faction);
     },
@@ -177,7 +177,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     purchaseAugmentation: (ctx, _facName, _augName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const faction = Factions[facName];
       const augmentation = Augmentations[augName];
@@ -737,13 +737,13 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     getFactionInviteRequirements: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const fac = Factions[facName];
       return [...fac.getInfo().inviteReqs].map((condition) => condition.toJSON());
     },
     getFactionEnemies: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const fac = Factions[facName];
       return fac.getInfo().enemies.slice();
     },
@@ -756,7 +756,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     joinFaction: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
 
       if (Player.factions.includes(facName)) {
         helpers.log(ctx, () => `You are already a member of faction '${facName}'`);
@@ -776,7 +776,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     workForFaction: (ctx, _facName, _type, _focus = true) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const type = getEnumHelper("FactionWorkType").nsGetMember(ctx, _type);
       const focus = !!_focus;
       const faction = Factions[facName];
@@ -862,7 +862,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     getFactionWorkTypes: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       // Gang does not offer normal work.
       if (Player.gang?.facName === facName) {
         return [];
@@ -882,25 +882,25 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
     },
     getFactionRep: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return faction.playerReputation;
     },
     getFactionFavor: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return faction.favor;
     },
     getFactionFavorGain: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return addRepToFavor(faction.favor, faction.playerReputation) - faction.favor;
     },
     donateToFaction: (ctx, _facName, _amt) => {
       helpers.checkSingularityAccess(ctx);
-      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const facName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _facName);
       const amt = helpers.number(ctx, "amt", _amt);
       const faction = Factions[facName];
       if (!Player.factions.includes(faction.name)) {

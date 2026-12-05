@@ -9,7 +9,7 @@ import {
   BladeburnerContractName,
   BladeburnerGeneralActionName,
   CityName,
-  FactionName,
+  FactionNameEnum,
   LocationName,
   SpecialBladeburnerActionTypeForSleeve,
   UniversityClassType,
@@ -19,6 +19,7 @@ import { Factions } from "../../../Faction/Factions";
 import { getEnumHelper } from "../../../utils/EnumHelper";
 import { SleeveWorkType } from "../Work/Work";
 import { getRecordKeys } from "../../../Types/Record";
+import { FactionName } from "@nsdefs";
 
 const universitySelectorOptions = Object.values(UniversityClassType);
 
@@ -64,7 +65,7 @@ function possibleJobs(sleeve: Sleeve): string[] {
 
 function possibleFactions(sleeve: Sleeve): string[] {
   // Array of all factions that other sleeves are working for
-  const forbiddenFactions = [FactionName.Bladeburners as string, FactionName.ShadowsOfAnarchy as string];
+  const forbiddenFactions = [FactionNameEnum.Bladeburners as string, FactionNameEnum.ShadowsOfAnarchy as string];
   if (Player.gang) {
     forbiddenFactions.push(Player.gang.facName);
   }
@@ -77,7 +78,7 @@ function possibleFactions(sleeve: Sleeve): string[] {
     }
   }
 
-  const factions = [];
+  const factions = [] as FactionName[];
   for (const fac of Player.factions) {
     if (!forbiddenFactions.includes(fac)) {
       factions.push(fac);
@@ -141,7 +142,7 @@ const tasks: {
     return {
       first: factions,
       second: (s1) => {
-        if (!getEnumHelper("FactionName").isMember(s1)) return ["------"];
+        if (!getEnumHelper("FactionNameEnum").isMember(s1)) return ["------"];
         const faction = Factions[s1];
         const facInfo = faction.getInfo();
         const options: string[] = [];

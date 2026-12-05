@@ -13,7 +13,7 @@ import {
   BladeburnerOperationName,
   CityName,
   CrimeType,
-  FactionName,
+  FactionNameEnum,
 } from "@enums";
 import { FormatsNeedToChange } from "../../../src/ui/formatNumber";
 import { CrimeWork } from "../../../src/Work/CrimeWork";
@@ -247,12 +247,12 @@ describe("Bladeburner Actions", () => {
     describe.each([SampleOperation, SampleBlackOp])("operations and black operations decrease rank", (id) => {
       it(`${id.type}`, () => {
         before = bb.rank;
-        joinFaction(Factions[FactionName.Bladeburners]);
-        expect(Player.factions.includes(FactionName.Bladeburners)).toBe(true);
-        expect(Factions[FactionName.Bladeburners].playerReputation).toBe(0);
+        joinFaction(Factions[FactionNameEnum.Bladeburners]);
+        expect(Player.factions.includes(FactionNameEnum.Bladeburners)).toBe(true);
+        expect(Factions[FactionNameEnum.Bladeburners].playerReputation).toBe(0);
         complete(id, forceFailure);
         expect(bb.rank).toBeLessThan(before);
-        expect(Factions[FactionName.Bladeburners].playerReputation).toBe(0);
+        expect(Factions[FactionNameEnum.Bladeburners].playerReputation).toBe(0);
       });
     });
   });
@@ -269,7 +269,7 @@ describe("Bladeburner Actions", () => {
 
   beforeEach(() => {
     setPlayer(new PlayerObject());
-    Factions[FactionName.Bladeburners].prestigeSourceFile();
+    Factions[FactionNameEnum.Bladeburners].prestigeSourceFile();
 
     /** Need BN5 to receive Int EXP */
     Player.sourceFiles.set(5, 3);

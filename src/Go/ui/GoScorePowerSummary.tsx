@@ -25,7 +25,7 @@ export const GoScorePowerSummary = ({ finalScore, opponent }: Props) => {
   const nodePower = formatNumber(status.nodePower, 2);
   const blackScore = finalScore[GoColor.black];
   const whiteScore = finalScore[GoColor.white];
-  const faction = getEnumHelper("FactionName").getMember(opponent);
+  const faction = getEnumHelper("FactionNameEnum").getMember(opponent);
 
   const difficultyMultiplier = getDifficultyMultiplier(whiteScore.komi, Go.currentGame.board[0].length);
   const winstreakMultiplier = getWinstreakMultiplier(winStreak, oldWinStreak);

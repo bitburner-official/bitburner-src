@@ -1,10 +1,10 @@
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 export const PowerMultiplier: Record<string, number | undefined> = {
-  [FactionName.SlumSnakes]: 1,
-  [FactionName.Tetrads]: 2,
-  [FactionName.TheSyndicate]: 2,
-  [FactionName.TheDarkArmy]: 2,
-  [FactionName.SpeakersForTheDead]: 5,
-  [FactionName.NiteSec]: 2,
-  [FactionName.TheBlackHand]: 5,
+  [FactionNameEnum.SlumSnakes]: 1,
+  [FactionNameEnum.Tetrads]: 2,
+  [FactionNameEnum.TheSyndicate]: 2,
+  [FactionNameEnum.TheDarkArmy]: 2,
+  [FactionNameEnum.SpeakersForTheDead]: 5,
+  [FactionNameEnum.NiteSec]: 2,
+  [FactionNameEnum.TheBlackHand]: 5,
 };

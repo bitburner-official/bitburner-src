@@ -3,7 +3,7 @@ import type { ServerName } from "../../Types/strings";
 import {
   DiscoverableScriptName,
   type DiscoverableScriptNameType,
-  FactionName,
+  FactionNameEnum,
   LiteratureName,
   LocationName,
 } from "@enums";
@@ -1493,7 +1493,7 @@ export const serverMetadata: IServerMetadata[] = [
     moneyAvailable: 0,
     networkLayer: 4,
     numOpenPortsRequired: 2,
-    organizationName: FactionName.NiteSec,
+    organizationName: FactionNameEnum.NiteSec,
     requiredHackingSkill: {
       max: 220,
       min: 202,
@@ -1524,7 +1524,7 @@ export const serverMetadata: IServerMetadata[] = [
     moneyAvailable: 0,
     networkLayer: 2,
     numOpenPortsRequired: 1,
-    organizationName: FactionName.CyberSec,
+    organizationName: FactionNameEnum.CyberSec,
     requiredHackingSkill: {
       max: 60,
       min: 51,

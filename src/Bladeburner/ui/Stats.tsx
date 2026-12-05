@@ -3,7 +3,7 @@ import type { Bladeburner } from "../Bladeburner";
 import React, { useState } from "react";
 import { Box, Button, Paper, Tooltip, Typography } from "@mui/material";
 import { Player } from "@player";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { convertTimeMsToTimeElapsedString } from "../../utils/StringHelperFunctions";
 import { BladeburnerConstants } from "../data/Constants";
 import { Money } from "../../ui/React/Money";
@@ -27,7 +27,7 @@ export function Stats({ bladeburner }: StatsProps): React.ReactElement {
 
   function openFaction(): void {
     const success = bladeburner.joinFaction();
-    if (success) Router.toPage(Page.Faction, { faction: Factions[FactionName.Bladeburners] });
+    if (success) Router.toPage(Page.Faction, { faction: Factions[FactionNameEnum.Bladeburners] });
   }
 
   let populationTextColor = Settings.theme.primary;

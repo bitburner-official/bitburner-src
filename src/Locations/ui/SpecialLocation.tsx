@@ -17,7 +17,7 @@ import Button from "@mui/material/Button";
 import type { Location } from "../Location";
 import { Locations } from "../Locations";
 import { CreateCorporationModal } from "../../Corporation/ui/modals/CreateCorporationModal";
-import { AugmentationName, CompletedProgramName, FactionName, LocationName, ToastVariant } from "@enums";
+import { AugmentationName, CompletedProgramName, FactionNameEnum, LocationName, ToastVariant } from "@enums";
 import { Factions } from "../../Faction/Factions";
 import { joinFaction } from "../../Faction/FactionHelpers";
 
@@ -228,8 +228,8 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
   }
 
   function handleCotMG(): void {
-    const faction = Factions[FactionName.ChurchOfTheMachineGod];
-    if (!Player.factions.includes(FactionName.ChurchOfTheMachineGod)) {
+    const faction = Factions[FactionNameEnum.ChurchOfTheMachineGod];
+    if (!Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod)) {
       joinFaction(faction);
     }
     if (
@@ -308,7 +308,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
         </>
       );
     }
-    if (Player.factions.includes(FactionName.ChurchOfTheMachineGod)) {
+    if (Player.factions.includes(FactionNameEnum.ChurchOfTheMachineGod)) {
       return (
         <>
           <Typography>

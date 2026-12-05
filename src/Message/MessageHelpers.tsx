@@ -1,6 +1,6 @@
 import React from "react";
 import { Message } from "./Message";
-import { AugmentationName, CompletedProgramName, FactionName, MessageFilename } from "@enums";
+import { AugmentationName, CompletedProgramName, FactionNameEnum, MessageFilename } from "@enums";
 import { Router } from "../ui/Router";
 import { Player } from "@player";
 import { GetServer } from "../Server/AllServers";
@@ -108,30 +108,30 @@ const Messages: Record<MessageFilename, Message> = {
 
   [MessageFilename.Jumper1]: new Message(
     MessageFilename.Jumper1,
-    `Soon you will be contacted by a hacking group known as ${FactionName.CyberSec}. ` +
+    `Soon you will be contacted by a hacking group known as ${FactionNameEnum.CyberSec}. ` +
       "They can help you with your search. \n\n" +
       "You should join them, garner their favor, and " +
       "exploit them for their Augmentations. But do not trust them. " +
       "They are not what they seem. No one is.\n\n" +
       "-jump3R",
-    FactionName.CyberSec,
+    FactionNameEnum.CyberSec,
   ),
 
   [MessageFilename.Jumper2]: new Message(
     MessageFilename.Jumper2,
     "Do not try to save the world. There is no world to save. If " +
       "you want to find the truth, worry only about yourself. Ethics and " +
-      `morals will get you killed. \n\nKeep an eye out for a hacking group known as ${FactionName.NiteSec}.` +
+      `morals will get you killed. \n\nKeep an eye out for a hacking group known as ${FactionNameEnum.NiteSec}.` +
       "\n\n-jump3R",
-    FactionName.NiteSec,
+    FactionNameEnum.NiteSec,
   ),
 
   [MessageFilename.Jumper3]: new Message(
     MessageFilename.Jumper3,
     "You must learn to walk before you can run. And you must " +
-      `run before you can fly. Look for ${FactionName.TheBlackHand}. \n\n` +
+      `run before you can fly. Look for ${FactionNameEnum.TheBlackHand}. \n\n` +
       "I.I.I.I \n\n-jump3R",
-    FactionName.TheBlackHand,
+    FactionNameEnum.TheBlackHand,
   ),
 
   [MessageFilename.Jumper4]: new Message(
@@ -139,7 +139,7 @@ const Messages: Record<MessageFilename, Message> = {
     "To find what you are searching for, you must understand the bits. " +
       "The bits are all around us. The runners will help you.\n\n" +
       "-jump3R",
-    FactionName.BitRunners,
+    FactionNameEnum.BitRunners,
   ),
 
   //Messages from hacking factions
@@ -149,8 +149,8 @@ const Messages: Record<MessageFilename, Message> = {
       "your talents. If you join us, you can put your skills to good use and change " +
       "the world for the better. If you join us, we can unlock your full potential. \n\n" +
       "But first, you must pass our test. Find and install the backdoor on our server. \n\n" +
-      `-${FactionName.CyberSec}`,
-    FactionName.CyberSec,
+      `-${FactionNameEnum.CyberSec}`,
+    FactionNameEnum.CyberSec,
   ),
 
   [MessageFilename.NiteSecTest]: new Message(
@@ -161,8 +161,8 @@ const Messages: Record<MessageFilename, Message> = {
       "and ideas with bullets. \n\n" +
       "Join us, and people will fear you, too. \n\n" +
       "Find and install the backdoor on our server, avmnite-02h. Then, we will contact you again." +
-      `\n\n-${FactionName.NiteSec}`,
-    FactionName.NiteSec,
+      `\n\n-${FactionNameEnum.NiteSec}`,
+    FactionNameEnum.NiteSec,
   ),
 
   [MessageFilename.BitRunnersTest]: new Message(
@@ -171,7 +171,7 @@ const Messages: Record<MessageFilename, Message> = {
       "what you are looking for. \n\n " +
       "We can help you find the answers.\n\n" +
       "run4theh111z",
-    FactionName.BitRunners,
+    FactionNameEnum.BitRunners,
   ),
 
   //Messages to guide players to the daemon
@@ -182,7 +182,7 @@ const Messages: Record<MessageFilename, Message> = {
       "%@*$^$()@&$)$*@__CAN__()(@^#)@&@)#__N0__(#@&#)@&@&(\n" +
       "*(__LON6ER__^#)@)(()*#@)@__ESCAP3__)#(@(#@*@()@(#*$\n" +
       "()@)#$*%)$#()$#__Y0UR__(*)$#()%(&(%)*!)($__GAZ3__#(",
-    FactionName.Daedalus,
+    FactionNameEnum.Daedalus,
   ),
 
   [MessageFilename.RedPill]: new Message(
@@ -192,7 +192,7 @@ const Messages: Record<MessageFilename, Message> = {
       ")@B(*#%)@)M#B*%V)____FIND___#$@)#%(B*)@#(*%B)\n" +
       "@_#(%_@#M(BDSPOMB__THE-CAVE_#)$(*@#$)@#BNBEGB\n" +
       "DFLSMFVMV)#@($*)@#*$MV)@#(*$V)M#(*$)M@(#*VM$)",
-    FactionName.Daedalus,
+    FactionNameEnum.Daedalus,
   ),
 };
 

@@ -1,12 +1,18 @@
-import { AugmentationName, CompletedProgramName, FactionName } from "@enums";
+import { AugmentationName, CompletedProgramName, FactionNameEnum } from "@enums";
 import { Augmentation, AugmentationCtorParams } from "./Augmentation";
 import { getUnstableCircadianModulatorParams } from "./CircadianModulator";
 import { CONSTANTS } from "../Constants";
 import { createEnumKeyedRecord } from "../Types/Record";
+import { FactionName } from "@nsdefs";
 
 export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
   // Used to determine strength of NFG
   const donationBonus = CONSTANTS.Donations / 1e6 / 100; // 1 millionth of a percent per donation
+  const factionsWithoutAugmentations = new Set<string>([
+    FactionNameEnum.ShadowsOfAnarchy,
+    FactionNameEnum.Bladeburners,
+    FactionNameEnum.ChurchOfTheMachineGod,
+  ]);
   const metadata: Record<AugmentationName, Omit<AugmentationCtorParams, "name">> = {
     // Alphabetical
     // === A === //
@@ -21,11 +27,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 1.1,
       charisma_exp: 1.05,
       factions: [
-        FactionName.TianDiHui,
-        FactionName.TheSyndicate,
-        FactionName.NWO,
-        FactionName.MegaCorp,
-        FactionName.FourSigma,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.NWO,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FourSigma,
       ],
     },
     [AugmentationName.ADRPheromone2]: {
@@ -39,10 +45,10 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       faction_rep: 1.2,
       charisma: 1.1,
       factions: [
-        FactionName.Silhouette,
-        FactionName.FourSigma,
-        FactionName.BachmanAndAssociates,
-        FactionName.ClarkeIncorporated,
+        FactionNameEnum.Silhouette,
+        FactionNameEnum.FourSigma,
+        FactionNameEnum.BachmanAndAssociates,
+        FactionNameEnum.ClarkeIncorporated,
       ],
     },
     [AugmentationName.ArtificialBioNeuralNetwork]: {
@@ -57,7 +63,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.03,
       hacking_money: 1.15,
       hacking: 1.12,
-      factions: [FactionName.BitRunners, FactionName.FulcrumSecretTechnologies],
+      factions: [FactionNameEnum.BitRunners, FactionNameEnum.FulcrumSecretTechnologies],
     },
     [AugmentationName.ArtificialSynapticPotentiation]: {
       repCost: 6.25e3,
@@ -68,7 +74,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.02,
       hacking_chance: 1.05,
       hacking_exp: 1.05,
-      factions: [FactionName.TheBlackHand, FactionName.NiteSec],
+      factions: [FactionNameEnum.TheBlackHand, FactionNameEnum.NiteSec],
     },
     // === B === //
     [AugmentationName.BeautyOfAphrodite]: {
@@ -80,7 +86,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       stats: "This augmentation makes the Bribe minigame easier by indicating the incorrect paths.",
       charisma: 1.1,
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.BigDsBigBrain]: {
       isSpecial: true,
@@ -143,7 +149,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Cybernetic arms created from plasteel and carbon fibers that completely replace the user's organic arms.",
       strength: 1.3,
       dexterity: 1.3,
-      factions: [FactionName.Tetrads],
+      factions: [FactionNameEnum.Tetrads],
     },
     [AugmentationName.BionicLegs]: {
       repCost: 1.5e5,
@@ -151,11 +157,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Cybernetic legs, created from plasteel and carbon fibers, enhance running speed.",
       agility: 1.6,
       factions: [
-        FactionName.SpeakersForTheDead,
-        FactionName.TheSyndicate,
-        FactionName.KuaiGongInternational,
-        FactionName.OmniTekIncorporated,
-        FactionName.BladeIndustries,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.BionicSpine]: {
@@ -171,11 +177,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility: 1.15,
       dexterity: 1.15,
       factions: [
-        FactionName.SpeakersForTheDead,
-        FactionName.TheSyndicate,
-        FactionName.KuaiGongInternational,
-        FactionName.OmniTekIncorporated,
-        FactionName.BladeIndustries,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.BitWire]: {
@@ -185,13 +191,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "A small brain implant embedded in the cerebrum. This regulates and improves the brain's computing " +
         "capabilities.",
       hacking: 1.05,
-      factions: [FactionName.CyberSec, FactionName.NiteSec],
+      factions: [FactionNameEnum.CyberSec, FactionNameEnum.NiteSec],
     },
     [AugmentationName.BladeArmor]: {
       repCost: 1.25e4,
       moneyCost: 1.375e9,
       info:
-        `A powered exoskeleton suit designed as armor for ${FactionName.Bladeburners} units. This ` +
+        `A powered exoskeleton suit designed as armor for ${FactionNameEnum.Bladeburners} units. This ` +
         "exoskeleton is incredibly adaptable and can protect the wearer from blunt, piercing, " +
         "concussive, thermal, chemical, and electric trauma. It also enhances the user's " +
         "physical abilities.",
@@ -202,7 +208,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_stamina_gain: 1.02,
       bladeburner_success_chance: 1.03,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeArmorEnergyShielding]: {
       repCost: 2.125e4,
@@ -214,7 +220,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.05,
       bladeburner_success_chance: 1.06,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeArmorIPU]: {
       repCost: 1.5e4,
@@ -227,7 +233,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_analysis: 1.15,
       bladeburner_success_chance: 1.02,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeArmorOmnibeam]: {
       repCost: 6.25e4,
@@ -240,7 +246,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.BladeArmorUnibeam],
       bladeburner_success_chance: 1.1,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeArmorPowerCells]: {
       repCost: 1.875e4,
@@ -253,7 +259,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_stamina_gain: 1.02,
       bladeburner_max_stamina: 1.05,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeArmorUnibeam]: {
       repCost: 3.125e4,
@@ -265,13 +271,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.BladeArmor],
       bladeburner_success_chance: 1.08,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladeRunner]: {
       repCost: 2e4,
       moneyCost: 8.25e9,
       info:
-        `A cybernetic foot augmentation that was specifically created for ${FactionName.Bladeburners} ` +
+        `A cybernetic foot augmentation that was specifically created for ${FactionNameEnum.Bladeburners} ` +
         "during the Synthoid Uprising. The organic musculature of the human foot " +
         "is enhanced with flexible carbon nanotube matrices that are controlled by " +
         "intelligent servomotors.",
@@ -279,7 +285,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_max_stamina: 1.05,
       bladeburner_stamina_gain: 1.05,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BladesSimulacrum]: {
       repCost: 1.25e3,
@@ -293,7 +299,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       stats:
         "This augmentation allows you to perform Bladeburner actions and other actions (such as working, committing crimes, etc.) at the same time.",
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.BrachiBlades]: {
       repCost: 1.25e4,
@@ -303,7 +309,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.15,
       crime_success: 1.1,
       crime_money: 1.15,
-      factions: [FactionName.TheSyndicate],
+      factions: [FactionNameEnum.TheSyndicate],
     },
     // === C === //
     [AugmentationName.CRTX42AA]: {
@@ -315,7 +321,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "cortex and improves cognitive abilities.",
       hacking: 1.08,
       hacking_exp: 1.15,
-      factions: [FactionName.NiteSec],
+      factions: [FactionNameEnum.NiteSec],
     },
     [AugmentationName.CashRoot]: {
       repCost: 1.25e4,
@@ -323,7 +329,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "A collection of digital assets saved on a small chip. The chip is implanted into your wrist. A small jack in the chip allows you to connect it to a computer and upload the assets.",
       startingMoney: 1e6,
       programs: [CompletedProgramName.bruteSsh],
-      factions: [FactionName.Sector12],
+      factions: [FactionNameEnum.Sector12],
     },
     [AugmentationName.ChaosOfDionysus]: {
       repCost: 1e4,
@@ -331,7 +337,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Opto-occipito implant to process visual signals before brain interpretation.",
       stats: "This augmentation makes the Backwards minigame easier by flipping the words.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.CombatRib1]: {
       repCost: 7.5e3,
@@ -342,14 +348,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.1,
       defense: 1.1,
       factions: [
-        FactionName.SlumSnakes,
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.Volhaven,
-        FactionName.Ishima,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
+        FactionNameEnum.SlumSnakes,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.Ishima,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.CombatRib2]: {
@@ -362,12 +368,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.14,
       defense: 1.14,
       factions: [
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.Volhaven,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.CombatRib3]: {
@@ -380,12 +386,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.18,
       defense: 1.18,
       factions: [
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
-        FactionName.TheCovenant,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
+        FactionNameEnum.TheCovenant,
       ],
     },
     [AugmentationName.CongruityImplant]: {
@@ -413,7 +419,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense_exp: 1.35,
       dexterity_exp: 1.35,
       agility_exp: 1.35,
-      factions: [FactionName.MegaCorp],
+      factions: [FactionNameEnum.MegaCorp],
     },
     [AugmentationName.CranialSignalProcessorsG1]: {
       repCost: 1e4,
@@ -425,7 +431,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "so that the brain doesn't have to.",
       hacking_speed: 1.01,
       hacking: 1.05,
-      factions: [FactionName.CyberSec, FactionName.NiteSec],
+      factions: [FactionNameEnum.CyberSec, FactionNameEnum.NiteSec],
     },
     [AugmentationName.CranialSignalProcessorsG2]: {
       repCost: 1.875e4,
@@ -439,7 +445,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.02,
       hacking_chance: 1.05,
       hacking: 1.07,
-      factions: [FactionName.CyberSec, FactionName.NiteSec],
+      factions: [FactionNameEnum.CyberSec, FactionNameEnum.NiteSec],
     },
     [AugmentationName.CranialSignalProcessorsG3]: {
       repCost: 5e4,
@@ -453,7 +459,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.02,
       hacking_money: 1.15,
       hacking: 1.09,
-      factions: [FactionName.NiteSec, FactionName.TheBlackHand, FactionName.BitRunners],
+      factions: [FactionNameEnum.NiteSec, FactionNameEnum.TheBlackHand, FactionNameEnum.BitRunners],
     },
     [AugmentationName.CranialSignalProcessorsG4]: {
       repCost: 1.25e5,
@@ -471,7 +477,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.02,
       hacking_money: 1.2,
       hacking_grow: 1.25,
-      factions: [FactionName.TheBlackHand, FactionName.BitRunners],
+      factions: [FactionNameEnum.TheBlackHand, FactionNameEnum.BitRunners],
     },
     [AugmentationName.CranialSignalProcessorsG5]: {
       repCost: 2.5e5,
@@ -490,7 +496,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking: 1.3,
       hacking_money: 1.25,
       hacking_grow: 1.75,
-      factions: [FactionName.BitRunners],
+      factions: [FactionNameEnum.BitRunners],
     },
     // === D === //
     [AugmentationName.DataJack]: {
@@ -502,11 +508,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "and delete it.",
       hacking_money: 1.25,
       factions: [
-        FactionName.BitRunners,
-        FactionName.TheBlackHand,
-        FactionName.NiteSec,
-        FactionName.Chongqing,
-        FactionName.NewTokyo,
+        FactionNameEnum.BitRunners,
+        FactionNameEnum.TheBlackHand,
+        FactionNameEnum.NiteSec,
+        FactionNameEnum.Chongqing,
+        FactionNameEnum.NewTokyo,
       ],
     },
     [AugmentationName.DermaForce]: {
@@ -518,7 +524,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "creating an energy barrier around the user.",
       defense: 1.4,
       charisma: 1.03,
-      factions: [FactionName.Volhaven],
+      factions: [FactionNameEnum.Volhaven],
     },
     // === E === //
     [AugmentationName.Eloquence]: {
@@ -531,7 +537,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       charisma: 1.05,
       crime_success: 1.1,
       work_money: 1.2,
-      factions: [FactionName.SpeakersForTheDead],
+      factions: [FactionNameEnum.SpeakersForTheDead],
     },
     [AugmentationName.EMS4Recombination]: {
       repCost: 2.5e3,
@@ -545,7 +551,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_analysis: 1.05,
       bladeburner_stamina_gain: 1.02,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.ENM]: {
       repCost: 1.5e4,
@@ -558,14 +564,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "control the traffic on a network.",
       hacking: 1.08,
       factions: [
-        FactionName.BitRunners,
-        FactionName.TheBlackHand,
-        FactionName.NiteSec,
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.BladeIndustries,
+        FactionNameEnum.BitRunners,
+        FactionNameEnum.TheBlackHand,
+        FactionNameEnum.NiteSec,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.ENMAnalyzeEngine]: {
@@ -577,13 +583,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.ENM],
       hacking_speed: 1.1,
       factions: [
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.Daedalus,
-        FactionName.TheCovenant,
-        FactionName.Illuminati,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.TheCovenant,
+        FactionNameEnum.Illuminati,
       ],
     },
     [AugmentationName.ENMCore]: {
@@ -599,13 +605,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_exp: 1.07,
       hacking: 1.07,
       factions: [
-        FactionName.BitRunners,
-        FactionName.TheBlackHand,
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.BladeIndustries,
+        FactionNameEnum.BitRunners,
+        FactionNameEnum.TheBlackHand,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.ENMCoreV2]: {
@@ -623,14 +629,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_exp: 1.15,
       hacking: 1.08,
       factions: [
-        FactionName.BitRunners,
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.BladeIndustries,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
+        FactionNameEnum.BitRunners,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.BladeIndustries,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
       ],
     },
     [AugmentationName.ENMCoreV3]: {
@@ -647,13 +653,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_exp: 1.25,
       hacking: 1.1,
       factions: [
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.Daedalus,
-        FactionName.TheCovenant,
-        FactionName.Illuminati,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.TheCovenant,
+        FactionNameEnum.Illuminati,
       ],
     },
     [AugmentationName.ENMDMA]: {
@@ -667,13 +673,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_money: 1.4,
       hacking_chance: 1.2,
       factions: [
-        FactionName.ECorp,
-        FactionName.MegaCorp,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.NWO,
-        FactionName.Daedalus,
-        FactionName.TheCovenant,
-        FactionName.Illuminati,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.MegaCorp,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.NWO,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.TheCovenant,
+        FactionNameEnum.Illuminati,
       ],
     },
     [AugmentationName.EnhancedMyelinSheathing]: {
@@ -687,7 +693,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.03,
       hacking_exp: 1.1,
       hacking: 1.08,
-      factions: [FactionName.FulcrumSecretTechnologies, FactionName.BitRunners, FactionName.TheBlackHand],
+      factions: [FactionNameEnum.FulcrumSecretTechnologies, FactionNameEnum.BitRunners, FactionNameEnum.TheBlackHand],
     },
     [AugmentationName.EnhancedSocialInteractionImplant]: {
       repCost: 3.75e5,
@@ -701,11 +707,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       charisma: 1.6,
       charisma_exp: 1.6,
       factions: [
-        FactionName.BachmanAndAssociates,
-        FactionName.NWO,
-        FactionName.ClarkeIncorporated,
-        FactionName.OmniTekIncorporated,
-        FactionName.FourSigma,
+        FactionNameEnum.BachmanAndAssociates,
+        FactionNameEnum.NWO,
+        FactionNameEnum.ClarkeIncorporated,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.FourSigma,
       ],
     },
     [AugmentationName.EsperEyewear]: {
@@ -723,7 +729,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_success_chance: 1.03,
       dexterity: 1.05,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     // === F === //
     [AugmentationName.FloodOfPoseidon]: {
@@ -732,7 +738,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Transtinatium VVD reticulator used in optico-sterbing recognition.",
       stats: "This augmentation makes the Symbol matching minigame easier by indicating the correct choice.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.FocusWire]: {
       repCost: 7.5e4,
@@ -747,10 +753,10 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       company_rep: 1.1,
       work_money: 1.2,
       factions: [
-        FactionName.BachmanAndAssociates,
-        FactionName.ClarkeIncorporated,
-        FactionName.FourSigma,
-        FactionName.KuaiGongInternational,
+        FactionNameEnum.BachmanAndAssociates,
+        FactionNameEnum.ClarkeIncorporated,
+        FactionNameEnum.FourSigma,
+        FactionNameEnum.KuaiGongInternational,
       ],
     },
     // === G === //
@@ -763,7 +769,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "most electronic detection methods.",
       charisma_exp: 1.2,
       company_rep: 1.1,
-      factions: [FactionName.Tetrads, FactionName.Bladeburners],
+      factions: [FactionNameEnum.Tetrads, FactionNameEnum.Bladeburners],
     },
     [AugmentationName.GoldenTongue]: {
       repCost: 1.25e5,
@@ -774,7 +780,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "wants to hear. This implant is commonly used by many high-level executives and government officials.",
       charisma: 1.1,
       charisma_exp: 1.3,
-      factions: [FactionName.SpeakersForTheDead],
+      factions: [FactionNameEnum.SpeakersForTheDead],
     },
     [AugmentationName.GolemSerum]: {
       repCost: 3.125e4,
@@ -790,7 +796,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility: 1.07,
       bladeburner_stamina_gain: 1.05,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.GrapheneBionicArms]: {
       repCost: 5e5,
@@ -802,7 +808,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.BionicArms],
       strength: 1.85,
       dexterity: 1.85,
-      factions: [FactionName.TheDarkArmy],
+      factions: [FactionNameEnum.TheDarkArmy],
     },
     [AugmentationName.GrapheneBionicLegs]: {
       repCost: 7.5e5,
@@ -812,7 +818,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "with graphene, greatly enhancing jumping ability.",
       prereqs: [AugmentationName.BionicLegs],
       agility: 2.5,
-      factions: [FactionName.MegaCorp, FactionName.ECorp, FactionName.FulcrumSecretTechnologies],
+      factions: [FactionNameEnum.MegaCorp, FactionNameEnum.ECorp, FactionNameEnum.FulcrumSecretTechnologies],
     },
     [AugmentationName.GrapheneBionicSpine]: {
       repCost: 1.625e6,
@@ -825,7 +831,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.6,
       agility: 1.6,
       dexterity: 1.6,
-      factions: [FactionName.FulcrumSecretTechnologies, FactionName.ECorp],
+      factions: [FactionNameEnum.FulcrumSecretTechnologies, FactionNameEnum.ECorp],
     },
     [AugmentationName.GrapheneBoneLacings]: {
       repCost: 1.125e6,
@@ -833,7 +839,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Graphene is grafted and fused into the skeletal structure, enhancing bone density and tensile strength.",
       strength: 1.7,
       defense: 1.7,
-      factions: [FactionName.FulcrumSecretTechnologies, FactionName.TheCovenant],
+      factions: [FactionNameEnum.FulcrumSecretTechnologies, FactionNameEnum.TheCovenant],
     },
     [AugmentationName.GrapheneBrachiBlades]: {
       repCost: 2.25e5,
@@ -847,7 +853,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.4,
       crime_success: 1.1,
       crime_money: 1.3,
-      factions: [FactionName.SpeakersForTheDead],
+      factions: [FactionNameEnum.SpeakersForTheDead],
     },
     // === H === //
     [AugmentationName.HacknetNodeCPUUpload]: {
@@ -859,7 +865,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "for the Hacknet Node that provides better performance.",
       hacknet_node_money: 1.15,
       hacknet_node_purchase_cost: 0.85,
-      factions: [FactionName.Netburners],
+      factions: [FactionNameEnum.Netburners],
     },
     [AugmentationName.HacknetNodeCacheUpload]: {
       repCost: 2.5e3,
@@ -870,7 +876,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Hacknet Node that offers better performance.",
       hacknet_node_money: 1.1,
       hacknet_node_level_cost: 0.85,
-      factions: [FactionName.Netburners],
+      factions: [FactionNameEnum.Netburners],
     },
     [AugmentationName.HacknetNodeCoreDNI]: {
       repCost: 1.25e4,
@@ -880,7 +886,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "to a Hacknet Node. This lets the user access and manipulate the Node's processing logic using " +
         "electrochemical signals.",
       hacknet_node_money: 1.45,
-      factions: [FactionName.Netburners],
+      factions: [FactionNameEnum.Netburners],
     },
     [AugmentationName.HacknetNodeKernelDNI]: {
       repCost: 7.5e3,
@@ -890,7 +896,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Hacknet Node. This lets the user access and manipulate the Node's kernel using " +
         "electrochemical signals.",
       hacknet_node_money: 1.25,
-      factions: [FactionName.Netburners],
+      factions: [FactionNameEnum.Netburners],
     },
     [AugmentationName.HacknetNodeNICUpload]: {
       repCost: 1.875e3,
@@ -901,7 +907,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "offers better performance.",
       hacknet_node_money: 1.1,
       hacknet_node_purchase_cost: 0.9,
-      factions: [FactionName.Netburners],
+      factions: [FactionNameEnum.Netburners],
     },
     [AugmentationName.HemoRecirculator]: {
       moneyCost: 4.5e7,
@@ -912,20 +918,20 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility: 1.08,
       dexterity: 1.08,
       charisma: 1.08,
-      factions: [FactionName.Tetrads, FactionName.TheDarkArmy, FactionName.TheSyndicate],
+      factions: [FactionNameEnum.Tetrads, FactionNameEnum.TheDarkArmy, FactionNameEnum.TheSyndicate],
     },
     [AugmentationName.HiveMind]: {
       repCost: 1.5e6,
       moneyCost: 5.5e9,
       info:
-        `A brain implant developed by ${FactionName.ECorp}. They do not reveal what ` +
+        `A brain implant developed by ${FactionNameEnum.ECorp}. They do not reveal what ` +
         "exactly the implant does, but they promise that it will greatly " +
         "enhance your abilities.",
       hacking_grow: 3,
       stats:
         `Many hackers say that they can spoof money much better than normal after installing this augmentation. ` +
-        `A leaked document from ${FactionName.ECorp} contains this weird message: "vnmehidi's gorw oprwe si ebesaccisl aiv sliguntayir".`,
-      factions: [FactionName.ECorp],
+        `A leaked document from ${FactionNameEnum.ECorp} contains this weird message: "vnmehidi's gorw oprwe si ebesaccisl aiv sliguntayir".`,
+      factions: [FactionNameEnum.ECorp],
     },
     [AugmentationName.HuntOfArtemis]: {
       repCost: 1e4,
@@ -934,7 +940,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       stats:
         "This augmentation makes the Minesweeper minigame easier by showing the location of all mines and keeping their position.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.HydroflameLeftArm]: {
       repCost: 1.25e6,
@@ -945,7 +951,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Even though it contains no weapons, the advanced tungsten titanium " +
         "alloy increases the user's strength to unbelievable levels.",
       strength: 2.8,
-      factions: [FactionName.NWO],
+      factions: [FactionNameEnum.NWO],
     },
     [AugmentationName.HyperionV1]: {
       repCost: 1.25e4,
@@ -959,7 +965,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "and concussive force.",
       bladeburner_success_chance: 1.06,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.HyperionV2]: {
       repCost: 2.5e4,
@@ -972,7 +978,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.HyperionV1],
       bladeburner_success_chance: 1.08,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.Hypersight]: {
       repCost: 1.5e5,
@@ -985,7 +991,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_speed: 1.03,
       hacking_money: 1.1,
       charisma: 1.03,
-      factions: [FactionName.BladeIndustries, FactionName.KuaiGongInternational],
+      factions: [FactionNameEnum.BladeIndustries, FactionNameEnum.KuaiGongInternational],
     },
     // === I === //
     [AugmentationName.INFRARet]: {
@@ -995,7 +1001,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       crime_success: 1.25,
       crime_money: 1.1,
       dexterity: 1.1,
-      factions: [FactionName.Ishima],
+      factions: [FactionNameEnum.Ishima],
     },
     [AugmentationName.INTERLINKED]: {
       repCost: 2.5e4,
@@ -1011,7 +1017,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility_exp: 1.05,
       bladeburner_max_stamina: 1.1,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     // === J === //
     // === K === //
@@ -1021,7 +1027,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Neodynic retention fjengeln spoofer using -φ karmions, net positive effect on implantee's delta wave.",
       stats: "This augmentation makes the Wire Cutting minigame easier by indicating the incorrect wires.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     // === L === //
     [AugmentationName.LuminCloaking1]: {
@@ -1034,7 +1040,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility: 1.05,
       charisma: 1.03,
       crime_money: 1.1,
-      factions: [FactionName.SlumSnakes, FactionName.Tetrads],
+      factions: [FactionNameEnum.SlumSnakes, FactionNameEnum.Tetrads],
     },
     [AugmentationName.LuminCloaking2]: {
       repCost: 5e3,
@@ -1049,7 +1055,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.1,
       charisma_exp: 1.1,
       crime_money: 1.25,
-      factions: [FactionName.SlumSnakes, FactionName.Tetrads],
+      factions: [FactionNameEnum.SlumSnakes, FactionNameEnum.Tetrads],
     },
     // === M === //
     [AugmentationName.Magnetism]: {
@@ -1058,7 +1064,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "A cranial implant that increases the attractive force of the wearer. (Even its inventor isn't quite sure how it works).",
       charisma: 1.05,
       company_rep: 1.1,
-      factions: [FactionName.TheBlackHand, FactionName.TheDarkArmy],
+      factions: [FactionNameEnum.TheBlackHand, FactionNameEnum.TheDarkArmy],
     },
     [AugmentationName.MightOfAres]: {
       repCost: 1e4,
@@ -1069,7 +1075,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       stats:
         "This augmentation makes the Slash minigame easier by showing you via an indicator when the sentinel is distracted.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     // === N === //
     [AugmentationName.NanofiberWeave]: {
@@ -1082,13 +1088,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.2,
       charisma: 1.05,
       factions: [
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.OmniTekIncorporated,
-        FactionName.BladeIndustries,
-        FactionName.TianDiHui,
-        FactionName.SpeakersForTheDead,
-        FactionName.FulcrumSecretTechnologies,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.BladeIndustries,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.FulcrumSecretTechnologies,
       ],
     },
     [AugmentationName.Neotra]: {
@@ -1102,7 +1108,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.55,
       defense: 1.55,
       charisma: 1.55,
-      factions: [FactionName.BladeIndustries],
+      factions: [FactionNameEnum.BladeIndustries],
     },
     [AugmentationName.NeuralAccelerator]: {
       repCost: 2e5,
@@ -1113,7 +1119,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking: 1.1,
       hacking_exp: 1.15,
       hacking_money: 1.2,
-      factions: [FactionName.BitRunners],
+      factions: [FactionNameEnum.BitRunners],
     },
     [AugmentationName.NeuralRetentionEnhancement]: {
       repCost: 2e4,
@@ -1122,7 +1128,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Chemical injections are used to permanently alter and strengthen the brain's neuronal " +
         "circuits, strengthening the ability to retain information.",
       hacking_exp: 1.25,
-      factions: [FactionName.NiteSec],
+      factions: [FactionNameEnum.NiteSec],
     },
     [AugmentationName.Neuralstimulator]: {
       repCost: 5e4,
@@ -1134,16 +1140,16 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking_chance: 1.1,
       hacking_exp: 1.12,
       factions: [
-        FactionName.TheBlackHand,
-        FactionName.Chongqing,
-        FactionName.Sector12,
-        FactionName.NewTokyo,
-        FactionName.Aevum,
-        FactionName.Ishima,
-        FactionName.Volhaven,
-        FactionName.BachmanAndAssociates,
-        FactionName.ClarkeIncorporated,
-        FactionName.FourSigma,
+        FactionNameEnum.TheBlackHand,
+        FactionNameEnum.Chongqing,
+        FactionNameEnum.Sector12,
+        FactionNameEnum.NewTokyo,
+        FactionNameEnum.Aevum,
+        FactionNameEnum.Ishima,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.BachmanAndAssociates,
+        FactionNameEnum.ClarkeIncorporated,
+        FactionNameEnum.FourSigma,
       ],
     },
     [AugmentationName.Neuregen]: {
@@ -1154,7 +1160,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "resulting in neurons that continuously " +
         "regenerate and strengthen themselves.",
       hacking_exp: 1.4,
-      factions: [FactionName.Chongqing],
+      factions: [FactionNameEnum.Chongqing],
     },
     [AugmentationName.NeuroFluxGovernor]: {
       repCost: 500,
@@ -1194,11 +1200,8 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacknet_node_core_cost: 1 / (1.01 + donationBonus),
       hacknet_node_level_cost: 1 / (1.01 + donationBonus),
       work_money: 1.01 + donationBonus,
-      factions: Object.values(FactionName).filter(
-        (factionName) =>
-          ![FactionName.ShadowsOfAnarchy, FactionName.Bladeburners, FactionName.ChurchOfTheMachineGod].includes(
-            factionName,
-          ),
+      factions: Object.values(FactionNameEnum).filter(
+        (factionName: FactionName) => !factionsWithoutAugmentations.has(factionName),
       ),
     },
     [AugmentationName.Neurolink]: {
@@ -1206,14 +1209,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       moneyCost: 4.375e9,
       info:
         "A brain implant that provides a high-bandwidth, direct neural link between your " +
-        `mind and the ${FactionName.BitRunners}' data servers, which reportedly contain ` +
+        `mind and the ${FactionNameEnum.BitRunners}' data servers, which reportedly contain ` +
         "the largest database of hacking tools and information in the world.",
       hacking: 1.15,
       hacking_exp: 1.2,
       hacking_chance: 1.1,
       hacking_speed: 1.05,
       programs: [CompletedProgramName.ftpCrack, CompletedProgramName.relaySmtp],
-      factions: [FactionName.BitRunners],
+      factions: [FactionNameEnum.BitRunners],
     },
     [AugmentationName.NeuronalDensification]: {
       repCost: 1.875e5,
@@ -1225,7 +1228,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking: 1.15,
       hacking_exp: 1.1,
       hacking_speed: 1.03,
-      factions: [FactionName.ClarkeIncorporated],
+      factions: [FactionNameEnum.ClarkeIncorporated],
     },
     [AugmentationName.NeuroreceptorManager]: {
       repCost: 0.75e5,
@@ -1237,7 +1240,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "allowing the user to multitask much more effectively.",
       stats:
         "This augmentation removes the penalty for not focusing on actions such as working in a job or working for a faction.",
-      factions: [FactionName.TianDiHui],
+      factions: [FactionNameEnum.TianDiHui],
     },
     [AugmentationName.Neurotrainer1]: {
       repCost: 1e3,
@@ -1253,7 +1256,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity_exp: 1.1,
       agility_exp: 1.1,
       charisma_exp: 1.1,
-      factions: [FactionName.CyberSec, FactionName.Aevum],
+      factions: [FactionNameEnum.CyberSec, FactionNameEnum.Aevum],
     },
     [AugmentationName.Neurotrainer2]: {
       repCost: 1e4,
@@ -1268,7 +1271,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity_exp: 1.15,
       agility_exp: 1.15,
       charisma_exp: 1.15,
-      factions: [FactionName.BitRunners, FactionName.NiteSec],
+      factions: [FactionNameEnum.BitRunners, FactionNameEnum.NiteSec],
     },
     [AugmentationName.Neurotrainer3]: {
       repCost: 2.5e4,
@@ -1283,7 +1286,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity_exp: 1.2,
       agility_exp: 1.2,
       charisma_exp: 1.2,
-      factions: [FactionName.NWO, FactionName.FourSigma],
+      factions: [FactionNameEnum.NWO, FactionNameEnum.FourSigma],
     },
     [AugmentationName.NuoptimalInjectorImplant]: {
       repCost: 5e3,
@@ -1295,13 +1298,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       company_rep: 1.2,
       charisma: 1.03,
       factions: [
-        FactionName.TianDiHui,
-        FactionName.Volhaven,
-        FactionName.NewTokyo,
-        FactionName.Chongqing,
-        FactionName.ClarkeIncorporated,
-        FactionName.FourSigma,
-        FactionName.BachmanAndAssociates,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.NewTokyo,
+        FactionNameEnum.Chongqing,
+        FactionNameEnum.ClarkeIncorporated,
+        FactionNameEnum.FourSigma,
+        FactionNameEnum.BachmanAndAssociates,
       ],
     },
     [AugmentationName.NutriGen]: {
@@ -1316,7 +1319,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense_exp: 1.2,
       dexterity_exp: 1.2,
       agility_exp: 1.2,
-      factions: [FactionName.NewTokyo],
+      factions: [FactionNameEnum.NewTokyo],
     },
     [AugmentationName.nextSENS]: {
       repCost: 4.375e5,
@@ -1331,7 +1334,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity: 1.2,
       agility: 1.2,
       charisma: 1.2,
-      factions: [FactionName.ClarkeIncorporated],
+      factions: [FactionNameEnum.ClarkeIncorporated],
     },
     // === O === //
     [AugmentationName.OmniTekInfoLoad]: {
@@ -1343,7 +1346,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "hacking abilities.",
       hacking: 1.2,
       hacking_exp: 1.25,
-      factions: [FactionName.OmniTekIncorporated],
+      factions: [FactionNameEnum.OmniTekIncorporated],
     },
     [AugmentationName.OrionShoulder]: {
       repCost: 6.25e3,
@@ -1358,7 +1361,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity: 1.05,
       bladeburner_success_chance: 1.04,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     // === P === //
     [AugmentationName.PCDNI]: {
@@ -1371,10 +1374,10 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       company_rep: 1.3,
       hacking: 1.08,
       factions: [
-        FactionName.FourSigma,
-        FactionName.OmniTekIncorporated,
-        FactionName.ECorp,
-        FactionName.BladeIndustries,
+        FactionNameEnum.FourSigma,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.ECorp,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.PCDNINeuralNetwork]: {
@@ -1389,7 +1392,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       company_rep: 2,
       hacking: 1.1,
       hacking_speed: 1.05,
-      factions: [FactionName.FulcrumSecretTechnologies],
+      factions: [FactionNameEnum.FulcrumSecretTechnologies],
     },
     [AugmentationName.PCDNIOptimizer]: {
       repCost: 5e5,
@@ -1401,7 +1404,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.PCDNI],
       company_rep: 1.75,
       hacking: 1.1,
-      factions: [FactionName.FulcrumSecretTechnologies, FactionName.ECorp, FactionName.BladeIndustries],
+      factions: [FactionNameEnum.FulcrumSecretTechnologies, FactionNameEnum.ECorp, FactionNameEnum.BladeIndustries],
     },
     [AugmentationName.PCMatrix]: {
       repCost: 100e3,
@@ -1418,7 +1421,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       crime_success: 1.0777,
       crime_money: 1.0777,
       programs: [CompletedProgramName.deepScan1, CompletedProgramName.autoLink],
-      factions: [FactionName.Aevum],
+      factions: [FactionNameEnum.Aevum],
     },
     [AugmentationName.PhotosyntheticCells]: {
       repCost: 5.625e5,
@@ -1432,7 +1435,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       defense: 1.4,
       agility: 1.4,
       charisma: 1.2,
-      factions: [FactionName.KuaiGongInternational],
+      factions: [FactionNameEnum.KuaiGongInternational],
     },
     [AugmentationName.PowerRecirculator]: {
       repCost: 2.5e4,
@@ -1453,7 +1456,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity_exp: 1.1,
       agility_exp: 1.1,
       charisma_exp: 1.1,
-      factions: [FactionName.Tetrads, FactionName.TheDarkArmy, FactionName.TheSyndicate, FactionName.NWO],
+      factions: [
+        FactionNameEnum.Tetrads,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.NWO,
+      ],
     },
     [AugmentationName.Primer]: {
       repCost: 1.875e5,
@@ -1463,21 +1471,21 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Thought to be stolen technology, its existence has been a secret until recently.",
       charisma: 1.05,
       charisma_exp: 1.2,
-      factions: [FactionName.TheDarkArmy, FactionName.TheSyndicate],
+      factions: [FactionNameEnum.TheDarkArmy, FactionNameEnum.TheSyndicate],
     },
     // === Q === //
     [AugmentationName.QLink]: {
       repCost: 1.875e6,
       moneyCost: 2.5e13,
       info:
-        `A brain implant that wirelessly connects you to the ${FactionName.Illuminati}'s ` +
+        `A brain implant that wirelessly connects you to the ${FactionNameEnum.Illuminati}'s ` +
         "quantum supercomputer, allowing you to access and use its incredible " +
         "computing power.",
       hacking: 1.75,
       hacking_speed: 2,
       hacking_chance: 2.5,
       hacking_money: 4,
-      factions: [FactionName.Illuminati],
+      factions: [FactionNameEnum.Illuminati],
     },
     // === R === //
     // === S === //
@@ -1491,7 +1499,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       work_money: 1.1,
       company_rep: 1.15,
       faction_rep: 1.15,
-      factions: [FactionName.TianDiHui],
+      factions: [FactionNameEnum.TianDiHui],
     },
     [AugmentationName.SocialDynamo]: {
       repCost: 2.25e5,
@@ -1501,7 +1509,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "Not actually a standard implant, but rather a series of training courses and seminars, led by a famous speaker named Denis.",
       charisma: 1.1,
       company_rep: 1.3,
-      factions: [FactionName.MegaCorp, FactionName.ECorp, FactionName.OmniTekIncorporated],
+      factions: [FactionNameEnum.MegaCorp, FactionNameEnum.ECorp, FactionNameEnum.OmniTekIncorporated],
     },
     [AugmentationName.SPTN97]: {
       repCost: 1.25e6,
@@ -1516,7 +1524,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity: 1.75,
       agility: 1.75,
       hacking: 1.15,
-      factions: [FactionName.TheCovenant],
+      factions: [FactionNameEnum.TheCovenant],
     },
     [AugmentationName.ShadowsSimulacrum]: {
       repCost: 3.75e4,
@@ -1529,7 +1537,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "espionage and surveillance work.",
       company_rep: 1.15,
       faction_rep: 1.15,
-      factions: [FactionName.TheSyndicate, FactionName.TheDarkArmy, FactionName.SpeakersForTheDead],
+      factions: [FactionNameEnum.TheSyndicate, FactionNameEnum.TheDarkArmy, FactionNameEnum.SpeakersForTheDead],
     },
     [AugmentationName.SmartJaw]: {
       repCost: 3.75e5,
@@ -1542,7 +1550,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       charisma_exp: 1.5,
       company_rep: 1.25,
       faction_rep: 1.25,
-      factions: [FactionName.BachmanAndAssociates],
+      factions: [FactionNameEnum.BachmanAndAssociates],
     },
     [AugmentationName.SmartSonar]: {
       repCost: 2.25e4,
@@ -1551,7 +1559,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity: 1.1,
       dexterity_exp: 1.15,
       crime_money: 1.25,
-      factions: [FactionName.SlumSnakes],
+      factions: [FactionNameEnum.SlumSnakes],
     },
     [AugmentationName.SpeechEnhancement]: {
       repCost: 2.5e3,
@@ -1563,12 +1571,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       company_rep: 1.1,
       charisma: 1.05,
       factions: [
-        FactionName.TianDiHui,
-        FactionName.SpeakersForTheDead,
-        FactionName.FourSigma,
-        FactionName.KuaiGongInternational,
-        FactionName.ClarkeIncorporated,
-        FactionName.BachmanAndAssociates,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.FourSigma,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.ClarkeIncorporated,
+        FactionNameEnum.BachmanAndAssociates,
       ],
     },
     [AugmentationName.SpeechProcessor]: {
@@ -1580,14 +1588,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "and inflection, to pick up on subtle cues and aid in social interactions.",
       charisma: 1.1,
       factions: [
-        FactionName.TianDiHui,
-        FactionName.Chongqing,
-        FactionName.Sector12,
-        FactionName.NewTokyo,
-        FactionName.Aevum,
-        FactionName.Ishima,
-        FactionName.Volhaven,
-        FactionName.Silhouette,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.Chongqing,
+        FactionNameEnum.Sector12,
+        FactionNameEnum.NewTokyo,
+        FactionNameEnum.Aevum,
+        FactionNameEnum.Ishima,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.Silhouette,
       ],
     },
     [AugmentationName.StaneksGift1]: {
@@ -1627,7 +1635,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacknet_node_level_cost: 1.1,
       work_money: 0.9,
       stats: "Its unstable nature decreases all your stats by 10%.",
-      factions: [FactionName.ChurchOfTheMachineGod],
+      factions: [FactionNameEnum.ChurchOfTheMachineGod],
     },
     [AugmentationName.StaneksGift2]: {
       repCost: 1e6,
@@ -1666,7 +1674,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacknet_node_level_cost: 1.05 / 1.1,
       work_money: 0.95 / 0.9,
       stats: "The penalty for the gift is reduced to 5%.",
-      factions: [FactionName.ChurchOfTheMachineGod],
+      factions: [FactionNameEnum.ChurchOfTheMachineGod],
     },
     [AugmentationName.StaneksGift3]: {
       repCost: 1e8,
@@ -1706,7 +1714,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacknet_node_level_cost: 1 / 1.05,
       work_money: 1 / 0.95,
       stats: "Stanek's Gift has no penalty.",
-      factions: [FactionName.ChurchOfTheMachineGod],
+      factions: [FactionNameEnum.ChurchOfTheMachineGod],
     },
     [AugmentationName.SubdermalArmor]: {
       repCost: 8.75e5,
@@ -1719,11 +1727,11 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "mitigate damage from any fire or electrical traumas.",
       defense: 2.2,
       factions: [
-        FactionName.TheSyndicate,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.Illuminati,
-        FactionName.Daedalus,
-        FactionName.TheCovenant,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.Illuminati,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.TheCovenant,
       ],
     },
     [AugmentationName.SynapticEnhancement]: {
@@ -1733,7 +1741,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "A small cranial implant that continuously uses weak electrical signals to stimulate the brain and " +
         "induce stronger synaptic activity. This improves the user's cognitive abilities.",
       hacking_speed: 1.03,
-      factions: [FactionName.CyberSec, FactionName.Aevum],
+      factions: [FactionNameEnum.CyberSec, FactionNameEnum.Aevum],
     },
     [AugmentationName.SynfibrilMuscle]: {
       repCost: 4.375e5,
@@ -1745,14 +1753,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.3,
       defense: 1.3,
       factions: [
-        FactionName.KuaiGongInternational,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.SpeakersForTheDead,
-        FactionName.NWO,
-        FactionName.TheCovenant,
-        FactionName.Daedalus,
-        FactionName.Illuminati,
-        FactionName.BladeIndustries,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.NWO,
+        FactionNameEnum.TheCovenant,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.Illuminati,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.SyntheticHeart]: {
@@ -1765,13 +1773,13 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       strength: 1.5,
       charisma: 1.15,
       factions: [
-        FactionName.KuaiGongInternational,
-        FactionName.FulcrumSecretTechnologies,
-        FactionName.SpeakersForTheDead,
-        FactionName.NWO,
-        FactionName.TheCovenant,
-        FactionName.Daedalus,
-        FactionName.Illuminati,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.FulcrumSecretTechnologies,
+        FactionNameEnum.SpeakersForTheDead,
+        FactionNameEnum.NWO,
+        FactionNameEnum.TheCovenant,
+        FactionNameEnum.Daedalus,
+        FactionNameEnum.Illuminati,
       ],
     },
     // === T === //
@@ -1784,7 +1792,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "outgoing and sociable.",
       charisma: 1.15,
       charisma_exp: 1.15,
-      factions: [FactionName.Silhouette],
+      factions: [FactionNameEnum.Silhouette],
     },
     [AugmentationName.Targeting1]: {
       moneyCost: 1.5e7,
@@ -1794,14 +1802,14 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
         "and enhances balance and hand-eye coordination.",
       dexterity: 1.1,
       factions: [
-        FactionName.SlumSnakes,
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.Sector12,
-        FactionName.Ishima,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
+        FactionNameEnum.SlumSnakes,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.Sector12,
+        FactionNameEnum.Ishima,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.Targeting2]: {
@@ -1813,12 +1821,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.Targeting1],
       dexterity: 1.2,
       factions: [
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.Sector12,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.Sector12,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
       ],
     },
     [AugmentationName.Targeting3]: {
@@ -1828,12 +1836,12 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       prereqs: [AugmentationName.Targeting2, AugmentationName.Targeting1],
       dexterity: 1.3,
       factions: [
-        FactionName.TheDarkArmy,
-        FactionName.TheSyndicate,
-        FactionName.OmniTekIncorporated,
-        FactionName.KuaiGongInternational,
-        FactionName.BladeIndustries,
-        FactionName.TheCovenant,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.OmniTekIncorporated,
+        FactionNameEnum.KuaiGongInternational,
+        FactionNameEnum.BladeIndustries,
+        FactionNameEnum.TheCovenant,
       ],
     },
     [AugmentationName.TheBlackHand]: {
@@ -1849,7 +1857,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       hacking: 1.1,
       hacking_speed: 1.02,
       hacking_money: 1.1,
-      factions: [FactionName.TheBlackHand],
+      factions: [FactionNameEnum.TheBlackHand],
     },
     [AugmentationName.TheBrokenWings]: {
       repCost: 0,
@@ -1972,7 +1980,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "It's time to leave the cave.",
       stats: "",
       isSpecial: true,
-      factions: [FactionName.Daedalus],
+      factions: [FactionNameEnum.Daedalus],
     },
     [AugmentationName.TrickeryOfHermes]: {
       repCost: 1e4,
@@ -1980,7 +1988,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "Penta-dynamo-neurovascular-valve inserted in the carpal ligament, enhances dexterity.",
       stats: "This augmentation makes the Cheat Code minigame easier by showing what character will come next.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     // === U === //
     [AugmentationName.UnstableCircadianModulator]: getUnstableCircadianModulatorParams(),
@@ -1996,7 +2004,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_analysis: 1.1,
       bladeburner_success_chance: 1.04,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     [AugmentationName.VangelisVirus3]: {
       repCost: 3.75e4,
@@ -2013,19 +2021,19 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       bladeburner_analysis: 1.15,
       bladeburner_success_chance: 1.05,
       isSpecial: true,
-      factions: [FactionName.Bladeburners],
+      factions: [FactionNameEnum.Bladeburners],
     },
     // === W === //
     [AugmentationName.WKSharmonizer]: {
       repCost: 1e4,
       moneyCost: 1e6,
       info:
-        `A copy of the WKS harmonizer from the MIA leader of the ${FactionName.ShadowsOfAnarchy} ` +
+        `A copy of the WKS harmonizer from the MIA leader of the ${FactionNameEnum.ShadowsOfAnarchy} ` +
         "injects *Γ-based cells that provide general enhancement to the body.",
       stats:
         "This augmentation makes many aspects of infiltration easier and more productive via increased timer and rewards, reduced damage taken, etc.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.WiredReflexes]: {
       repCost: 1.25e3,
@@ -2036,15 +2044,15 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       agility: 1.05,
       dexterity: 1.05,
       factions: [
-        FactionName.TianDiHui,
-        FactionName.SlumSnakes,
-        FactionName.Sector12,
-        FactionName.Volhaven,
-        FactionName.Aevum,
-        FactionName.Ishima,
-        FactionName.TheSyndicate,
-        FactionName.TheDarkArmy,
-        FactionName.SpeakersForTheDead,
+        FactionNameEnum.TianDiHui,
+        FactionNameEnum.SlumSnakes,
+        FactionNameEnum.Sector12,
+        FactionNameEnum.Volhaven,
+        FactionNameEnum.Aevum,
+        FactionNameEnum.Ishima,
+        FactionNameEnum.TheSyndicate,
+        FactionNameEnum.TheDarkArmy,
+        FactionNameEnum.SpeakersForTheDead,
       ],
     },
     [AugmentationName.WisdomOfAthena]: {
@@ -2053,7 +2061,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       info: "A connective brain implant to SASHA that focuses on pattern recognition and predictive templating.",
       stats: "This augmentation makes the Bracket minigame easier by removing all '[' ']'.",
       isSpecial: true,
-      factions: [FactionName.ShadowsOfAnarchy],
+      factions: [FactionNameEnum.ShadowsOfAnarchy],
     },
     [AugmentationName.Wit]: {
       repCost: 5e3,
@@ -2064,7 +2072,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       charisma: 1.03,
       charisma_exp: 1.05,
       company_rep: 1.05,
-      factions: [FactionName.SlumSnakes, FactionName.BitRunners],
+      factions: [FactionNameEnum.SlumSnakes, FactionNameEnum.BitRunners],
     },
     // === X === //
     [AugmentationName.Xanipher]: {
@@ -2086,7 +2094,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       dexterity_exp: 1.15,
       agility_exp: 1.15,
       charisma_exp: 1.15,
-      factions: [FactionName.NWO],
+      factions: [FactionNameEnum.NWO],
     },
     // === Y === //
     // === Z === //

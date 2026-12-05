@@ -6,8 +6,8 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import { Report } from "@mui/icons-material";
 import { Settings } from "../../Settings/Settings";
-import { FactionName } from "../Enums";
 import { Factions } from "../Factions";
+import { FactionName } from "@nsdefs";
 
 type NewInvitation = {
   type: "New";
@@ -71,7 +71,7 @@ export function FactionInvitationManager({ hidden }: { hidden: boolean }): React
           Joining this faction will prevent you from joining its enemies until you next install augmentations.
           <br />
           {faction?.name} is enemies with:
-          {enemies.map((enemy) => (
+          {enemies.map((enemy: FactionName) => (
             <Typography key={enemy} sx={{ display: "flex", alignItems: "center" }}>
               <Report sx={{ marginLeft: 2, marginRight: 1, color: Settings.theme.error }} />
               {enemy}

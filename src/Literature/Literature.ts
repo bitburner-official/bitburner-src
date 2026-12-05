@@ -1,6 +1,7 @@
 import type React from "react";
 import { FilePath, asFilePath } from "../Paths/FilePath";
-import type { LiteratureName, FactionName } from "@enums";
+import type { LiteratureName } from "@enums";
+import { FactionName } from "@nsdefs";
 
 interface LiteratureConstructorParams {
   title: string;

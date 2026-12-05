@@ -1,6 +1,6 @@
 import type { PlayerObject } from "../PersonObjects/Player/PlayerObject";
 
-import { FactionName, FactionDiscovery } from "@enums";
+import { FactionDiscoveryEnum, FactionNameEnum } from "@enums";
 import { Faction } from "./Faction";
 
 import { Reviver } from "../utils/GenericReviver";
@@ -9,12 +9,17 @@ import { PartialRecord, createEnumKeyedRecord, getRecordValues } from "../Types/
 import { Augmentations } from "../Augmentation/Augmentations";
 import { getEnumHelper } from "../utils/EnumHelper";
 import { clampNumber } from "../utils/helpers/clampNumber";
+import { FactionDiscovery, FactionName } from "@nsdefs";
 
 /** The static list of all factions. Initialized once and never modified. */
-export const Factions = createEnumKeyedRecord(FactionName, (name) => new Faction(name));
+export const Factions: Record<FactionName, Faction> = createEnumKeyedRecord(
+  FactionNameEnum,
+  (name) => new Faction(name),
+);
 // Add the associated augs to every faction
 for (const aug of getRecordValues(Augmentations)) {
   for (const factionName of aug.factions) {
+    if (!getEnumHelper("FactionNameEnum").isMember(factionName)) continue;
     const faction = Factions[factionName];
     faction.augmentations.push(aug.name);
   }
@@ -28,7 +33,7 @@ export function loadFactions(saveString: string, player: PlayerObject): void {
   if (!loadedFactions) return;
   if (typeof loadedFactions !== "object") return;
   for (const [loadedFactionName, loadedFaction] of Object.entries(loadedFactions) as [string, unknown][]) {
-    if (!getEnumHelper("FactionName").isMember(loadedFactionName)) continue;
+    if (!getEnumHelper("FactionNameEnum").isMember(loadedFactionName)) continue;
     if (!loadedFaction) continue;
     const faction = Factions[loadedFactionName];
     if (typeof loadedFaction !== "object") continue;
@@ -42,36 +47,39 @@ export function loadFactions(saveString: string, player: PlayerObject): void {
       // `favor` must be in [0, MaxFavor]. This rule will be enforced in the `setFavor` function.
       faction.setFavor(loadedFavor);
     }
-    if (getEnumHelper("FactionDiscovery").isMember(loadedDiscovery)) faction.discovery = loadedDiscovery;
+    if (getEnumHelper("FactionDiscoveryEnum").isMember(loadedDiscovery)) faction.discovery = loadedDiscovery;
   }
   // Load joined factions from player save
   for (const joinedFacName of player.factions) {
-    if (!getEnumHelper("FactionName").isMember(joinedFacName)) {
+    if (!getEnumHelper("FactionNameEnum").isMember(joinedFacName)) {
       console.error(`Invalid faction in player save factions array: ${joinedFacName}`);
       continue;
     }
     const faction = Factions[joinedFacName];
     faction.isMember = true;
     faction.alreadyInvited = true;
-    faction.discovery = FactionDiscovery.known;
-    for (const enemyFacName of faction.getInfo().enemies) Factions[enemyFacName].isBanned = true;
+    faction.discovery = FactionDiscoveryEnum.known;
+    for (const enemyFacName of faction.getInfo().enemies) {
+      if (!getEnumHelper("FactionNameEnum").isMember(enemyFacName)) continue;
+      Factions[enemyFacName].isBanned = true;
+    }
   }
   // Load invited factions from player save
   for (const invitedFaction of player.factionInvitations) {
-    if (!getEnumHelper("FactionName").isMember(invitedFaction)) {
+    if (!getEnumHelper("FactionNameEnum").isMember(invitedFaction)) {
       console.error(`Invalid faction in player save factionInvitations array: ${invitedFaction}`);
       continue;
     }
     Factions[invitedFaction].alreadyInvited = true;
-    Factions[invitedFaction].discovery = FactionDiscovery.known;
+    Factions[invitedFaction].discovery = FactionDiscoveryEnum.known;
   }
 }
 
 export function getFactionsSave(): PartialRecord<FactionName, SavegameFaction> {
   const save: PartialRecord<FactionName, SavegameFaction> = {};
-  for (const factionName of getEnumHelper("FactionName").valueArray) {
+  for (const factionName of getEnumHelper("FactionNameEnum").valueArray) {
     const faction = Factions[factionName];
-    const discovery = faction.discovery === FactionDiscovery.unknown ? undefined : faction.discovery;
+    const discovery = faction.discovery === FactionDiscoveryEnum.unknown ? undefined : faction.discovery;
     const { favor, playerReputation } = faction;
     if (discovery || favor || playerReputation) {
       save[factionName] = { favor: favor || undefined, playerReputation: playerReputation || undefined, discovery };

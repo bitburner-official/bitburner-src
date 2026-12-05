@@ -1,5 +1,6 @@
 import { FilePath, asFilePath } from "../Paths/FilePath";
-import { MessageFilename, FactionName } from "@enums";
+import { MessageFilename } from "@enums";
+import { FactionName } from "@nsdefs";
 
 export class Message {
   // Name of Message file

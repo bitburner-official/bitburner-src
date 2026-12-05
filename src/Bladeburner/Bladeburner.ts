@@ -17,7 +17,7 @@ import {
   BladeburnerOperationName,
   BladeburnerSkillName,
   CityName,
-  FactionName,
+  FactionNameEnum,
 } from "@enums";
 import { getKeyList } from "../utils/helpers/getKeyList";
 import { type IReviverValue, Generic_fromJSON } from "../utils/JSONReviver";
@@ -263,11 +263,12 @@ export class Bladeburner implements OperationTeam {
   }
 
   joinFaction(): Attempt<{ message: string }> {
-    const faction = Factions[FactionName.Bladeburners];
-    if (faction.isMember) return { success: true, message: `Already a member of ${FactionName.Bladeburners} faction` };
+    const faction = Factions[FactionNameEnum.Bladeburners];
+    if (faction.isMember)
+      return { success: true, message: `Already a member of ${FactionNameEnum.Bladeburners} faction` };
     if (this.rank >= BladeburnerConstants.RankNeededForFaction) {
       joinFaction(faction);
-      return { success: true, message: `Joined ${FactionName.Bladeburners} faction` };
+      return { success: true, message: `Joined ${FactionNameEnum.Bladeburners} faction` };
     }
     return { message: `Insufficient rank (${this.rank} / ${BladeburnerConstants.RankNeededForFaction})` };
   }
@@ -1273,7 +1274,7 @@ export class Bladeburner implements OperationTeam {
     this.maxRank = Math.max(this.rank, this.maxRank);
 
     if (change > 0) {
-      const bladeburnerFaction = Factions[FactionName.Bladeburners];
+      const bladeburnerFaction = Factions[FactionNameEnum.Bladeburners];
       if (bladeburnerFaction.isMember) {
         bladeburnerFaction.playerReputation += calculateActionReputationGain(person, change);
       }

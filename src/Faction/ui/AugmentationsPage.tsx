@@ -4,7 +4,7 @@ import SearchIcon from "@mui/icons-material/Search";
 
 import { Augmentations } from "../../Augmentation/Augmentations";
 import { getAugCost, getGenericAugmentationPriceMultiplier } from "../../Augmentation/AugmentationHelpers";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { PurchasableAugmentations } from "../../Augmentation/ui/PurchasableAugmentations";
 import { PurchaseAugmentationsOrderSetting } from "../../Settings/SettingEnums";
 import { Settings } from "../../Settings/Settings";
@@ -146,7 +146,7 @@ export function AugmentationsPage({ faction }: { faction: Faction }): React.Reac
 
   let multiplierDescription;
   let multiplierComponent;
-  if (faction.name !== FactionName.ShadowsOfAnarchy) {
+  if (faction.name !== FactionNameEnum.ShadowsOfAnarchy) {
     multiplierDescription = (
       <Typography>
         The price of every Augmentation increases for every queued Augmentation and it is reset when you install them.
@@ -160,7 +160,7 @@ export function AugmentationsPage({ faction }: { faction: Faction }): React.Reac
   } else {
     multiplierDescription = (
       <Typography>
-        This price multiplier increases for each {FactionName.ShadowsOfAnarchy} augmentation already purchased. The
+        This price multiplier increases for each {FactionNameEnum.ShadowsOfAnarchy} augmentation already purchased. The
         multiplier is NOT reset when installing augmentations.
       </Typography>
     );
@@ -200,7 +200,7 @@ export function AugmentationsPage({ faction }: { faction: Faction }): React.Reac
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: `repeat(${faction.name === FactionName.ShadowsOfAnarchy ? "2" : "3"}, 1fr)`,
+              gridTemplateColumns: `repeat(${faction.name === FactionNameEnum.ShadowsOfAnarchy ? "2" : "3"}, 1fr)`,
               justifyItems: "center",
               my: 1,
             }}

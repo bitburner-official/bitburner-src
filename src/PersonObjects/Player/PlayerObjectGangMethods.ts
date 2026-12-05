@@ -1,5 +1,4 @@
 import type { PlayerObject } from "./PlayerObject";
-import type { FactionName } from "@enums";
 import type { Faction } from "../../Faction/Faction";
 
 import { Factions } from "../../Faction/Factions";
@@ -7,7 +6,7 @@ import { Gang } from "../../Gang/Gang";
 import { GangConstants } from "../../Gang/data/Constants";
 import { isFactionWork } from "../../Work/FactionWork";
 import { canAccessBitNodeFeature } from "../../BitNode/BitNodeUtils";
-import type { Result } from "@nsdefs";
+import type { FactionName, GangFactionName, Result } from "@nsdefs";
 
 export function canAccessGang(this: PlayerObject): Result {
   if (this.bitNodeOptions.disableGang) {
@@ -43,17 +42,18 @@ export function getGangFaction(this: PlayerObject): Faction {
   return fac;
 }
 
-export function getGangName(this: PlayerObject): FactionName | null {
+export function getGangName(this: PlayerObject): GangFactionName | null {
   const gang = this.gang;
   return gang ? gang.facName : null;
 }
 
 export function hasGangWith(this: PlayerObject, facName: FactionName): boolean {
+  // Safe to use FactionName because this is not involved with any gang operations
   const gang = this.gang;
   return gang ? gang.facName === facName : false;
 }
 
-export function startGang(this: PlayerObject, factionName: FactionName, hacking: boolean): void {
+export function startGang(this: PlayerObject, factionName: GangFactionName, hacking: boolean): void {
   if (isFactionWork(this.currentWork) && this.currentWork.factionName === factionName) {
     this.finishWork(true);
   }

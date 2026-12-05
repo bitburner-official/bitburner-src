@@ -15,7 +15,7 @@ import { Player } from "@player";
 import { dialogBoxCreate } from "../../../ui/React/DialogBox";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { FactionName } from "@enums";
+import { FactionNameEnum } from "@enums";
 import { useRerender } from "../../../ui/React/hooks";
 
 interface IProps {
@@ -49,7 +49,7 @@ export function CovenantPurchasesRoot(props: IProps): React.ReactElement {
           <>
             <Typography>
               Purchase an additional Sleeve. These Duplicate Sleeves are permanent (they persist through BitNodes). You
-              can purchase a total of {MaxSleevesFromCovenant} from {FactionName.TheCovenant}.
+              can purchase a total of {MaxSleevesFromCovenant} from {FactionNameEnum.TheCovenant}.
             </Typography>
             <Button disabled={!canPurchaseSleeve().success} onClick={purchaseOnClick}>
               Purchase -&nbsp;

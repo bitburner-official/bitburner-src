@@ -10,7 +10,7 @@ import { Player } from "@player";
 import { Settings } from "../../Settings/Settings";
 import { formatMoney, formatReputation } from "../../ui/formatNumber";
 import { Augmentation } from "../Augmentation";
-import { AugmentationName, FactionName } from "@enums";
+import { AugmentationName, FactionNameEnum } from "@enums";
 import { Augmentations } from "../Augmentations";
 import { PurchaseAugmentationModal } from "./PurchaseAugmentationModal";
 import { getAugCost, getAugLevel } from "../AugmentationHelpers";
@@ -93,7 +93,7 @@ const Exclusive = (props: IExclusiveProps): React.ReactElement => {
                 </li>
               )}
               {Player.canAccessGrafting() &&
-                (!props.aug.isSpecial || props.aug.factions.includes(FactionName.Bladeburners)) &&
+                (!props.aug.isSpecial || props.aug.factions.includes(FactionNameEnum.Bladeburners)) &&
                 props.aug.name !== AugmentationName.TheRedPill && (
                   <li>
                     <b>Grafting</b>
