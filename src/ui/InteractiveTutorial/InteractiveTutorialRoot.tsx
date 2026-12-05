@@ -109,7 +109,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             shows you what Terminal commands are available, how to use them, and what they do.
             <br />
             <br />
-            OK, let's see what other servers are out there. Try entering
+            Let's see what other servers are out there. Try entering
             <br />
             <br />
           </Typography>
