@@ -78,8 +78,6 @@ export function CompanyLocation(props: IProps): React.ReactElement {
           companyName: props.companyName,
         }),
       );
-      Player.startFocusing();
-      Router.toPage(Page.Work);
     }
   }
 
