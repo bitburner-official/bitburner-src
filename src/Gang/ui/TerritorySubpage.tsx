@@ -10,11 +10,13 @@ import { AllGangs, getClashWinChance } from "../AllGangs";
 import { useGang } from "./Context";
 import { TerritoryInfoModal } from "./TerritoryInfoModal";
 import { PromptEvent } from "../../ui/UIEventEmitter";
+import { getRecordKeys } from "../../Types/Record";
+import type { GangFactionName } from "../Enums";
 
 /** React Component for the territory subpage. */
 export function TerritorySubpage(): React.ReactElement {
   const gang = useGang();
-  const gangNames = Object.keys(AllGangs).filter((g) => g != gang.facName);
+  const gangNames = getRecordKeys(AllGangs).filter((g) => g != gang.facName);
   const [infoOpen, setInfoOpen] = useState(false);
 
   return (
@@ -40,7 +42,7 @@ export function TerritorySubpage(): React.ReactElement {
               checked={gang.territoryWarfareEngaged}
               onChange={(event) => {
                 let canWinAtLeastOneGang = false;
-                for (const gangName of Object.keys(AllGangs)) {
+                for (const gangName of getRecordKeys(AllGangs)) {
                   if (gang.facName === gangName) {
                     continue;
                   }
@@ -151,7 +153,7 @@ function formatTerritory(n: number): string {
 }
 
 interface ITerritoryProps {
-  name: string;
+  name: GangFactionName;
 }
 
 function OtherGangTerritory(props: ITerritoryProps): React.ReactElement {

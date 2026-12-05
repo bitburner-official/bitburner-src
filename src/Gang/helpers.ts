@@ -1,9 +1,10 @@
-import { Result } from "@nsdefs";
+import type { FactionName, Result } from "@nsdefs";
 import { Player } from "@player";
-import { FactionName } from "../Enums";
+import { type GangFactionName } from "./Enums";
 import { GangConstants } from "./data/Constants";
+import { getEnumHelper } from "../utils/EnumHelper";
 
-export function canCreateGang(faction: FactionName): Result {
+export function canCreateGang(faction: FactionName): Result<{ gangFactionName: GangFactionName }> {
   if (Player.gang) {
     return { success: false, message: "You already have a gang." };
   }
@@ -11,7 +12,8 @@ export function canCreateGang(faction: FactionName): Result {
   if (!checkResult.success) {
     return { success: false, message: checkResult.message };
   }
-  if (!GangConstants.Names.includes(faction)) {
+  const gangFaction = getEnumHelper("GangFactionNameEnum").getMember(faction);
+  if (gangFaction === undefined) {
     return {
       success: false,
       message: `${faction} does not allow creating a gang. You can only do that with ${GangConstants.Names.join(
@@ -19,8 +21,8 @@ export function canCreateGang(faction: FactionName): Result {
       )}.`,
     };
   }
-  if (!Player.factions.includes(faction)) {
-    return { success: false, message: `You are not a member of ${faction}.` };
+  if (!Player.factions.includes(gangFaction)) {
+    return { success: false, message: `You are not a member of ${gangFaction}.` };
   }
-  return { success: true };
+  return { success: true, gangFactionName: gangFaction };
 }

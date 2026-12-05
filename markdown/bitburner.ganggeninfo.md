@@ -64,7 +64,7 @@ Gang gives a discount on all equipment. This multiplier is applied to the equipm
 
 </td><td>
 
-[FactionName](./bitburner.factionname.md)
+[GangFactionName](./bitburner.gangfactionname.md)
 
 
 </td><td>
