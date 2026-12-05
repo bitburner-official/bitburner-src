@@ -14,7 +14,7 @@ export function rm(args: (string | number | boolean)[], server: BaseServer): und
     invalidFile: (name: string) => `Invalid filename: ${name}`,
     noSuchFile: (name: string) => `File does not exist: ${name}`,
     noSuchDir: (name: string) => `Directory does not exist: ${name}`,
-    deleteFailed: (name: string, reason?: string) => `Failed to delete "${name}". ${reason ?? "Uncaught error"}`,
+    deleteFailed: (name: string, reason?: string) => `Failed to delete "${name}". ${reason ?? "Uncaught error."}`,
     rootDeletion: () =>
       "You are trying to delete all files within the root directory. If this is intentional, use the --no-preserve-root flag",
   } as const;

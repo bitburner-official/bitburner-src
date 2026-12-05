@@ -15,7 +15,7 @@ export function runProgram(path: ProgramFilePath, args: (string | number | boole
   const programPresentOnServer = server.programs.find((name) => name.toLowerCase() === programLowered);
   if (!realProgramName || (!Player.hasProgram(realProgramName) && !programPresentOnServer)) {
     Terminal.error(
-      `No such (js, jsx, ts, tsx, script, cct, or exe) file! (Only finished programs that exist on your home computer or scripts on ${server.hostname} can be run)`,
+      `No such (js, jsx, ts, tsx, script, cct, or exe) file! (Only finished programs that exist on your home computer or scripts on ${server.hostname} can be run.)`,
     );
     return;
   }

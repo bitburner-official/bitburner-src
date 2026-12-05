@@ -25,7 +25,7 @@ export function hack(args: (string | number | boolean)[], server: BaseServer): u
   if (server.requiredHackingSkill === undefined) return Terminal.error("Cannot hack this server.");
   if (server.requiredHackingSkill > Player.skills.hacking) {
     return Terminal.error(
-      "Your hacking skill is not high enough to hack this machine. Try analyzing the machine to determine the required hacking skill",
+      "Your hacking skill is not high enough to hack this machine. Try analyzing the machine to determine the required hacking skill.",
     );
   }
 
@@ -84,7 +84,7 @@ export function hack(args: (string | number | boolean)[], server: BaseServer): u
       Terminal.print(
         `Hack successful on '${server.hostname}'! Gained ${formatMoney(moneyGained, true)} and ${formatExp(
           expGainedOnSuccess,
-        )} hacking exp`,
+        )} hacking exp.`,
       );
       Terminal.print(
         `Security increased on '${server.hostname}' from ${formatSecurity(oldSec)} to ${formatSecurity(newSec)}`,
@@ -92,7 +92,7 @@ export function hack(args: (string | number | boolean)[], server: BaseServer): u
     } else {
       // Failure
       Player.gainHackingExp(expGainedOnFailure);
-      Terminal.print(`Failed to hack '${server.hostname}'. Gained ${formatExp(expGainedOnFailure)} hacking exp`);
+      Terminal.print(`Failed to hack '${server.hostname}'. Gained ${formatExp(expGainedOnFailure)} hacking exp.`);
     }
   });
 }
