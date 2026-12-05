@@ -40,12 +40,13 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
   const gangFunctions: InternalAPI<IGang> = {
     createGang: (ctx, _faction) => {
-      const faction = isValidGangFaction(getEnumHelper("FactionNameEnum").nsGetMember(ctx, _faction));
-      const checkResult = canCreateGang(faction);
+      const factionName = getEnumHelper("FactionNameEnum").nsGetMember(ctx, _faction);
+      const checkResult = canCreateGang(factionName);
       if (!checkResult.success) {
         helpers.log(ctx, () => checkResult.message);
         return false;
       }
+      const faction = isValidGangFaction(factionName);
       const isHacking = faction === FactionNameEnum.NiteSec || faction === FactionNameEnum.TheBlackHand;
       Player.startGang(faction, isHacking);
       return true;

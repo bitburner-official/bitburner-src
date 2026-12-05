@@ -10,7 +10,14 @@ export function canCreateGang(faction: FactionName): Result {
   if (!checkResult.success) {
     return { success: false, message: checkResult.message };
   }
-  isValidGangFaction(faction);
+  if (!Object.values(GangFactionNameEnum).some((gangFactionName) => gangFactionName === faction)) {
+    return {
+      success: false,
+      message: `${faction} does not allow creating a gang. You can only do that with ${Object.values(
+        GangFactionNameEnum,
+      ).join(", ")}.`,
+    };
+  }
   if (!Player.factions.includes(faction)) {
     return { success: false, message: `You are not a member of ${faction}.` };
   }
