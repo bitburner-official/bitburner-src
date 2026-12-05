@@ -99,7 +99,7 @@ function getSelectionStatus(editor: IStandaloneCodeEditor): string {
     }
 
     return charactersSelected > 0
-      ? `${selections.length} selections\n(${charactersSelected} characters selected)`
+      ? `${selections.length} selections\n(${charactersSelected} chars selected)`
       : `${selections.length} selections`;
   } catch (error) {
     console.error(error);
@@ -209,7 +209,10 @@ export function Toolbar({ editor, onSave, onRun, onBeautify }: IProps) {
             Run
           </Button>
         </Tooltip>
-        <SelectionStatus editor={editor} sx={{ margin: "4px", fontSize: "12px", whiteSpace: "pre" }} />
+        <SelectionStatus
+          editor={editor}
+          sx={{ margin: "0 4px", fontSize: "12px", whiteSpace: "pre", minWidth: "120px" }}
+        />
         <DocumentationAutocomplete
           sx={{ marginRight: "4px" }}
           onChange={(path, external) => {
@@ -219,7 +222,7 @@ export function Toolbar({ editor, onSave, onRun, onBeautify }: IProps) {
             }
             openDocumentationPopUp(path);
           }}
-          width={350}
+          width={300}
         />
         <Typography>
           <DocumentationLink
