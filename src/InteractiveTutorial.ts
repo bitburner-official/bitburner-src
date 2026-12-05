@@ -2,17 +2,14 @@ import { Player } from "@player";
 import { LiteratureName } from "@enums";
 import { ITutorialEvents } from "./ui/InteractiveTutorial/ITutorialEvents";
 
+export const tutorialScriptName = `hacking.js`;
+
 // Ordered array of keys to Interactive Tutorial Steps
 enum iTutorialSteps {
   Start, // Intro, overview, and housekeeping
 
   // Hacking
-  GoToCharacterStatsPage,
-  CharacterStatsDescription,
-  CharacterGoToTerminalPage,
-  TerminalIntro,
   TerminalHelp,
-  TerminalLs,
   TerminalScan,
   TerminalScanAnalyze,
   TerminalScanAnalyze2,
@@ -24,17 +21,21 @@ enum iTutorialSteps {
   TerminalHome,
   TerminalNano,
   ScriptEditorEditAndSave,
+  ScriptEditorRam,
+  ScriptEditorGoToTerminalPage,
   TerminalFree,
   TerminalRun,
   TerminalGoToActiveScriptsPage, // Also explains a bit about running scripts
   ActiveScriptsDescription,
   TerminalTail,
   TerminalTailOutcome,
+  TerminalLs,
+  TerminalScp,
 
   // Finishing off
-  GoToHacknetNodesPage,
-  HacknetNodesIntroduction,
-  HacknetNodesGoToWorldPage,
+  TerminalGoToCharacterStatsPage,
+  CharacterStatsDescription,
+  CharacterStatsGoToWorldPage,
   WorldDescription,
   DocumentationInfo,
 
@@ -48,12 +49,6 @@ const ITutorial = {
   // Keeps track of whether each step has been done
   stepIsDone: {
     [iTutorialSteps.Start]: false,
-    [iTutorialSteps.GoToCharacterStatsPage]: false,
-    [iTutorialSteps.CharacterStatsDescription]: false,
-    [iTutorialSteps.CharacterGoToTerminalPage]: false,
-    [iTutorialSteps.TerminalIntro]: false,
-    [iTutorialSteps.TerminalHelp]: false,
-    [iTutorialSteps.TerminalLs]: false,
     [iTutorialSteps.TerminalScan]: false,
     [iTutorialSteps.TerminalScanAnalyze]: false,
     [iTutorialSteps.TerminalScanAnalyze2]: false,
@@ -65,15 +60,20 @@ const ITutorial = {
     [iTutorialSteps.TerminalHome]: false,
     [iTutorialSteps.TerminalNano]: false,
     [iTutorialSteps.ScriptEditorEditAndSave]: false,
+    [iTutorialSteps.ScriptEditorRam]: false,
+    [iTutorialSteps.ScriptEditorGoToTerminalPage]: false,
     [iTutorialSteps.TerminalFree]: false,
     [iTutorialSteps.TerminalRun]: false,
     [iTutorialSteps.TerminalGoToActiveScriptsPage]: false,
     [iTutorialSteps.ActiveScriptsDescription]: false,
     [iTutorialSteps.TerminalTail]: false,
     [iTutorialSteps.TerminalTailOutcome]: false,
-    [iTutorialSteps.GoToHacknetNodesPage]: false,
-    [iTutorialSteps.HacknetNodesIntroduction]: false,
-    [iTutorialSteps.HacknetNodesGoToWorldPage]: false,
+    [iTutorialSteps.TerminalLs]: false,
+    [iTutorialSteps.TerminalScp]: false,
+    [iTutorialSteps.TerminalHelp]: false,
+    [iTutorialSteps.TerminalGoToCharacterStatsPage]: false,
+    [iTutorialSteps.CharacterStatsDescription]: false,
+    [iTutorialSteps.CharacterStatsGoToWorldPage]: false,
     [iTutorialSteps.WorldDescription]: false,
     [iTutorialSteps.DocumentationInfo]: false,
     [iTutorialSteps.End]: false,

@@ -127,26 +127,34 @@ export function SidebarRoot(props: { page: Page }): React.ReactElement {
   useCycleRerender();
 
   let flash: Page | null = null;
-  switch (ITutorial.currStep) {
-    case iTutorialSteps.CharacterGoToTerminalPage:
-    case iTutorialSteps.ActiveScriptsDescription:
-      flash = Page.Terminal;
-      break;
-    case iTutorialSteps.GoToCharacterStatsPage:
-      flash = Page.Stats;
-      break;
-    case iTutorialSteps.TerminalGoToActiveScriptsPage:
-      flash = Page.ActiveScripts;
-      break;
-    case iTutorialSteps.GoToHacknetNodesPage:
-      flash = Page.Hacknet;
-      break;
-    case iTutorialSteps.HacknetNodesGoToWorldPage:
-      flash = Page.City;
-      break;
-    case iTutorialSteps.WorldDescription:
-      flash = Page.Documentation;
-      break;
+  let incrementTutorialStep = true;
+  if (ITutorial.isRunning) {
+    switch (ITutorial.currStep) {
+      case iTutorialSteps.ScriptEditorEditAndSave:
+        if (props.page !== Page.ScriptEditor) {
+          flash = Page.ScriptEditor;
+        }
+        incrementTutorialStep = false;
+        break;
+      case iTutorialSteps.ScriptEditorGoToTerminalPage:
+        flash = Page.Terminal;
+        break;
+      case iTutorialSteps.TerminalGoToActiveScriptsPage:
+        flash = Page.ActiveScripts;
+        break;
+      case iTutorialSteps.ActiveScriptsDescription:
+        flash = Page.Terminal;
+        break;
+      case iTutorialSteps.TerminalGoToCharacterStatsPage:
+        flash = Page.Stats;
+        break;
+      case iTutorialSteps.CharacterStatsGoToWorldPage:
+        flash = Page.City;
+        break;
+      case iTutorialSteps.WorldDescription:
+        flash = Page.Documentation;
+        break;
+    }
   }
 
   const augmentationCount = Player.queuedAugmentations.length;
@@ -182,23 +190,30 @@ export function SidebarRoot(props: { page: Page }): React.ReactElement {
 
   const clickPage = useCallback(
     (page: Page) => {
+      if (ITutorial.isRunning && flash === page && incrementTutorialStep) {
+        iTutorialNextStep();
+      }
       if (page == Page.ScriptEditor) {
         Router.toPage(page, {
           files: new Map(),
           options: { vim: Settings.MonacoDefaultToVim, hostname: Player.currentServer },
         });
-      } else if (page === Page.Documentation || page === Page.Options || page === Page.ActiveScripts) {
+      } else if (page === Page.Options || page === Page.ActiveScripts) {
         Router.toPage(page, {});
+      } else if (page === Page.Documentation) {
+        // Always show the index page if the tutorial is in the DocumentationInfo step.
+        if (ITutorial.isRunning && ITutorial.currStep === iTutorialSteps.DocumentationInfo) {
+          Router.toPage(page, { docPage: "index.md" });
+        } else {
+          Router.toPage(page, {});
+        }
       } else if (isSimplePage(page)) {
         Router.toPage(page);
       } else {
         throw new Error("Can't handle click on Page " + page);
       }
-      if (flash === page) {
-        iTutorialNextStep();
-      }
     },
-    [flash],
+    [flash, incrementTutorialStep],
   );
 
   /**
