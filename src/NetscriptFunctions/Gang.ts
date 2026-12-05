@@ -189,9 +189,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
     },
     getTaskNames: (ctx) => {
       const gang = getGang(ctx);
-      const tasks = gang.getAllTaskNames();
-      tasks.unshift(GangTaskNameEnum.Unassigned);
-      return tasks;
+      return gang.getAllTaskNames();
     },
     setMemberTask: (ctx, _memberName, _taskName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);

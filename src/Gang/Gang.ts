@@ -420,7 +420,7 @@ export class Gang {
     return Math.max(1, discount);
   }
 
-  /** Returns only valid tasks for this gang. Excludes 'Unassigned' */
+  /** Returns only valid tasks for this gang. */
   getAllTaskNames(): GangTaskName[] {
     return getRecordKeys(GangMemberTasks).filter((taskName) => {
       const task = GangMemberTasks[taskName];
