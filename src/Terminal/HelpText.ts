@@ -15,7 +15,7 @@ export const TerminalHelpText: string[] = [
   "    backdoor                         Install a backdoor on this server",
   "    buy {-l|-a|PROGRAM}              Purchase a Program on the Dark Web",
   "    cat FILE                         Display the contents of a FILE",
-  "    cd [DIR]                         Change directory to DIR, or to / if no directory is specified",
+  "    cd [DIR]                         Change directory to DIR, or to the root directory (/) if DIR is omitted",
   "    changelog                        Display Bitburner's changelog",
   "    check SCRIPT [ARGS...]           Print a script's logs",
   "    clear                            Clear the Terminal",
@@ -168,7 +168,10 @@ export const HelpTexts: Record<string, string[]> = {
   cd: [
     "Usage: cd [DIR]",
     " ",
-    "Change directory to DIR, or to / if no directory is specified. You cannot change to a directory that does not exist. Examples:",
+    "Change directory to DIR, or to the root director (/) if no directory is specified. You cannot change to a directory that",
+    "does not exist.",
+    " ",
+    "Examples:",
     " ",
     "    cd scripts/hacking",
     "    cd /logs",
@@ -219,7 +222,7 @@ export const HelpTexts: Record<string, string[]> = {
   cp: [
     "Usage: cp SOURCE DESTINATION",
     " ",
-    "Copy a file on this server. To copy a file to another server use scp.",
+    "Copy a file on the current server. To copy a file to another server use scp.",
     " ",
   ],
   download: [
@@ -589,7 +592,7 @@ export const HelpTexts: Record<string, string[]> = {
   weaken: [
     "Usage: weaken",
     " ",
-    "Reduce the security level of the current server, decreasing the time it takes for all operations on this server.",
+    "Reduce the security level of the current server, decreasing the time it takes for all operations on the current server.",
     "Requires root access.",
     " ",
     "For more information, go to Documentation > Resources > NS API Documentation > Weaken.",
