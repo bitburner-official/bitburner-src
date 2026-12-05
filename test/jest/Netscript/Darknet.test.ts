@@ -768,7 +768,7 @@ describe("darkweb", () => {
     ns.dnet.openCache(unnormalizedName);
     expect(darkweb.caches).toStrictEqual([]);
     expect(() => ns.dnet.openCache(unnormalizedName)).toThrow("Cache file not found");
-    expect(() => ns.dnet.openCache(result.cacheFilename ?? "")).toThrow("Cache file not found");
+    expect(() => ns.dnet.openCache(result.cacheFilename)).toThrow("Cache file not found");
   });
   test("openCache only removes the opened cache when another cache's name ends with the same text", () => {
     const ns = getNsOnDarkWeb();
@@ -784,7 +784,7 @@ describe("darkweb", () => {
       cache === longer.cacheFilename ? `mywallet${suffix}` : cache,
     ) as typeof darkweb.caches;
 
-    ns.dnet.openCache(shorter.cacheFilename ?? "");
+    ns.dnet.openCache(shorter.cacheFilename);
     expect(darkweb.caches).toStrictEqual([`mywallet${suffix}`]);
   });
   test("probe", () => {
