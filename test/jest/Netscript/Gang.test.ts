@@ -1,6 +1,7 @@
 import { FactionName } from "@enums";
 import { Player } from "@player";
 import { AllGangs } from "../../../src/Gang/AllGangs";
+import { GangMemberTasks } from "../../../src/Gang/GangMemberTasks";
 import { getNS, getWorkerScriptAndNS, initGameEnvironment, setupBasicTestingEnvironment } from "../Utilities";
 import { GangConstants } from "../../../src/Gang/data/Constants";
 import { joinFaction } from "../../../src/Faction/FactionHelpers";
@@ -128,4 +129,32 @@ test("ns.formulas.gang.reputationGain()", () => {
   const real = ns.singularity.getFactionRep(FactionName.SlumSnakes);
 
   expect(predicted).toBeCloseTo(real, 8);
+});
+
+describe("ns.gang.getTaskStats", () => {
+  beforeEach(() => {
+    // Give the player a gang so the gang API is accessible
+    Player.startGang(FactionName.SlumSnakes, false);
+  });
+
+  test("should return the task description as plain text, not HTML", () => {
+    const ns = getNS();
+
+    const stats = ns.gang.getTaskStats("Mug People");
+
+    expect(stats.desc).not.toContain("<br>");
+    expect(stats.desc).not.toMatch(/<[^>]+>/);
+    // The line breaks that used to be <br> tags are preserved as newlines
+    expect(stats.desc).toContain("\n");
+  });
+
+  test("should not modify the description that the UI renders", () => {
+    const ns = getNS();
+    const descBefore = GangMemberTasks["Mug People"].desc;
+    expect(descBefore).toContain("<br>");
+
+    ns.gang.getTaskStats("Mug People");
+
+    expect(GangMemberTasks["Mug People"].desc).toBe(descBefore);
+  });
 });
