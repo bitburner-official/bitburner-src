@@ -757,6 +757,24 @@ describe("darkweb", () => {
     ns.dnet.openCache(result.cacheFilename);
     expect(darkweb.caches.length).toBe(0);
   });
+  test("openCache removes the cache when the filename has a leading slash", () => {
+    const ns = getNsOnDarkWeb();
+    const darkweb = getDarknetServerOrThrow(SpecialServers.DarkWeb);
+    const result = addCacheToServer(darkweb, false, "test");
+    if (!result.success) {
+      throw new Error("Cannot add cache");
+    }
+    if (result.cacheFilename == null) {
+      throw new Error("No cache filename");
+    }
+    expect(darkweb.caches.length).toBe(1);
+    const cacheFilename = darkweb.caches[0];
+
+    // A leading slash is stripped when the path is resolved, so the cache must still be removed.
+    ns.dnet.openCache("/" + cacheFilename);
+
+    expect(darkweb.caches.length).toBe(0);
+  });
   test("probe", () => {
     const ns = getNsOnDarkWeb();
     const servers = ns.dnet.probe();
