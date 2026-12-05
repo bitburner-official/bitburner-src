@@ -471,8 +471,10 @@ import nsDoc_bitburner_darknetserverdetails_md from "../../markdown/bitburner.da
 import nsDoc_bitburner_darknetserverdetails_modelid_md from "../../markdown/bitburner.darknetserverdetails.modelid.md?raw";
 import nsDoc_bitburner_darknetserverdetails_passwordformat_md from "../../markdown/bitburner.darknetserverdetails.passwordformat.md?raw";
 import nsDoc_bitburner_darknetserverdetails_passwordhint_md from "../../markdown/bitburner.darknetserverdetails.passwordhint.md?raw";
+import nsDoc_bitburner_darknetserverdetails_passwordhintdata_md from "../../markdown/bitburner.darknetserverdetails.passwordhintdata.md?raw";
 import nsDoc_bitburner_darknetserverdetails_passwordlength_md from "../../markdown/bitburner.darknetserverdetails.passwordlength.md?raw";
 import nsDoc_bitburner_darknetserverdetails_requiredcharismaskill_md from "../../markdown/bitburner.darknetserverdetails.requiredcharismaskill.md?raw";
+import nsDoc_bitburner_darknetserverdetails_staticpasswordhint_md from "../../markdown/bitburner.darknetserverdetails.staticpasswordhint.md?raw";
 import nsDoc_bitburner_division_awareness_md from "../../markdown/bitburner.division.awareness.md?raw";
 import nsDoc_bitburner_division_cities_md from "../../markdown/bitburner.division.cities.md?raw";
 import nsDoc_bitburner_division_industry_md from "../../markdown/bitburner.division.industry.md?raw";
@@ -2119,8 +2121,10 @@ AllPages["nsDoc/bitburner.darknetserverdetails.md"] = nsDoc_bitburner_darknetser
 AllPages["nsDoc/bitburner.darknetserverdetails.modelid.md"] = nsDoc_bitburner_darknetserverdetails_modelid_md;
 AllPages["nsDoc/bitburner.darknetserverdetails.passwordformat.md"] = nsDoc_bitburner_darknetserverdetails_passwordformat_md;
 AllPages["nsDoc/bitburner.darknetserverdetails.passwordhint.md"] = nsDoc_bitburner_darknetserverdetails_passwordhint_md;
+AllPages["nsDoc/bitburner.darknetserverdetails.passwordhintdata.md"] = nsDoc_bitburner_darknetserverdetails_passwordhintdata_md;
 AllPages["nsDoc/bitburner.darknetserverdetails.passwordlength.md"] = nsDoc_bitburner_darknetserverdetails_passwordlength_md;
 AllPages["nsDoc/bitburner.darknetserverdetails.requiredcharismaskill.md"] = nsDoc_bitburner_darknetserverdetails_requiredcharismaskill_md;
+AllPages["nsDoc/bitburner.darknetserverdetails.staticpasswordhint.md"] = nsDoc_bitburner_darknetserverdetails_staticpasswordhint_md;
 AllPages["nsDoc/bitburner.division.awareness.md"] = nsDoc_bitburner_division_awareness_md;
 AllPages["nsDoc/bitburner.division.cities.md"] = nsDoc_bitburner_division_cities_md;
 AllPages["nsDoc/bitburner.division.industry.md"] = nsDoc_bitburner_division_industry_md;

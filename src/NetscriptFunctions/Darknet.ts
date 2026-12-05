@@ -1,5 +1,5 @@
 import type { InternalAPI, NetscriptContext } from "../Netscript/APIWrapper";
-import type { Darknet as DarknetAPI, DarknetResult } from "@nsdefs";
+import type { Darknet as DarknetAPI, DarknetResult, DarknetServerDetails } from "@nsdefs";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import {
   calculateAuthenticationTime,
@@ -52,6 +52,7 @@ import { shuffle } from "lodash";
 import { getSharedChars } from "../DarkNet/utils/darknetAuthUtils";
 import { freezeServer } from "../DarkNet/controllers/NetworkMovement";
 import { getServerLogs } from "../DarkNet/models/packetSniffing";
+import { setDeprecatedProperties } from "../utils/DeprecationHelper";
 
 type CompleteHeartbleedOptions = {
   peek: boolean;
@@ -385,10 +386,12 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
       const serverCheck = checkDarknetServer(ctx, targetHost);
       if (!serverCheck.success) {
         logger(ctx)(serverCheck.message);
-        return {
+        const result = {
           ...exampleDarknetServerDetails,
           isOnline: false,
-        } satisfies ReturnType<DarknetAPI["getServerDetails"]>;
+        };
+        setDeprecatedProperties(result, getDarknetServerDetailsPropertiesForDeprecationSupport(result));
+        return result satisfies ReturnType<DarknetAPI["getServerDetails"]>;
       }
       const targetServer = serverCheck.server;
       const localServer = ctx.workerScript.getServer();
@@ -397,13 +400,15 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
       const depth = isLabyrinthServer(targetServer.hostname)
         ? labData[targetServer.hostname].depth
         : targetServer.depth;
-      return {
+      const result = {
         isOnline: true,
         isConnectedToCurrentServer: isConnected,
         hasSession,
         modelId: targetServer.modelId,
         passwordHint: targetServer.staticPasswordHint,
+        staticPasswordHint: targetServer.staticPasswordHint,
         data: targetServer.passwordHintData ?? "",
+        passwordHintData: targetServer.passwordHintData ?? "",
         logTrafficInterval: targetServer.logTrafficInterval,
         passwordLength: targetServer.password.length,
         passwordFormat: getPasswordType(targetServer.password),
@@ -412,7 +417,9 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
         requiredCharismaSkill: targetServer.requiredCharismaSkill,
         depth: depth,
         isStationary: targetServer.isStationary,
-      } satisfies ReturnType<DarknetAPI["getServerDetails"]>;
+      };
+      setDeprecatedProperties(result, getDarknetServerDetailsPropertiesForDeprecationSupport(result));
+      return result satisfies ReturnType<DarknetAPI["getServerDetails"]>;
     },
     induceServerMigration: (ctx, _host): Promise<DarknetResult & { progress: number }> => {
       const targetHost = helpers.string(ctx, "host", _host);
@@ -754,5 +761,18 @@ export const getDarknetPropertiesForDeprecationSupport = (dnetServer: DarknetSer
     identifier: "ns.getServer().isStationary",
     message: "Use ns.dnet.getServerDetails().isStationary instead.",
     value: dnetServer.isStationary,
+  },
+});
+
+export const getDarknetServerDetailsPropertiesForDeprecationSupport = (darknetServerDetails: DarknetServerDetails) => ({
+  passwordHint: {
+    identifier: "ns.dnet.getServerDetails().passwordHint",
+    message: "Use ns.dnet.getServerDetails().staticPasswordHint instead.",
+    value: darknetServerDetails.staticPasswordHint,
+  },
+  data: {
+    identifier: "ns.dnet.getServerDetails().data",
+    message: "Use ns.dnet.getServerDetails().passwordHintData instead.",
+    value: darknetServerDetails.passwordHintData,
   },
 });
