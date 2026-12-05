@@ -227,6 +227,9 @@ export function NetscriptGang(): InternalAPI<IGang> {
       const task = getGangMemberTask(ctx, taskName);
       const copy = Object.assign({}, task);
       copy.territory = Object.assign({}, task.territory);
+      // The description is stored with <br> tags so that the UI can render the line breaks.
+      // Scripts should get plain text, not HTML markup.
+      copy.desc = task.desc.replace(/<br\s*\/?>/gi, "\n");
       return copy;
     },
     getEquipmentNames: (ctx) => {
