@@ -44,7 +44,7 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
           contract.rewardScaling,
         );
         helpers.log(ctx, () => `Successfully completed Coding Contract '${contract.fn}'. Reward: ${reward}`);
-        server.removeContract(contract.fn);
+        server.removeContract(contract);
         return reward;
       }
       /**
@@ -67,7 +67,7 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
           if (solution !== null) {
             helpers.log(ctx, () => `Coding Contract solution was: ${solution}`);
           }
-          server.removeContract(contract.fn);
+          server.removeContract(contract);
         } else {
           helpers.log(
             ctx,
@@ -111,14 +111,12 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
         data: structuredClone(contract.getData()),
         submit: (answer: unknown) => {
           helpers.checkEnvFlags(ctx);
-          getCodingContract(ctx, _host, filename);
           return attemptContract(ctx, server, contract, answer);
         },
         description: contract.getDescription(),
         difficulty: contract.getDifficulty(),
         numTriesRemaining: () => {
           helpers.checkEnvFlags(ctx);
-          getCodingContract(ctx, _host, filename);
           return contract.getMaxNumTries() - contract.tries;
         },
       } as CodingContractObject;

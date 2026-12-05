@@ -40,8 +40,8 @@ describe("getContract().submit", () => {
     expect(moneyAfterFirstSubmit).toBeGreaterThan(moneyBefore);
     expect(Player.getHomeComputer().getContract(filename)).toBeNull();
 
-    expect(() => contract.submit(answer)).toThrow("Cannot find contract");
-    expect(() => contract.numTriesRemaining()).toThrow("Cannot find contract");
+    expect(contract.numTriesRemaining()).toStrictEqual(0);
+    expect(contract.submit(answer)).toStrictEqual("");
     expect(Player.money).toStrictEqual(moneyAfterFirstSubmit);
   });
 
@@ -56,8 +56,8 @@ describe("getContract().submit", () => {
     expect(Player.getHomeComputer().getContract(filename)).toBeNull();
 
     const moneyBefore = Player.money;
-    expect(() => contract.submit(answer)).toThrow("Cannot find contract");
-    expect(() => contract.numTriesRemaining()).toThrow("Cannot find contract");
+    expect(contract.numTriesRemaining()).toStrictEqual(0);
+    expect(contract.submit(answer)).toStrictEqual("");
     expect(Player.money).toStrictEqual(moneyBefore);
   });
 });

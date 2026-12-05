@@ -167,8 +167,9 @@ export abstract class BaseServer implements IServer {
     return false;
   }
 
-  removeContract(contract: CodingContract | string): void {
-    const index = this.contracts.findIndex((c) => c.fn === (typeof contract === "string" ? contract : contract.fn));
+  removeContract(contract: CodingContract): void {
+    contract.tries = contract.getMaxNumTries();
+    const index = this.contracts.indexOf(contract);
     if (index > -1) this.contracts.splice(index, 1);
   }
 
