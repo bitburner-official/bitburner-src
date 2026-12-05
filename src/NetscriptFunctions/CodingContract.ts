@@ -44,7 +44,7 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
           contract.rewardScaling,
         );
         helpers.log(ctx, () => `Successfully completed Coding Contract '${contract.fn}'. Reward: ${reward}`);
-        server.removeContract(contract.fn);
+        server.removeContract(contract);
         return reward;
       }
       /**
@@ -67,7 +67,7 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
           if (solution !== null) {
             helpers.log(ctx, () => `Coding Contract solution was: ${solution}`);
           }
-          server.removeContract(contract.fn);
+          server.removeContract(contract);
         } else {
           helpers.log(
             ctx,

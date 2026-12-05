@@ -139,6 +139,9 @@ export class CodingContract {
     result: Exclude<CodingContractResult, CodingContractResult.Cancelled>;
     message?: string;
   } {
+    if (this.tries >= this.getMaxNumTries()) {
+      return { result: CodingContractResult.Failure, message: "Contract has no remaining tries" };
+    }
     const validationResult = this.isValid(solution);
     if (!validationResult.success) {
       return { result: CodingContractResult.InvalidFormat, message: validationResult.message };
