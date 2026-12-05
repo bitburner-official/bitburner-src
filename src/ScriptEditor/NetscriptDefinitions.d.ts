@@ -7029,8 +7029,8 @@ interface Stanek {
    * See {@link ActiveFragment | ActiveFragment} for additional information.
    * @remarks
    * RAM cost: 0.4 GB
-   * @param rootX - Root X against which to align the top left of the fragment.
-   * @param rootY - Root Y against which to align the top left of the fragment.
+   * @param rootX - Root X against which to align the top left of the fragment. Must be a non-negative integer.
+   * @param rootY - Root Y against which to align the top left of the fragment. Must be a non-negative integer.
    * @returns Promise that lasts until the charge action is over.
    */
   chargeFragment(rootX: number, rootY: number): Promise<void>;
@@ -7065,8 +7065,8 @@ interface Stanek {
    * @remarks
    * RAM cost: 0.5 GB
    *
-   * @param rootX - Root X against which to align the top left of the fragment.
-   * @param rootY - Root Y against which to align the top left of the fragment.
+   * @param rootX - Root X against which to align the top left of the fragment. Must be a non-negative integer.
+   * @param rootY - Root Y against which to align the top left of the fragment. Must be a non-negative integer.
    * @param rotation - A non-negative integer representing the number of clockwise 90-degree turns to apply. Values
    * greater than 3 wrap around to the 0–3 range.
    * @param fragmentId - ID of the fragment to place.
@@ -7078,8 +7078,8 @@ interface Stanek {
    * @remarks
    * RAM cost: 5 GB
    *
-   * @param rootX - X against which to align the top left of the fragment.
-   * @param rootY - Y against which to align the top left of the fragment.
+   * @param rootX - X against which to align the top left of the fragment. Must be a non-negative integer.
+   * @param rootY - Y against which to align the top left of the fragment. Must be a non-negative integer.
    * @param rotation - A non-negative integer representing the number of clockwise 90-degree turns to apply. Values
    * greater than 3 wrap around to the 0–3 range.
    * @param fragmentId - ID of the fragment to place.
@@ -7091,8 +7091,8 @@ interface Stanek {
    * @remarks
    * RAM cost: 2 GB
    *
-   * @param rootX - X against which to align the top left of the fragment.
-   * @param rootY - Y against which to align the top left of the fragment.
+   * @param rootX - X against which to align the top left of the fragment. Must be a non-negative integer.
+   * @param rootY - Y against which to align the top left of the fragment. Must be a non-negative integer.
    * @returns The fragment at [rootX, rootY], if any.
    */
   getFragment(rootX: number, rootY: number): ActiveFragment | undefined;
@@ -7102,8 +7102,8 @@ interface Stanek {
    * @remarks
    * RAM cost: 0.15 GB
    *
-   * @param rootX - X against which to align the top left of the fragment.
-   * @param rootY - Y against which to align the top left of the fragment.
+   * @param rootX - X against which to align the top left of the fragment. Must be a non-negative integer.
+   * @param rootY - Y against which to align the top left of the fragment. Must be a non-negative integer.
    * @returns The fragment at [rootX, rootY], if any.
    */
   removeFragment(rootX: number, rootY: number): boolean;
@@ -8950,10 +8950,10 @@ export interface NS {
    * Returns a boolean denoting whether or not the specified server exists.
    *
    * @remarks RAM cost: 0.1 GB
-   * @param host - Hostname/IP of the target server. Optional. Defaults to current server if not provided.
+   * @param host - Hostname/IP of the target server.
    * @returns True if the specified server exists, and false otherwise.
    */
-  serverExists(host?: string): boolean;
+  serverExists(host: string): boolean;
 
   /**
    * Check if a file exists.
