@@ -104,14 +104,18 @@ export function NetscriptCodingContract(): InternalAPI<ICodingContract> {
     },
     getContract: (ctx, _filename, _host?) => {
       const filename = helpers.string(ctx, "filename", _filename);
-      const [contract, server] = getCodingContract(ctx, _host, filename);
+      const [contract] = getCodingContract(ctx, _host, filename);
       // asserting type here is required, since it is not feasible to properly type getData
       return {
         type: contract.type,
         data: structuredClone(contract.getData()),
         submit: (answer: unknown) => {
           helpers.checkEnvFlags(ctx);
-          return attemptContract(ctx, server, contract, answer);
+          // Re-resolve the contract instead of using the captured one. The contract may have been solved or
+          // self-destructed since getContract() was called, and submitting through the stale closure must not grant
+          // the reward (or self-destruct the contract) a second time.
+          const [currentContract, currentServer] = getCodingContract(ctx, _host, filename);
+          return attemptContract(ctx, currentServer, currentContract, answer);
         },
         description: contract.getDescription(),
         difficulty: contract.getDifficulty(),
