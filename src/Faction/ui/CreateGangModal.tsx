@@ -5,7 +5,7 @@ import { Player } from "@player";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import { KEY } from "../../utils/KeyboardEventKey";
-import { FactionNameEnum } from "@enums";
+import { GangFactionNameEnum } from "@enums";
 import { canCreateGang } from "../../Gang/helpers";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
 import { GangFactionName } from "@nsdefs";
@@ -31,7 +31,7 @@ export function CreateGangModal(props: IProps): React.ReactElement {
     "is not as important.";
 
   function isHacking(): boolean {
-    return ([FactionNameEnum.NiteSec, FactionNameEnum.TheBlackHand] as GangFactionName[]).includes(props.facName);
+    return props.facName === GangFactionNameEnum.NiteSec || props.facName === GangFactionNameEnum.TheBlackHand;
   }
 
   function createGang(): void {

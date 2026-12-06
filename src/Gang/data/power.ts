@@ -1,10 +1,12 @@
-import { FactionNameEnum } from "@enums";
-export const PowerMultiplier: Record<string, number | undefined> = {
-  [FactionNameEnum.SlumSnakes]: 1,
-  [FactionNameEnum.Tetrads]: 2,
-  [FactionNameEnum.TheSyndicate]: 2,
-  [FactionNameEnum.TheDarkArmy]: 2,
-  [FactionNameEnum.SpeakersForTheDead]: 5,
-  [FactionNameEnum.NiteSec]: 2,
-  [FactionNameEnum.TheBlackHand]: 5,
+import { GangFactionNameEnum } from "@enums";
+import type { GangFactionName } from "@nsdefs";
+
+export const PowerMultiplier: Record<GangFactionName, number> = {
+  [GangFactionNameEnum.SlumSnakes]: 1,
+  [GangFactionNameEnum.Tetrads]: 2,
+  [GangFactionNameEnum.TheSyndicate]: 2,
+  [GangFactionNameEnum.TheDarkArmy]: 2,
+  [GangFactionNameEnum.SpeakersForTheDead]: 5,
+  [GangFactionNameEnum.NiteSec]: 2,
+  [GangFactionNameEnum.TheBlackHand]: 5,
 };

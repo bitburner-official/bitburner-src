@@ -31,6 +31,7 @@ import { type PortNumber, PortHandle } from "../NetscriptPort";
 import { FormulaGang } from "../Gang/formulas/formulas";
 import { GangMember } from "../Gang/GangMember";
 import { GangMemberTask } from "../Gang/GangMemberTask";
+import { GangTaskNameEnum } from "../Gang/Enums";
 import { RunningScript } from "../Script/RunningScript";
 import { ScriptIdentifier } from "./ScriptIdentifier";
 import { findRunningScripts, findRunningScriptByPid } from "../Script/ScriptHelpers";
@@ -775,7 +776,7 @@ function gangMember(ctx: NetscriptContext, m: unknown): GangMember {
 }
 
 function gangTask(ctx: NetscriptContext, t: unknown): GangMemberTask {
-  const error = missingKey(new GangMemberTask("", "", false, false, { hackWeight: 100 }), t);
+  const error = missingKey(new GangMemberTask(GangTaskNameEnum.Unassigned, "", false, false, { hackWeight: 100 }), t);
   if (error) throw errorMessage(ctx, `task should be a GangMemberTask.\n${error}`, "TYPE");
   return t as GangMemberTask;
 }

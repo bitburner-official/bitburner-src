@@ -6,14 +6,14 @@ import { type InternalAPI, type NetscriptContext, setRemovedFunctions } from "..
 
 import { GangPromise, RecruitmentResult } from "../Gang/Gang";
 import { Player } from "@player";
-import { FactionNameEnum, GangTaskNameEnum } from "@enums";
+import { GangFactionNameEnum, GangTaskNameEnum } from "../Gang/Enums";
 import { AllGangs } from "../Gang/AllGangs";
 import { GangMemberTasks } from "../Gang/GangMemberTasks";
 import { GangMemberUpgrades } from "../Gang/GangMemberUpgrades";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import { getEnumHelper } from "../utils/EnumHelper";
 import { CONSTANTS } from "../Constants";
-import { canCreateGang, isValidGangFaction } from "../Gang/helpers";
+import { canCreateGang } from "../Gang/helpers";
 import { getRecordKeys } from "../Types/Record";
 
 export function NetscriptGang(): InternalAPI<IGang> {
@@ -46,8 +46,8 @@ export function NetscriptGang(): InternalAPI<IGang> {
         helpers.log(ctx, () => checkResult.message);
         return false;
       }
-      const faction = isValidGangFaction(factionName);
-      const isHacking = faction === FactionNameEnum.NiteSec || faction === FactionNameEnum.TheBlackHand;
+      const faction = checkResult.faction;
+      const isHacking = faction === GangFactionNameEnum.NiteSec || faction === GangFactionNameEnum.TheBlackHand;
       Player.startGang(faction, isHacking);
       return true;
     },
@@ -106,7 +106,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
     getAllGangInformation: (ctx) => {
       getGang(ctx);
       const cpy = {} as Record<GangFactionName, GangOtherInfoObject>;
-      for (const gang of Object.keys(AllGangs) as GangFactionName[]) {
+      for (const gang of getRecordKeys(AllGangs)) {
         cpy[gang] = Object.assign({}, AllGangs[gang]);
       }
 

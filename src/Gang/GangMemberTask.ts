@@ -1,7 +1,8 @@
+import { GangTaskName } from "@nsdefs";
 import { ITaskParams, ITerritory } from "./ITaskParams";
 
 export class GangMemberTask {
-  name: string;
+  name: GangTaskName;
   desc: string;
 
   isHacking: boolean;
@@ -23,7 +24,7 @@ export class GangMemberTask {
   territory: ITerritory;
 
   // Defines tasks that Gang Members can work on
-  constructor(name: string, desc: string, isHacking: boolean, isCombat: boolean, params: ITaskParams) {
+  constructor(name: GangTaskName, desc: string, isHacking: boolean, isCombat: boolean, params: ITaskParams) {
     this.name = name;
     this.desc = desc;
 

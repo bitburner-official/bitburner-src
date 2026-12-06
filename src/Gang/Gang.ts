@@ -24,7 +24,7 @@ import { GangMember } from "./GangMember";
 import { WorkerScript } from "../Netscript/WorkerScript";
 import { Player } from "@player";
 import { PowerMultiplier } from "./data/power";
-import { FactionNameEnum, GangTaskNameEnum } from "@enums";
+import { GangFactionNameEnum, GangTaskNameEnum } from "@enums";
 import { CONSTANTS } from "../Constants";
 import { calculateReputationGain } from "./formulas/formulas";
 import { GangFactionName } from "@nsdefs";
@@ -65,7 +65,7 @@ export class Gang {
 
   notifyMemberDeath: boolean;
 
-  constructor(facName = FactionNameEnum.SlumSnakes as GangFactionName, hacking = false) {
+  constructor(facName: GangFactionName = GangFactionNameEnum.SlumSnakes, hacking = false) {
     this.facName = facName;
     this.members = [];
     this.wanted = 1;
@@ -189,25 +189,22 @@ export class Gang {
 
     // Process power first
     const gangName = this.facName;
-    for (const name of Object.keys(AllGangs) as GangFactionName[]) {
-      if (Object.hasOwn(AllGangs, name)) {
-        if (name == gangName) {
-          AllGangs[name].power += this.calculatePower();
+    for (const name of getRecordKeys(AllGangs)) {
+      if (name == gangName) {
+        AllGangs[name].power += this.calculatePower();
+      } else {
+        // All NPC gangs get random power gains
+        const gainRoll = Math.random();
+        if (gainRoll < 0.5) {
+          // Multiplicative gain (50% chance)
+          // This is capped per cycle, to prevent it from getting out of control
+          const multiplicativeGain = AllGangs[name].power * 0.005;
+          AllGangs[name].power += Math.min(0.85, multiplicativeGain);
         } else {
-          // All NPC gangs get random power gains
-          const gainRoll = Math.random();
-          if (gainRoll < 0.5) {
-            // Multiplicative gain (50% chance)
-            // This is capped per cycle, to prevent it from getting out of control
-            const multiplicativeGain = AllGangs[name].power * 0.005;
-            AllGangs[name].power += Math.min(0.85, multiplicativeGain);
-          } else {
-            // Additive gain (50% chance)
-            const powerMult = PowerMultiplier[name];
-            if (powerMult === undefined) throw new Error("Should not be undefined");
-            const additiveGain = 0.75 * gainRoll * AllGangs[name].territory * powerMult;
-            AllGangs[name].power += additiveGain;
-          }
+          // Additive gain (50% chance)
+          const powerMult = PowerMultiplier[name];
+          const additiveGain = 0.75 * gainRoll * AllGangs[name].territory * powerMult;
+          AllGangs[name].power += additiveGain;
         }
       }
     }

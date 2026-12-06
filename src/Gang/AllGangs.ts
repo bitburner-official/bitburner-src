@@ -1,4 +1,4 @@
-import { FactionNameEnum } from "@enums";
+import { GangFactionNameEnum } from "@enums";
 import { Reviver } from "../utils/GenericReviver";
 import { JsonSchemaValidator } from "../JsonSchema/JsonSchemaValidator";
 import { dialogBoxCreate } from "../ui/React/DialogBox";
@@ -10,31 +10,31 @@ interface GangTerritory {
 
 export function getDefaultAllGangs(): Record<GangFactionName, GangTerritory> {
   return {
-    [FactionNameEnum.SlumSnakes]: {
+    [GangFactionNameEnum.SlumSnakes]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.Tetrads]: {
+    [GangFactionNameEnum.Tetrads]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.TheSyndicate]: {
+    [GangFactionNameEnum.TheSyndicate]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.TheDarkArmy]: {
+    [GangFactionNameEnum.TheDarkArmy]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.SpeakersForTheDead]: {
+    [GangFactionNameEnum.SpeakersForTheDead]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.NiteSec]: {
+    [GangFactionNameEnum.NiteSec]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionNameEnum.TheBlackHand]: {
+    [GangFactionNameEnum.TheBlackHand]: {
       power: 1,
       territory: 1 / 7,
     },

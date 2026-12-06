@@ -1,4 +1,4 @@
-import { AugmentationName } from "../Enums";
+import { AugmentationName, FactionNameEnum } from "../Enums";
 
 export const GangTaskNameEnum = {
   Unassigned: "Unassigned",
@@ -70,11 +70,11 @@ export const GangMemberUpgradeNameEnum = {
 } as const;
 
 export const GangFactionNameEnum = {
-  SlumSnakes: "Slum Snakes",
-  Tetrads: "Tetrads",
-  TheSyndicate: "The Syndicate",
-  TheDarkArmy: "The Dark Army",
-  SpeakersForTheDead: "Speakers for the Dead",
-  NiteSec: "NiteSec",
-  TheBlackHand: "The Black Hand",
+  SlumSnakes: FactionNameEnum.SlumSnakes,
+  Tetrads: FactionNameEnum.Tetrads,
+  TheSyndicate: FactionNameEnum.TheSyndicate,
+  TheDarkArmy: FactionNameEnum.TheDarkArmy,
+  SpeakersForTheDead: FactionNameEnum.SpeakersForTheDead,
+  NiteSec: FactionNameEnum.NiteSec,
+  TheBlackHand: FactionNameEnum.TheBlackHand,
 } as const;
