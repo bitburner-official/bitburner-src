@@ -47,6 +47,9 @@ export function DocumentationPopUp({ hidden }: { hidden: boolean }) {
       }
       setPath(newPath);
     },
+    getCurrentPage() {
+      return path;
+    },
   };
   return (
     <Modal

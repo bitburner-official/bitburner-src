@@ -19,7 +19,7 @@ import { iTutorialNextStep, ITutorial, iTutorialSteps } from "../../InteractiveT
 import { debounce } from "lodash";
 import { GetServer } from "../../Server/AllServers";
 
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 
 import { useRerender } from "../../ui/React/hooks";
 
@@ -146,7 +146,12 @@ function Root(props: IProps): React.ReactElement {
         ast as acorn.Node, // Pretend that ast is an acorn node
         {
           ImportDeclaration: (node: acorn.ImportDeclaration) => {
-            if (typeof node.source.value !== "string" || !currentScript) {
+            if (
+              typeof node.source.value !== "string" ||
+              node.source.value.startsWith("https://") ||
+              node.source.value.startsWith("http://") ||
+              !currentScript
+            ) {
               return;
             }
             const importedScript = getModuleScript(

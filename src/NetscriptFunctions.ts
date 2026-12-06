@@ -36,7 +36,7 @@ import {
   GangMemberUpgradeNameEnum,
   HashUpgradeEnum,
 } from "@enums";
-import { PromptEvent } from "./ui/React/PromptManager";
+import { PromptEvent } from "./ui/UIEventEmitter";
 import { GetServer } from "./Server/AllServers";
 import {
   numCycleForGrowth,

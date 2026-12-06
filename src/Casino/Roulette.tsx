@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Money } from "../ui/React/Money";
 import { BetInput } from "./BetInput";
-import { hasEnoughMoney, reachedLimit, win } from "./Game";
+import { hasEnoughMoney, checkCasinoLimit, applyCasinoOutcome } from "./Game";
 import { WHRNG } from "./RNG";
 import { trusted } from "./utils";
 
@@ -132,7 +132,7 @@ export function Roulette(): React.ReactElement {
   }
 
   function play(strategy: Strategy): void {
-    if (reachedLimit() || !hasEnoughMoney(investment)) {
+    if (checkCasinoLimit() || !hasEnoughMoney(investment)) {
       return;
     }
 
@@ -167,7 +167,7 @@ export function Roulette(): React.ReactElement {
           </>
         );
       }
-      win(gain);
+      applyCasinoOutcome(gain);
 
       setCanPlay(true);
       setLock(true);
