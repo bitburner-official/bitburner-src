@@ -34,7 +34,7 @@ export function weaken(args: (string | number | boolean)[], server: BaseServer):
         oldSec,
       )} to ${formatSecurity(newSec)} (min: ${formatSecurity(server.minDifficulty)}). Gained ${formatExp(
         expGain,
-      )} hacking exp`,
+      )} hacking exp.`,
     );
   });
 }

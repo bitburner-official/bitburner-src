@@ -8,7 +8,7 @@ import type { BaseServer } from "../../Server/BaseServer";
 export function kill(args: (string | number | boolean)[], server: BaseServer): undefined {
   try {
     if (args.length < 1 || typeof args[0] === "boolean") {
-      Terminal.error("Incorrect usage of kill command. Usage: kill [pid] or kill [scriptname] [arg1] [arg2]...");
+      Terminal.error("Incorrect usage of kill command. Usage: kill {PID|SCRIPT_NAME [ARGS...]}");
       return;
     }
 
@@ -19,7 +19,7 @@ export function kill(args: (string | number | boolean)[], server: BaseServer): u
       if (res) {
         Terminal.print(`Killing script with PID ${pid}`);
       } else {
-        Terminal.error(`Failed to kill script with PID ${pid}. No such script is running`);
+        Terminal.error(`Failed to kill script with PID ${pid}. No such script is running.`);
       }
 
       return;
@@ -30,7 +30,7 @@ export function kill(args: (string | number | boolean)[], server: BaseServer): u
     if (!hasScriptExtension(path)) return Terminal.error(`Invalid file extension. Kill can only be used on scripts.`);
     const runningScripts = findRunningScripts(path, args.slice(1), server);
     if (runningScripts === null) {
-      Terminal.error("No such script is running. Nothing to kill");
+      Terminal.error("No such script is running. Nothing to kill.");
       return;
     }
     let killed = 0;

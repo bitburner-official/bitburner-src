@@ -42,11 +42,11 @@ export function runScript(
   const numThreads = parseFloat(flags["-t"] ?? 1);
   const ramOverride = flags["--ram-override"] != null ? roundToTwo(parseFloat(flags["--ram-override"])) : undefined;
   if (!isPositiveInteger(numThreads)) {
-    return Terminal.error("Invalid number of threads specified. Number of threads must be an integer greater than 0");
+    return Terminal.error("Invalid number of threads specified. Number of threads must be an integer greater than 0.");
   }
   if (ramOverride != null && (isNaN(ramOverride) || ramOverride < RamCostConstants.Base)) {
     Terminal.error(
-      `Invalid ram override specified. Ram override must be a number greater than ${RamCostConstants.Base}`,
+      `Invalid ram override specified. Ram override must be a number greater than ${RamCostConstants.Base}.`,
     );
     return;
   }
