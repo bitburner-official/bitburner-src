@@ -37,8 +37,8 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
     },
     chargeFragment: (ctx, _rootX, _rootY) => {
       //Get the fragment object using the given coordinates
-      const rootX = helpers.number(ctx, "rootX", _rootX);
-      const rootY = helpers.number(ctx, "rootY", _rootY);
+      const rootX = helpers.nonNegativeInteger(ctx, "rootX", _rootX);
+      const rootY = helpers.nonNegativeInteger(ctx, "rootY", _rootY);
       checkStanekAPIAccess(ctx);
       const fragment = staneksGift.findFragment(rootX, rootY);
       //Check whether the selected fragment can ge charged
@@ -83,8 +83,8 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       staneksGift.clear();
     },
     canPlaceFragment: (ctx, _rootX, _rootY, _rotation, _fragmentId) => {
-      const rootX = helpers.number(ctx, "rootX", _rootX);
-      const rootY = helpers.number(ctx, "rootY", _rootY);
+      const rootX = helpers.nonNegativeInteger(ctx, "rootX", _rootX);
+      const rootY = helpers.nonNegativeInteger(ctx, "rootY", _rootY);
       const rotation = getValidFragmentRotation(ctx, _rotation);
       const fragmentId = helpers.number(ctx, "fragmentId", _fragmentId);
       checkStanekAPIAccess(ctx);
@@ -94,8 +94,8 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       return can;
     },
     placeFragment: (ctx, _rootX, _rootY, _rotation, _fragmentId) => {
-      const rootX = helpers.number(ctx, "rootX", _rootX);
-      const rootY = helpers.number(ctx, "rootY", _rootY);
+      const rootX = helpers.nonNegativeInteger(ctx, "rootX", _rootX);
+      const rootY = helpers.nonNegativeInteger(ctx, "rootY", _rootY);
       const rotation = getValidFragmentRotation(ctx, _rotation);
       const fragmentId = helpers.number(ctx, "fragmentId", _fragmentId);
       checkStanekAPIAccess(ctx);
@@ -104,8 +104,8 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       return staneksGift.place(rootX, rootY, rotation, fragment);
     },
     getFragment: (ctx, _rootX, _rootY) => {
-      const rootX = helpers.number(ctx, "rootX", _rootX);
-      const rootY = helpers.number(ctx, "rootY", _rootY);
+      const rootX = helpers.nonNegativeInteger(ctx, "rootX", _rootX);
+      const rootY = helpers.nonNegativeInteger(ctx, "rootY", _rootY);
       checkStanekAPIAccess(ctx);
       const activeFragment = staneksGift.findFragment(rootX, rootY);
       if (activeFragment !== undefined) {
@@ -118,8 +118,8 @@ export function NetscriptStanek(): InternalAPI<IStanek> {
       return undefined;
     },
     removeFragment: (ctx, _rootX, _rootY) => {
-      const rootX = helpers.number(ctx, "rootX", _rootX);
-      const rootY = helpers.number(ctx, "rootY", _rootY);
+      const rootX = helpers.nonNegativeInteger(ctx, "rootX", _rootX);
+      const rootY = helpers.nonNegativeInteger(ctx, "rootY", _rootY);
       checkStanekAPIAccess(ctx);
       return staneksGift.delete(rootX, rootY);
     },

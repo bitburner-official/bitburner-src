@@ -13,6 +13,7 @@ import { StanekConstants } from "./data/Constants";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 import { defaultMultipliers, mergeMultipliers, scaleMultipliers } from "../PersonObjects/Multipliers";
 import { Augmentations } from "../Augmentation/Augmentations";
+import { isNonNegativeInteger } from "../types";
 
 export class StaneksGift extends BaseGift {
   isBonusCharging = false;
@@ -81,7 +82,7 @@ export class StaneksGift extends BaseGift {
   }
 
   canPlace(rootX: number, rootY: number, rotation: number, fragment: Fragment): boolean {
-    if (rootX < 0 || rootY < 0) return false;
+    if (!isNonNegativeInteger(rootX) || !isNonNegativeInteger(rootY)) return false;
     if (rootX + fragment.width(rotation) > this.width()) return false;
     if (rootY + fragment.height(rotation) > this.height()) return false;
     if (this.count(fragment) >= fragment.limit) return false;

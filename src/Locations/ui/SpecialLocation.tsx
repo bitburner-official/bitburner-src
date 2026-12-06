@@ -37,7 +37,7 @@ import { ArcadeRoot } from "../../Arcade/ui/ArcadeRoot";
 import { currentNodeMults } from "../../BitNode/BitNodeMultipliers";
 import { canAccessBitNodeFeature, knowAboutBitverse } from "../../BitNode/BitNodeUtils";
 import { useRerender } from "../../ui/React/hooks";
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 import { canAcceptStaneksGift } from "../../CotMG/Helper";
 import { getDarkscapeNavigator } from "../../DarkNet/effects/effects";
 import { hasDarknetAccess } from "../../DarkNet/utils/darknetAuthUtils";

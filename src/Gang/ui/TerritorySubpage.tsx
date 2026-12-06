@@ -9,7 +9,7 @@ import { AllGangs, getClashWinChance } from "../AllGangs";
 
 import { useGang } from "./Context";
 import { TerritoryInfoModal } from "./TerritoryInfoModal";
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 import { getRecordKeys } from "../../Types/Record";
 import { GangFactionName } from "@nsdefs";
 
