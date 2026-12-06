@@ -4739,10 +4739,29 @@ interface DarknetServerDetails {
    *
    * This is a static hint, which does not change when you try to authenticate with different passwords. For interactive
    * feedback after attempting authentication, use {@link Darknet.heartbleed | heartbleed()}.
+   *
+   * @deprecated
+   *
+   * Use {@link DarknetServerDetails.staticPasswordHint | staticPasswordHint} instead.
    */
   passwordHint: string;
-  /** Data from the passwordHint, if any. */
+  /**
+   * Static password reminder text set for this server.
+   *
+   * This is a static hint, which does not change when you try to authenticate with different passwords. For interactive
+   * feedback after attempting authentication, use {@link Darknet.heartbleed | heartbleed()}.
+   */
+  staticPasswordHint: string;
+  /**
+   * Data from the staticPasswordHint, if any.
+   *
+   * @deprecated
+   *
+   * Use {@link DarknetServerDetails.passwordHintData | passwordHintData} instead.
+   */
   data: string;
+  /** Data from the staticPasswordHint, if any. */
+  passwordHintData: string;
   /** The frequency (in seconds) of the server adding its own messages to its logs, visible with {@link Darknet.heartbleed | heartbleed()}. */
   logTrafficInterval: number;
   /** The number of characters in the password */

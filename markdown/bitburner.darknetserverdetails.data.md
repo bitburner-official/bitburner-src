@@ -4,7 +4,12 @@
 
 ## DarknetServerDetails.data property
 
-Data from the passwordHint, if any.
+> Warning: This API is now obsolete.
+> 
+> Use [passwordHintData](./bitburner.darknetserverdetails.passwordhintdata.md) instead.
+> 
+
+Data from the staticPasswordHint, if any.
 
 **Signature:**
 
