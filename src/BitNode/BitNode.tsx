@@ -128,8 +128,8 @@ export function initBitNodes() {
     (
       <>
         This Source-File lets you create corporations on other BitNodes (although some BitNodes will disable this
-        mechanic) and level 3 permanently unlocks the full API. This Source-File also increases your charisma and
-        company salary multipliers by:
+        mechanic) and level 3 permanently grants free access to Office APIs and Warehouse APIs. This Source-File also
+        increases your charisma and company salary multipliers by:
         <ul>
           <li>Level 1: 8%</li>
           <li>Level 2: 12%</li>

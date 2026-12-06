@@ -4,6 +4,7 @@
 
 ## CorpUnlockName type
 
+SF 3.3 grants free access to "Office API" and "Warehouse API".
 
 **Signature:**
 

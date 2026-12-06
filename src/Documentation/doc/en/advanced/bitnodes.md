@@ -91,7 +91,7 @@ Sometime in the early 21st century, economic and political globalization turned 
 
 In this BitNode, you can create and manage your own corporation. Running a successful corporation has the potential to generate massive profits.
 
-Destroying this BitNode will give you Source-File 3, or if you already have this Source-File, it will upgrade its level up to a maximum of 3. This Source-File lets you create corporations on other BitNodes (although some BitNodes will disable this mechanic) and level 3 permanently unlocks the full API. This Source-File also increases your charisma and company salary multipliers by:
+Destroying this BitNode will give you Source-File 3, or if you already have this Source-File, it will upgrade its level up to a maximum of 3. This Source-File lets you create corporations on other BitNodes (although some BitNodes will disable this mechanic) and level 3 permanently grants free access to Office APIs and Warehouse APIs. This Source-File also increases your charisma and company salary multipliers by:
 
 - Level 1: 8%
 - Level 2: 12%
