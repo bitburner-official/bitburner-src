@@ -11375,7 +11375,11 @@ type CorpMaterialName =
   | "AI Cores"
   | "Real Estate";
 
-/** @public */
+/**
+ * SF 3.3 grants free access to "Office API" and "Warehouse API".
+ *
+ * @public
+ */
 type CorpUnlockName =
   | "Export"
   | "Smart Supply"
