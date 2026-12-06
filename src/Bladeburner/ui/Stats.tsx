@@ -14,6 +14,7 @@ import { Page, Router } from "../../ui/Router";
 import { TravelModal } from "./TravelModal";
 import WarningIcon from "@mui/icons-material/Warning";
 import { Settings } from "../../Settings/Settings";
+import { Prose } from "../../ui/React/Prose";
 
 interface StatsProps {
   bladeburner: Bladeburner;
@@ -84,25 +85,23 @@ export function Stats({ bladeburner }: StatsProps): React.ReactElement {
         <Box display="flex">
           <Tooltip
             title={
-              <Typography>
-                Performing actions will use up your stamina.
-                <br />
-                <br />
-                Your max stamina is determined primarily by your agility stat.
-                <br />
-                <br />
-                Your stamina gain rate is determined by both your agility and your max stamina. Higher max stamina leads
-                to a higher gain rate.
-                <br />
-                <br />
-                Once your stamina falls below 50% of its max value, it begins to negatively affect the success rate of
-                your contracts/operations. This penalty is shown in the overview panel. If the penalty is 15%, then this
-                means your success rate would be multiplied by 85% (100 - 15).
-                <br />
-                <br />
-                Your max stamina and stamina gain rate can also be increased by training, or through skills and
-                Augmentation upgrades.
-              </Typography>
+              <Prose>
+                <Typography>Performing actions will use up your stamina.</Typography>
+                <Typography>Your max stamina is determined primarily by your agility stat.</Typography>
+                <Typography>
+                  Your stamina gain rate is determined by both your agility and your max stamina. Higher max stamina
+                  leads to a higher gain rate.
+                </Typography>
+                <Typography>
+                  Once your stamina falls below 50% of its max value, it begins to negatively affect the success rate of
+                  your contracts/operations. This penalty is shown in the overview panel. If the penalty is 15%, then
+                  this means your success rate would be multiplied by 85% (100 - 15).
+                </Typography>
+                <Typography>
+                  Your max stamina and stamina gain rate can also be increased by training, or through skills and
+                  Augmentation upgrades.
+                </Typography>
+              </Prose>
             }
           >
             <Typography>
@@ -126,24 +125,22 @@ export function Stats({ bladeburner }: StatsProps): React.ReactElement {
         <Box display="flex">
           <Tooltip
             title={
-              <Typography component="div">
+              <Prose>
                 <Typography>
                   This is your Bladeburner division's estimate of how many Synthoids exist in your current city. An
                   accurate population estimate increases success rate estimates.
                 </Typography>
-                <br />
                 <Typography>
                   You should be careful with actions that decrease Synthoid population by percentage. Those actions can
                   kill a large number of Synthoids in a short amount of time. Low population count decreases the success
                   chance of most actions. If the population count is too low, you will need to move to another city.
                 </Typography>
                 {populationWarning && (
-                  <>
-                    <br />
+                  <Typography>
                     The intelligence agency notifies us that Synthoid population is {populationWarning}.
-                  </>
+                  </Typography>
                 )}
-              </Typography>
+              </Prose>
             }
           >
             <Typography color={populationTextColor} display="flex">

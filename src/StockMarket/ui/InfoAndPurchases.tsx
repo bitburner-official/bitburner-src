@@ -20,6 +20,7 @@ import HelpIcon from "@mui/icons-material/Help";
 import CheckIcon from "@mui/icons-material/Check";
 import { StaticModal } from "../../ui/React/StaticModal";
 import { FactionName } from "@enums";
+import { Prose } from "../../ui/React/Prose";
 
 interface IProps {
   rerender: () => void;
@@ -254,24 +255,27 @@ export function InfoAndPurchases(props: IProps): React.ReactElement {
         make sure to sell your stocks before installing Augmentations!
       </Typography>
       <StaticModal open={helpOpen} onClose={() => setHelpOpen(false)}>
-        <Typography>
-          Access to the 4S Market Data feed will display two additional pieces of information about each stock: Price
-          Forecast & Volatility
-          <br />
-          <br />
-          Price Forecast indicates the probability the stock has of increasing or decreasing. A '+' forecast means the
-          stock has a higher chance of increasing than decreasing, and a '-' means the opposite. The number of '+/-'
-          symbols is used to illustrate the magnitude of these probabilities. For example, '+++' means that the stock
-          has a significantly higher chance of increasing than decreasing, while '+' means that the stock only has a
-          slightly higher chance of increasing than decreasing.
-          <br />
-          <br />
-          Volatility represents the maximum percentage by which a stock's price can change every tick (a tick occurs
-          every few seconds while the game is running).
-          <br />
-          <br />A stock's price forecast can change over time. This is also affected by volatility. The more volatile a
-          stock is, the more its price forecast will change.
-        </Typography>
+        <Prose>
+          <Typography>
+            Access to the 4S Market Data feed will display two additional pieces of information about each stock: Price
+            Forecast & Volatility
+          </Typography>
+          <Typography>
+            Price Forecast indicates the probability the stock has of increasing or decreasing. A '+' forecast means the
+            stock has a higher chance of increasing than decreasing, and a '-' means the opposite. The number of '+/-'
+            symbols is used to illustrate the magnitude of these probabilities. For example, '+++' means that the stock
+            has a significantly higher chance of increasing than decreasing, while '+' means that the stock only has a
+            slightly higher chance of increasing than decreasing.
+          </Typography>
+          <Typography>
+            Volatility represents the maximum percentage by which a stock's price can change every tick (a tick occurs
+            every few seconds while the game is running).
+          </Typography>
+          <Typography>
+            A stock's price forecast can change over time. This is also affected by volatility. The more volatile a
+            stock is, the more its price forecast will change.
+          </Typography>
+        </Prose>
       </StaticModal>
     </>
   );

@@ -25,6 +25,7 @@ import {
 import { GameOptionsPage } from "./GameOptionsPage";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
 import { knowAboutBitverse } from "../../BitNode/BitNodeUtils";
+import { Prose } from "../../ui/React/Prose";
 
 function determineConflictKeys(
   keyBindingType: KeyBindingType,
@@ -259,27 +260,24 @@ export function KeyBindingPage(): React.ReactElement {
 
   const onClickHowToUse = () => {
     dialogBoxCreate(
-      <>
+      <Prose>
         <Typography>
           You can assign up to 2 key combinations per "action". If a key combination is assigned to many actions,
           pressing that key combination will perform all those actions.
         </Typography>
-        <br />
         <Typography>
           Some key combinations cannot be used. Your OS and browsers usually have some built-in key bindings that cannot
           be overridden. For example, on Windows, Windows+R always opens the "Run" dialog.
         </Typography>
-        <br />
         <Typography>
           When you set up key bindings, the list of conflicts may contain "Endgame content". It means that the key
           combination is currently used for features that you have not unlocked.
         </Typography>
-        <br />
         <Typography>
           On non-Apple keyboards, the "Windows" key (other names: win, start, super, meta, etc.) is shown as ⊞. On Apple
           keyboards, the command key is shown as ⌘.
         </Typography>
-      </>,
+      </Prose>,
     );
   };
 

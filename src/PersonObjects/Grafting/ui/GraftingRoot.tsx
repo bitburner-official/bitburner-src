@@ -24,6 +24,7 @@ import { calculateGraftingTimeWithBonus, getGraftingAvailableAugs } from "../Gra
 import { useCycleRerender } from "../../../ui/React/hooks";
 import type { Result } from "@nsdefs";
 import { dialogBoxCreate } from "../../../ui/React/DialogBox";
+import { Prose } from "../../../ui/React/Prose";
 
 export const GraftableAugmentations = (): Record<string, GraftableAugmentation> => {
   const gAugs: Record<string, GraftableAugmentation> = {};
@@ -112,22 +113,22 @@ export const GraftingRoot = (): React.ReactElement => {
     <Container disableGutters maxWidth="lg" sx={{ mx: 0 }}>
       <Button onClick={() => Router.back()}>Back</Button>
       <Typography variant="h4">Grafting Laboratory</Typography>
-      <Typography>
-        You find yourself in a secret laboratory, owned by a mysterious researcher.
-        <br />
-        <br />
-        The scientist explains that they've been studying augmentation grafting, the process of applying augmentations
-        without requiring a body reset.
-        <br />
-        <br />
-        Through legally questionable connections, the scientist has access to a vast array of augmentation blueprints,
-        even private designs. They offer to build and graft the augmentations to you, in exchange for both a hefty sum
-        of money, and being a lab rat.
-        <br />
-        <br />
-        When grafting augmentations, prerequisites work the same way as usual. If an augmentation has prerequisites, you
-        must buy, install or graft those prerequisites before you can graft the augmentation.
-      </Typography>
+      <Prose>
+        <Typography>You find yourself in a secret laboratory, owned by a mysterious researcher.</Typography>
+        <Typography>
+          The scientist explains that they've been studying augmentation grafting, the process of applying augmentations
+          without requiring a body reset.
+        </Typography>
+        <Typography>
+          Through legally questionable connections, the scientist has access to a vast array of augmentation blueprints,
+          even private designs. They offer to build and graft the augmentations to you, in exchange for both a hefty sum
+          of money, and being a lab rat.
+        </Typography>
+        <Typography>
+          When grafting augmentations, prerequisites work the same way as usual. If an augmentation has prerequisites,
+          you must buy, install or graft those prerequisites before you can graft the augmentation.
+        </Typography>
+      </Prose>
 
       <Box sx={{ my: 3 }}>
         <Paper sx={{ p: 1 }}>
@@ -273,15 +274,17 @@ export const GraftingRoot = (): React.ReactElement => {
           </Typography>
         </Paper>
 
-        <Typography>
-          When installed on an unconscious individual, augmentations are scanned by the body on awakening, eliminating
-          hidden malware. However, grafted augmentations do not provide this security measure.
-          <br />
-          <br />
-          Individuals who tested augmentation grafting have reported symptoms of an unknown virus, which persists even
-          after a body reset. They've dubbed it "Entropy". This virus seems to grow more potent with each grafted
-          augmentation...
-        </Typography>
+        <Prose>
+          <Typography>
+            When installed on an unconscious individual, augmentations are scanned by the body on awakening, eliminating
+            hidden malware. However, grafted augmentations do not provide this security measure.
+          </Typography>
+          <Typography>
+            Individuals who tested augmentation grafting have reported symptoms of an unknown virus, which persists even
+            after a body reset. They've dubbed it "Entropy". This virus seems to grow more potent with each grafted
+            augmentation...
+          </Typography>
+        </Prose>
       </Box>
     </Container>
   );
