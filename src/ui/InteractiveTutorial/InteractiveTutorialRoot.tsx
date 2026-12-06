@@ -89,7 +89,8 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             to interface with your home computer, and with other computers around the world.
             <br />
             <br />
-            To start with, enter
+            To start with, at the bottom of the screen enter
+            <br />
           </Typography>
           <TerminalText>{"[home /]> help"}</TerminalText>
           <Typography>
@@ -157,12 +158,8 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             Now you can see all the servers that are up to 2 nodes away, and the routes to get to them.
             <br />
             <br />
-            You can connect to any machine that is 1 node away using
+            You can connect to any machine that is 1 node away using the connect command.
             <br />
-            <br />
-          </Typography>
-          <TerminalText>{"[home /]> connect"}</TerminalText>
-          <Typography>
             <br />
             Let's connect to n00dles.
             <br />
@@ -253,7 +250,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
           <TerminalText>{"[n00dles /]> grow"}</TerminalText>
           <Typography>
             <br />
-            which tricks the company into adding money to their server, and to lower server's security level, use
+            which tricks the company into adding money to their server. To lower a server's security level, use
             <br />
             <br />
           </Typography>
@@ -316,7 +313,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
         <>
           <Typography>
             Below is a script that hacks n00dles on a continuous loop. Click it to copy it, then paste it into the
-            editor.
+            editor, overwriting what's currently there.
           </Typography>
           <br />
           <Typography component="div" sx={{ whiteSpace: "pre", backgroundColor: "background.paper" }}>
@@ -333,12 +330,12 @@ export async function main(ns) {
           </Typography>
           <br />
           <Typography component="div">
-            When using scripts to hack, you don't need to be connected to the target server. The ns.hack API (and many
-            other ns APIs) can target any server, no matter where you are.
+            When using scripts to hack, you don't need to be connected to the target server. The ns.hack API can target
+            any server, no matter where you are. (Many other APIs can target other servers too.)
             <br />
             <br />
             Almost everything we do in this tutorial can be scripted using APIs available to you right away. To check
-            what APIs are available, you can:
+            what's available, you can:
             <ul>
               <li>Use the search bar at the bottom</li>
               <li>
@@ -438,7 +435,8 @@ export async function main(ns) {
             <Box sx={{ display: "inline-flex", alignItems: "center", verticalAlign: "bottom" }}>
               <StorageIcon sx={{ color: "info.main", mr: iconMarginRight }} />
               <Typography sx={{ color: "info.main" }}>Active Scripts</Typography>
-            </Box>
+            </Box>{" "}
+            in the panel on the left-hand side.
           </Typography>
         </>
       ),
