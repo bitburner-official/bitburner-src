@@ -43,11 +43,17 @@ export const labAugmentationNames = [
 export function getBaseAugmentationPriceMultiplier(): number {
   return CONSTANTS.MultipleAugMultiplier * [1, 0.96, 0.94, 0.93][Player.activeSourceFileLvl(11)];
 }
+
+const soaAndLabAugs = new Set([...soaAugmentationNames, ...labAugmentationNames]);
+
 export function getGenericAugmentationPriceMultiplier(): number {
-  const queuedNormalAugmentationList = Player.queuedAugmentations.filter((augmentation) => {
-    return !soaAugmentationNames.includes(augmentation.name) && !labAugmentationNames.includes(augmentation.name);
-  });
-  return Math.pow(getBaseAugmentationPriceMultiplier(), queuedNormalAugmentationList.length);
+  let queuedNormalAugmentationCount = 0;
+  for (let i = 0; i < Player.queuedAugmentations.length; ++i) {
+    if (!soaAndLabAugs.has(Player.queuedAugmentations[i].name)) {
+      ++queuedNormalAugmentationCount;
+    }
+  }
+  return Math.pow(getBaseAugmentationPriceMultiplier(), queuedNormalAugmentationCount);
 }
 
 // When effectOnly == true, the augmentation is not actually added to the
@@ -185,8 +191,8 @@ export function getAugLevel(aug: Augmentation): number {
   return level;
 }
 
-export function getAugCost(aug: Augmentation): AugmentationCosts {
-  let moneyCost = aug.baseCost;
+function calculateAugCost(aug: Augmentation, skipCalculatingMoneyCost: boolean): AugmentationCosts {
+  let moneyCost = NaN;
   let repCost = aug.baseRepRequirement;
 
   switch (aug.name) {
@@ -194,8 +200,10 @@ export function getAugCost(aug: Augmentation): AugmentationCosts {
     case AugmentationName.NeuroFluxGovernor: {
       const multiplier = Math.pow(CONSTANTS.NeuroFluxGovernorLevelMult, getAugLevel(aug));
       repCost = aug.baseRepRequirement * multiplier * currentNodeMults.AugmentationRepCost;
-      moneyCost = aug.baseCost * multiplier * currentNodeMults.AugmentationMoneyCost;
-      moneyCost *= getGenericAugmentationPriceMultiplier();
+      if (!skipCalculatingMoneyCost) {
+        moneyCost = aug.baseCost * multiplier * currentNodeMults.AugmentationMoneyCost;
+        moneyCost *= getGenericAugmentationPriceMultiplier();
+      }
       break;
     }
     // SOA Augments use a unique cost method
@@ -209,16 +217,29 @@ export function getAugCost(aug: Augmentation): AugmentationCosts {
     case AugmentationName.WKSharmonizer:
     case AugmentationName.WisdomOfAthena: {
       const soaAugCount = soaAugmentationNames.filter((augName) => Player.hasAugmentation(augName)).length;
-      moneyCost = aug.baseCost * Math.pow(CONSTANTS.SoACostMult, soaAugCount);
+      if (!skipCalculatingMoneyCost) {
+        moneyCost = aug.baseCost * Math.pow(CONSTANTS.SoACostMult, soaAugCount);
+      }
       repCost = aug.baseRepRequirement * Math.pow(CONSTANTS.SoARepMult, soaAugCount);
       break;
     }
     // Standard cost
-    default:
-      moneyCost = aug.baseCost * getGenericAugmentationPriceMultiplier() * currentNodeMults.AugmentationMoneyCost;
+    default: {
+      if (!skipCalculatingMoneyCost) {
+        moneyCost = aug.baseCost * getGenericAugmentationPriceMultiplier() * currentNodeMults.AugmentationMoneyCost;
+      }
       repCost = aug.baseRepRequirement * currentNodeMults.AugmentationRepCost;
+    }
   }
   return { moneyCost, repCost };
+}
+
+export function getAugCost(aug: Augmentation): AugmentationCosts {
+  return calculateAugCost(aug, false);
+}
+
+export function getAugRepCost(aug: Augmentation): number {
+  return calculateAugCost(aug, true).repCost;
 }
 
 export function getThreadAugmentMults(level = 1, previousLevel = 0): Multipliers {

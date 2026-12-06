@@ -49,7 +49,7 @@ import { getEnumHelper } from "../../utils/EnumHelper";
 import { mergeMultipliers } from "../Multipliers";
 import { getFactionAugmentationsFiltered } from "../../Faction/FactionHelpers";
 import { Augmentations } from "../../Augmentation/Augmentations";
-import { getAugCost } from "../../Augmentation/AugmentationHelpers";
+import { getAugRepCost } from "../../Augmentation/AugmentationHelpers";
 import type { MoneySource } from "../../utils/MoneySourceTracker";
 import { formatMoney, formatSleeveShock } from "../../ui/formatNumber";
 
@@ -140,7 +140,7 @@ export class Sleeve extends Person implements SleevePerson {
         const aug = Augmentations[augName];
         if (!isAvailableForSleeve(aug)) continue;
 
-        if (fac.playerReputation > getAugCost(aug).repCost) {
+        if (fac.playerReputation > getAugRepCost(aug)) {
           availableAugs.push(aug);
         }
       }
@@ -156,7 +156,7 @@ export class Sleeve extends Person implements SleevePerson {
         const aug = Augmentations[augName];
         if (!isAvailableForSleeve(aug)) continue;
 
-        if (fac.playerReputation > getAugCost(aug).repCost) {
+        if (fac.playerReputation > getAugRepCost(aug)) {
           availableAugs.push(aug);
         }
       }
