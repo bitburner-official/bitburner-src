@@ -84,8 +84,11 @@ export function DocumentationRoot({ docPage }: { docPage?: string }): React.Reac
         <Button onClick={() => history.pop()} disabled={history.pages.length === 0}>
           Back
         </Button>
-        <Button onClick={() => history.home()} disabled={history.pages.length === 0}>
+        <Button sx={{ marginLeft: "10px" }} onClick={() => history.home()} disabled={history.pages.length === 0}>
           Home
+        </Button>
+        <Button sx={{ marginLeft: "10px" }} onClick={() => openDocExternally(history.page)}>
+          {window.electronBridge !== undefined ? "Open in Browser" : "Open in New Tab"}
         </Button>
         <DocumentationAutocomplete
           sx={{ marginLeft: "10px" }}

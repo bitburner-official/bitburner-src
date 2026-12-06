@@ -64,6 +64,7 @@ function promptForReload(window) {
         "The application will be restarted for you, do you want to kill all running scripts?",
       buttons: ["Restart", "Cancel"],
       defaultId: 0,
+      cancelId: 1,
       checkboxLabel: "Kill all running scripts",
       checkboxChecked: true,
       noLink: true,
@@ -71,9 +72,8 @@ function promptForReload(window) {
     .then(({ response, checkboxChecked }) => {
       if (response === 0) {
         reloadAndKill(window, checkboxChecked);
-      } else {
-        attachUnresponsiveAppHandler(window);
       }
+      attachUnresponsiveAppHandler(window);
     });
 }
 
