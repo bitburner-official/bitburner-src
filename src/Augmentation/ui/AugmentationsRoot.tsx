@@ -154,15 +154,15 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
                 <Prose>
                   <Typography>Installing will reset</Typography>
                   <ul>
-                    <li>Money</li>
-                    <li>Skill / experience</li>
-                    <li>Every server except home</li>
-                    <li>Factions and reputation</li>
-                    <li>Current work activity</li>
+                    <li>money</li>
+                    <li>skill / experience</li>
+                    <li>every server except home</li>
+                    <li>factions and reputation</li>
+                    <li>current work activity</li>
                   </ul>
                   <Typography>You will keep:</Typography>
                   <ul>
-                    <li>All scripts on home</li>
+                    <li>all scripts on home</li>
                     <li>home ram and cores</li>
                   </ul>
                   <Typography>It is recommended to install several Augmentations at once.</Typography>
