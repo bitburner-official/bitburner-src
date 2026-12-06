@@ -83,7 +83,7 @@ If you are really sure that this is not an oversight, you can suppress the warni
 
 Here are some [terminal](terminal.md) commands you will find useful when working with scripts:
 
-**check [script] [args...]**
+**check SCRIPT_NAME [ARGS...]**
 
 Prints the logs of the script specified by the name and arguments to [Terminal](terminal.md).
 Remember that scripts are uniquely identified by their arguments as well as their name, and
@@ -98,7 +98,7 @@ $ check foo.js foodnstuff
 
 Shows the current server's [RAM](ram.md) usage and availability
 
-**kill [pid]** or **kill [script] [args...]**
+**kill PID** or **kill SCRIPT_NAME [ARGS...]**
 
 Stops a script that is running with the specified PID, or script name and arguments.
 Remember that scripts are identified by their arguments as well as their name, and
@@ -110,16 +110,16 @@ Instead use:
 $ kill foo.js 1 2
 ```
 
-**mem [script] [-t] [n]**
+**mem SCRIPT_NAME [-t NUM_THREADS]**
 
-Check how much [RAM](ram.md) a script requires to run with "n" threads
+Check how much [RAM](ram.md) a script requires to run with NUM_THREADS threads
 
 ```text
-$ mem [scriptname] -t n
+$ mem SCRIPT_NAME -t NUM_THREADS
 $ mem hack.js -t 500
 ```
 
-**nano [script]**
+**nano FILE**
 
 Create/Edit a script.
 The name of a script must end with a script extension (.js, .jsx, .ts, .tsx). You can also create a text file with a text extension (.txt, .json, .css).
@@ -128,13 +128,13 @@ The name of a script must end with a script extension (.js, .jsx, .ts, .tsx). Yo
 
 Displays all scripts that are actively running on the current [server](servers.md)
 
-**rm [script]**
+**rm FILE**
 
 Permanently delete a script from the [server](servers.md). Can only be undone with a save import.
 
-**run [script] [-t] [n] [args...]**
+**run FILE [-t NUM_THREADS] [ARGS...]**
 
-Run a script with n threads and the specified arguments.
+Run a script with NUM_THREADS threads and the specified arguments.
 Each argument should be separated by a space.
 Both the thread count and arguments are optional.
 If neither are specified, then the script will be run with a single thread and no arguments.
@@ -165,7 +165,7 @@ Run `foo.js` with 50 threads and a single argument: `foodnstuff`:
 $ run foo.js -t 50 foodnstuff
 ```
 
-**tail [pid]** or **tail [script] [args...]**
+**tail PID** or **tail SCRIPT_NAME [ARGS...]**
 
 Displays the logs of the script specified by the PID or filename and arguments.
 Remember that scripts are identified by their arguments as well as their filename.
