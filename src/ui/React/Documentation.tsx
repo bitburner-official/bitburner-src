@@ -4,7 +4,7 @@ import { CONSTANTS } from "../../Constants";
 import { resolvePage } from "../../Documentation/root";
 
 interface Navigator {
-  navigate: (s: string, external: boolean) => void;
+  navigate: (s: string) => void;
   getCurrentPage: () => FilePath | undefined;
 }
 

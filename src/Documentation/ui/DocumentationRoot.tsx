@@ -23,13 +23,13 @@ export function DocumentationRoot({ docPage }: { docPage?: string }): React.Reac
     /**
      * This function is used for navigating inside the documentation tab.
      */
-    navigate(href: string, openExternally: boolean) {
+    navigate(href: string) {
       const { path, forceOpenExternally } = convertNavigatorHref(href, history.page);
       if (!path) {
         console.error(`Bad path ${href} from ${history.page} while navigating docs.`);
         return;
       }
-      if (openExternally || forceOpenExternally) {
+      if (forceOpenExternally) {
         openDocExternally(path);
         return;
       }
@@ -95,8 +95,8 @@ export function DocumentationRoot({ docPage }: { docPage?: string }): React.Reac
         </Button>
         <DocumentationAutocomplete
           sx={{ marginLeft: "10px" }}
-          onChange={(path, external) => {
-            navigator.navigate(path, external);
+          onChange={(path) => {
+            navigator.navigate(path);
           }}
         />
       </Box>

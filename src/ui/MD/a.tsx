@@ -41,10 +41,14 @@ export const A = (props: React.PropsWithChildren<{ href?: string }>): React.Reac
   // new tab. Note that if the anchor element does not have an href attribute, browsers will activate the autoscroll
   // mode when middle-clicking. In that case, neither onClick nor onAuxClick is triggered.
   const onClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
+    // Ctrl or Meta+click: let the browser open the doc in a new tab. No in-game navigation is needed.
+    if (event.ctrlKey || event.metaKey) {
+      return;
+    }
     // When left-clicking the anchor element, by default, browsers navigate the current tab to the specified URL.
     // To perform an in-game UI navigation, we need to cancel this default behavior.
     event.preventDefault();
-    navigator.navigate(href, event.ctrlKey || event.metaKey);
+    navigator.navigate(href);
   };
 
   // In the in-game doc viewer, links are highlighted with an underline, but the color is the same as the normal text.

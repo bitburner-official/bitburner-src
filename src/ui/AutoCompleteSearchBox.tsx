@@ -1,4 +1,4 @@
-import { Autocomplete, SxProps, TextField } from "@mui/material";
+import { Autocomplete, type AutocompleteProps, SxProps, TextField } from "@mui/material";
 import React, { useState, SyntheticEvent } from "react";
 import dice from "fast-dice-coefficient";
 
@@ -8,6 +8,7 @@ type AutoCompleteSearchBoxProps = {
   maxSuggestions: number;
   suggestionList: () => string[];
   ignoredTextRegex: RegExp;
+  renderOption?: AutocompleteProps<string, false, true, true>["renderOption"];
   onSelection: (
     event: SyntheticEvent<Element, Event>,
     selection: string,
@@ -28,6 +29,7 @@ export function AutoCompleteSearchBox({
   maxSuggestions,
   suggestionList,
   ignoredTextRegex,
+  renderOption,
   onSelection,
   width = 500,
 }: AutoCompleteSearchBoxProps) {
@@ -78,8 +80,11 @@ export function AutoCompleteSearchBox({
           }}
         />
       )}
+      renderOption={renderOption}
       filterOptions={(options) => options}
-      onChange={(event, selection) => onSelection(event, selection, options, searchValue)}
+      onChange={(event, selection) => {
+        onSelection(event, selection, options, searchValue);
+      }}
     />
   );
 }
