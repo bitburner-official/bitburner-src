@@ -91,6 +91,7 @@ export function InteractiveTutorialRoot(): React.ReactElement {
             <br />
             To start with, at the bottom of the screen enter
             <br />
+            <br />
           </Typography>
           <TerminalText>{"[home /]> help"}</TerminalText>
           <Typography>
