@@ -172,27 +172,32 @@ export const GoInstructionsPage = (): React.ReactElement => {
           <Grid item className={classes.instructionsBlurb}>
             <Typography variant="h5">Special Rule Details</Typography>
             <br />
-            <Typography>
-              * Because these subnets have fallen into disrepair, they are not always perfectly square. Dead areas, such
-              as the top-left corner in the example above, are not part of the subnet. They do not count as territory,
-              and do not provide open ports to adjacent routers.
-              <br />
-              <br />
-              * You cannot suicide your own routers by cutting off access to their last remaining open node. You also
-              cannot suicide a router by placing it in a node that is completely surrounded by your opponent's routers.
-              <br />
-              <br />
-              * There is one exception to the suicide rule: You can place a router on ANY node if it would capture any
-              of the opponent's routers.
-              <br />
-              <br />
-              * You cannot repeat previous board states. This rule prevents infinite loops of capturing and
-              re-capturing. This means that in some cases you cannot immediately capture an enemy network that is
-              flashing and vulnerable.
-              <br />
-              <br />
-              Note that you CAN re-capture eventually, but you must play somewhere else on the board first, to make the
-              overall board state different.
+            <Typography component="div">
+              <ul>
+                <li>
+                  Because these subnets have fallen into disrepair, they are not always perfectly square. Dead areas,
+                  such as the top-left corner in the example above, are not part of the subnet. They do not count as
+                  territory, and do not provide open ports to adjacent routers.
+                </li>
+                <li>
+                  You cannot suicide your own routers by cutting off access to their last remaining open node. You also
+                  cannot suicide a router by placing it in a node that is completely surrounded by your opponent's
+                  routers.
+                </li>
+                <li>
+                  There is one exception to the suicide rule: You can place a router on ANY node if it would capture any
+                  of the opponent's routers.
+                </li>
+                <li>
+                  You cannot repeat previous board states. This rule prevents infinite loops of capturing and
+                  re-capturing. This means that in some cases you cannot immediately capture an enemy network that is
+                  flashing and vulnerable.
+                </li>
+                <li>
+                  Note that you CAN re-capture eventually, but you must play somewhere else on the board first, to make
+                  the overall board state different.
+                </li>
+              </ul>
             </Typography>
           </Grid>
           <Grid item className={classes.instructionBoardWrapper}>
@@ -209,35 +214,36 @@ export const GoInstructionsPage = (): React.ReactElement => {
             <Typography variant="h5">Strategy</Typography>
             <br />
             <br />
-            <Typography>
-              * You can place routers and look at the board state via the "ns.go" api. For more details, go to the{" "}
-              <DocumentationLink page="programming/go_algorithms.md">IPvGO</DocumentationLink> page in the documentation
-              tab.
-              <br />
-              <br />
-              * If a network surrounds a single empty node, the opponent can eventually capture it by filling in that
-              node. However, if your network has two separate empty nodes inside of it, the suicide rule prevents the
-              opponent from filling up either of them. This means your network cannot be captured! Try to build your
-              networks to surround several different empty nodes, and avoid filling in your network's empty nodes when
-              possible.
-              <br />
-              <br />
-              * Pay attention to when a network of routers has only one or two open ports to empty spaces! That is your
-              opportunity to defend your network, or capture the opposing faction's.
-              <br />
-              <br />
-              * Every faction has a different style, and different weaknesses. Try to identify what they are good and
-              bad at doing.
-              <br />
-              <br />
-              * The best way to learn strategies is to experiment and find out what works!
-              <br />
-              <br />* This game is Go with slightly simplified scoring. For more rule details and strategies try{" "}
-              <Link href={"https://way-to-go.gitlab.io/#/en/capture-stones"} target={"_blank"} rel="noreferrer">
-                The Way to Go interactive guide.
-              </Link>{" "}
-              <br />
-              <br />
+            <Typography component="div">
+              <ul>
+                <li>
+                  You can place routers and look at the board state via the "ns.go" api. For more details, go to the{" "}
+                  <DocumentationLink page="programming/go_algorithms.md">IPvGO</DocumentationLink> page in the
+                  documentation tab.
+                </li>
+                <li>
+                  If a network surrounds a single empty node, the opponent can eventually capture it by filling in that
+                  node. However, if your network has two separate empty nodes inside of it, the suicide rule prevents
+                  the opponent from filling up either of them. This means your network cannot be captured! Try to build
+                  your networks to surround several different empty nodes, and avoid filling in your network's empty
+                  nodes when possible.
+                </li>
+                <li>
+                  Pay attention to when a network of routers has only one or two open ports to empty spaces! That is
+                  your opportunity to defend your network, or capture the opposing faction's.
+                </li>
+                <li>
+                  Every faction has a different style, and different weaknesses. Try to identify what they are good and
+                  bad at doing.
+                </li>
+                <li>The best way to learn strategies is to experiment and find out what works!</li>
+                <li>
+                  This game is Go with slightly simplified scoring. For more rule details and strategies try{" "}
+                  <Link href={"https://way-to-go.gitlab.io/#/en/capture-stones"} target={"_blank"} rel="noreferrer">
+                    The Way to Go interactive guide.
+                  </Link>
+                </li>
+              </ul>
             </Typography>
           </Grid>
         </Grid>
