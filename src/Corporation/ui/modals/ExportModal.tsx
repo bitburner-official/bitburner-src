@@ -85,23 +85,19 @@ export function ExportModal(props: ExportModalProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Typography>
+      <Typography component={"div"}>
         Select the industry and city to export this material to, as well as how much of this material to export per
         second.
         <br />
         <br />
         You can use 'MAX', 'EINV', 'IINV', 'EPROD' or 'IPROD' in the amount for:
-        <br />
-        - 'MAX' to export maximum amount possible.
-        <br />
-        - 'EINV' export city's inventory of the material.
-        <br />
-        - 'IINV' import city's inventory of the material.
-        <br />
-        - 'EPROD' export city's per second production of the material
-        <br />
-        - 'IPROD' import city's per second production of the material
-        <br />
+        <ul>
+          <li>'MAX' to export maximum amount possible.</li>
+          <li>'EINV' export city's inventory of the material.</li>
+          <li>'IINV' import city's inventory of the material.</li>
+          <li>'EPROD' export city's per second production of the material</li>
+          <li>'IPROD' import city's per second production of the material</li>
+        </ul>
         Note: Consumption is negative production.
         <br />
         <br />

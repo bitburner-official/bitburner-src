@@ -122,15 +122,15 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
                   <Typography>
                     WARNING: Installing your Augmentations resets most of your progress, including:
                   </Typography>
-                  <br />
-                  <Typography>- Stats/Skill levels and Experience</Typography>
-                  <Typography>- Money</Typography>
-                  <Typography>- Scripts on every computer but your home computer</Typography>
-                  <Typography>- Cloud servers</Typography>
-                  <Typography>- Hacknet</Typography>
-                  <Typography>- Faction/Company reputation</Typography>
-                  <Typography>- Stocks</Typography>
-                  <br />
+                  <ul>
+                    <li>Stats/Skill levels and Experience</li>
+                    <li>Money</li>
+                    <li>Scripts on every computer but your home computer</li>
+                    <li>Cloud servers</li>
+                    <li>Hacknet</li>
+                    <li>Faction/Company reputation</li>
+                    <li>Stocks</li>
+                  </ul>
                   <Typography>
                     Installing Augmentations lets you start over with the perks and benefits granted by all of the
                     Augmentations you have ever installed. Also, you will keep any scripts and RAM/Core upgrades on your
@@ -149,20 +149,18 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
             confirmationText={
               <>
                 Installing will reset
-                <br />
-                <br />- money
-                <br />- skill / experience
-                <br />- every server except home
-                <br />- factions and reputation
-                <br />- current work activity
-                <br />
-                <br />
+                <ul>
+                  <li>money</li>
+                  <li>skill / experience</li>
+                  <li>every server except home</li>
+                  <li>factions and reputation</li>
+                  <li>current work activity</li>
+                </ul>
                 You will keep:
-                <br />
-                <br />- All scripts on home
-                <br />- home ram and cores
-                <br />
-                <br />
+                <ul>
+                  <li>All scripts on home</li>
+                  <li>home ram and cores</li>
+                </ul>
                 It is recommended to install several Augmentations at once.
               </>
             }
