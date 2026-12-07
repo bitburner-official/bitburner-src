@@ -24,6 +24,11 @@ import { PlayerOwnedAugmentation } from "../../../src/Augmentation/PlayerOwnedAu
 import { BlackOperation } from "../../../src/Bladeburner/Actions/BlackOperation";
 import { joinFaction } from "../../../src/Faction/FactionHelpers";
 import { Factions } from "../../../src/Faction/Factions";
+import { initGameEnvironment } from "../Utilities";
+
+beforeAll(() => {
+  initGameEnvironment();
+});
 
 describe("Bladeburner Actions", () => {
   const SampleContract = Contract.createId(BladeburnerContractName.Tracking);
