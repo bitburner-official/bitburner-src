@@ -537,8 +537,8 @@ export async function main(ns) {
           inaccessible at the start and will be unlocked later.
           <br />
           <br />
-          If you click a link in these pages while holding Ctrl key (Control key on Mac keyboard), it will be opened in
-          a new tab. If you play the Steam version, that link will be opened in your default browser.
+          Clicking a link in these pages while holding the Ctrl key (Command key on macOS) opens the link
+          {window.electronBridge !== undefined ? " externally" : " in a new tab"}.
           <br />
           <br />
           You should at least check these pages:

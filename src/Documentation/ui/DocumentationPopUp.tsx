@@ -32,7 +32,7 @@ export function DocumentationPopUp({ hidden }: { hidden: boolean }) {
     /**
      * This function is used for navigating inside the documentation popup.
      */
-    navigate(href: string, openExternally: boolean) {
+    navigate(href: string) {
       if (!path) {
         return;
       }
@@ -41,7 +41,7 @@ export function DocumentationPopUp({ hidden }: { hidden: boolean }) {
         console.error(`Bad path ${href} while navigating docs.`);
         return;
       }
-      if (openExternally || forceOpenExternally) {
+      if (forceOpenExternally) {
         openDocExternally(newPath);
         return;
       }

@@ -23,7 +23,7 @@ import { useScriptEditorContext } from "./ScriptEditorContext";
 import { CurrentKeyBindings, parseKeyCombinationsToString, ScriptEditorAction } from "../../utils/KeyBindingUtils";
 import { DocumentationAutocomplete } from "../../Documentation/ui/DocumentationAutocomplete";
 import { openDocumentationPopUp } from "../../Documentation/root";
-import { defaultNsApiPage, openDocExternally } from "../../ui/React/Documentation";
+import { defaultNsApiPage } from "../../ui/React/Documentation";
 import { DocumentationLink } from "../../ui/React/DocumentationLink";
 
 type IStandaloneCodeEditor = monaco.editor.IStandaloneCodeEditor;
@@ -101,11 +101,7 @@ export function Toolbar({ editor, onSave, onRun, onBeautify }: IProps) {
         </Tooltip>
         <DocumentationAutocomplete
           sx={{ marginRight: "10px" }}
-          onChange={(path, external) => {
-            if (external) {
-              openDocExternally(path);
-              return;
-            }
+          onChange={(path) => {
             openDocumentationPopUp(path);
           }}
           width={350}
