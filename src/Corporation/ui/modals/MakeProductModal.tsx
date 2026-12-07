@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { dialogBoxCreate } from "../../../ui/React/DialogBox";
 import { Modal } from "../../../ui/React/Modal";
+import { Prose } from "../../../ui/React/Prose";
 import { IndustriesData } from "../../data/IndustryData";
 import { IndustryType } from "@enums";
 import * as actions from "../../Actions";
@@ -67,19 +68,18 @@ export function MakeProductModal(props: IProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Typography>
-        <br />
-        {data.product.desc}
-        <br />
-        <br />
-        To begin developing a product, first choose the city in which it will be designed. The stats of your employees
-        in the selected city affect the properties of the finished product, such as its quality, performance, and
-        durability.
-        <br />
-        <br />
-        You can also choose to invest money in the design and marketing of the product. Investing money in its design
-        will result in a superior product. Investing money in marketing the product will help the product's sales.
-      </Typography>
+      <Prose>
+        <Typography>{data.product.desc}</Typography>
+        <Typography>
+          To begin developing a product, first choose the city in which it will be designed. The stats of your employees
+          in the selected city affect the properties of the finished product, such as its quality, performance, and
+          durability.
+        </Typography>
+        <Typography>
+          You can also choose to invest money in the design and marketing of the product. Investing money in its design
+          will result in a superior product. Investing money in marketing the product will help the product's sales.
+        </Typography>
+      </Prose>
       <Select style={{ margin: "5px" }} onChange={onCityChange} defaultValue={city}>
         {availableCities.map((cityName: string) => (
           <MenuItem key={cityName} value={cityName}>

@@ -12,7 +12,6 @@ import { Fragments } from "../Fragment";
 import { DummyGrid } from "./DummyGrid";
 import Container from "@mui/material/Container";
 import { useRerender } from "../../ui/React/hooks";
-import { Prose } from "../../ui/React/Prose";
 
 interface IProps {
   staneksGift: StaneksGift;
@@ -30,7 +29,7 @@ export function StaneksGiftRoot({ staneksGift }: IProps): React.ReactElement {
           color="info"
           onClick={() =>
             dialogBoxCreate(
-              <Prose>
+              <>
                 <Typography>
                   Stanek's Gift is a powerful, unique augmentation obtained by joining the Church of the Machine God,
                   which can be found in Chongqing. It is only possible to join the church if you are in BitNode 13 or
@@ -38,12 +37,14 @@ export function StaneksGiftRoot({ staneksGift }: IProps): React.ReactElement {
                   installed any augmentations beside NeuroFlux Governors. You are, however, permitted to install
                   augmentations as normal once you have joined the church.
                 </Typography>
+                <br />
                 <Typography>
                   Initially, those bearing the gift will find that its overwhelming power worsens all of their stats by
                   10%. This penalty can be overcome in time by receiving free upgrades from the Church of the Machine
                   God faction, but the reputation requirements for these upgrades are steep, and you can only obtain
                   reputation with the church by charging the gift.
                 </Typography>
+                <br />
                 <Typography>
                   In order to charge Stanek's Gift, the user must first arrange stat-modifying fragments within the grid
                   located on the device. This may be done manually or by scripts that utilize the Stanek's Gift
@@ -52,6 +53,7 @@ export function StaneksGiftRoot({ staneksGift }: IProps): React.ReactElement {
                   around to mirror their original shape. Note that the size of the grid is determined by the BitNode you
                   are currently in and the level of your Source File 13, if applicable.
                 </Typography>
+                <br />
                 <Typography>
                   There exist two kinds of fragments. The first are Stat Fragments, which take up 4 tiles of the grid.
                   Each Stat Fragment is unique, and there is only one of each. There is no way to obtain more of these
@@ -63,105 +65,107 @@ export function StaneksGiftRoot({ staneksGift }: IProps): React.ReactElement {
                   user, Booster Fragments increase the efficacy of adjacent Stat Fragments by 10%, and do not need to be
                   charged. Multiple Booster Fragments can affect the same Stat Fragment.
                 </Typography>
-                <div>
-                  <DummyGrid
-                    width={4}
-                    height={4}
-                    fragments={[
-                      new ActiveFragment({
-                        x: 0,
-                        y: 0,
-                        rotation: 0,
-                        fragment: Fragments.find((f) => f.id === 5) ?? Fragments[0],
-                      }),
-                      new ActiveFragment({
-                        x: 0,
-                        y: 2,
-                        rotation: 0,
-                        fragment: Fragments.find((f) => f.id === 101) ?? Fragments[0],
-                      }),
-                    ]}
-                  />
-                  <Typography sx={{ fontStyle: "italic" }}>
-                    This Booster Fragment provides a bonus to the adjacent Stat Fragment.
-                  </Typography>
-                </div>
-                <div>
-                  <DummyGrid
-                    width={3}
-                    height={4}
-                    fragments={[
-                      new ActiveFragment({
-                        x: 0,
-                        y: 1,
-                        rotation: 3,
-                        fragment: Fragments.find((f) => f.id === 100) ?? Fragments[0],
-                      }),
-                      new ActiveFragment({
-                        x: 0,
-                        y: 0,
-                        rotation: 2,
-                        fragment: Fragments.find((f) => f.id === 1) ?? Fragments[0],
-                      }),
-                    ]}
-                  />
-                  <Typography sx={{ fontStyle: "italic" }}>
-                    Even though the Booster Fragment touches the Stat Fragment in multiple places, the bonus is only
-                    applied once.
-                  </Typography>
-                </div>
-                <div>
-                  <DummyGrid
-                    width={4}
-                    height={4}
-                    fragments={[
-                      new ActiveFragment({
-                        x: 0,
-                        y: 0,
-                        rotation: 0,
-                        fragment: Fragments.find((f) => f.id === 5) ?? Fragments[0],
-                      }),
-                      new ActiveFragment({
-                        x: 1,
-                        y: 1,
-                        rotation: 0,
-                        fragment: Fragments.find((f) => f.id === 105) ?? Fragments[0],
-                      }),
-                    ]}
-                  />
-                  <Typography sx={{ fontStyle: "italic" }}>
-                    This Booster Fragment does nothing, as it is not touching a Stat Fragment.
-                  </Typography>
-                </div>
-                <div>
-                  <DummyGrid
-                    width={4}
-                    height={4}
-                    fragments={[
-                      new ActiveFragment({
-                        x: 0,
-                        y: 0,
-                        rotation: 1,
-                        fragment: Fragments.find((f) => f.id === 27) ?? Fragments[0],
-                      }),
-                      new ActiveFragment({
-                        x: 0,
-                        y: 1,
-                        rotation: 2,
-                        fragment: Fragments.find((f) => f.id === 100) ?? Fragments[0],
-                      }),
-                      new ActiveFragment({
-                        x: 2,
-                        y: 0,
-                        rotation: 1,
-                        fragment: Fragments.find((f) => f.id === 30) ?? Fragments[0],
-                      }),
-                    ]}
-                  />
-                  <Typography sx={{ fontStyle: "italic" }}>
-                    This Booster Fragment provides a bonus to both Stat Fragments it's touching.
-                  </Typography>
-                </div>
+                <br />
+
+                <DummyGrid
+                  width={4}
+                  height={4}
+                  fragments={[
+                    new ActiveFragment({
+                      x: 0,
+                      y: 0,
+                      rotation: 0,
+                      fragment: Fragments.find((f) => f.id === 5) ?? Fragments[0],
+                    }),
+                    new ActiveFragment({
+                      x: 0,
+                      y: 2,
+                      rotation: 0,
+                      fragment: Fragments.find((f) => f.id === 101) ?? Fragments[0],
+                    }),
+                  ]}
+                />
+                <Typography sx={{ fontStyle: "italic" }}>
+                  This Booster Fragment provides a bonus to the adjacent Stat Fragment.
+                </Typography>
+                <br />
+
+                <DummyGrid
+                  width={3}
+                  height={4}
+                  fragments={[
+                    new ActiveFragment({
+                      x: 0,
+                      y: 1,
+                      rotation: 3,
+                      fragment: Fragments.find((f) => f.id === 100) ?? Fragments[0],
+                    }),
+                    new ActiveFragment({
+                      x: 0,
+                      y: 0,
+                      rotation: 2,
+                      fragment: Fragments.find((f) => f.id === 1) ?? Fragments[0],
+                    }),
+                  ]}
+                />
+                <Typography sx={{ fontStyle: "italic" }}>
+                  Even though the Booster Fragment touches the Stat Fragment in multiple places, the bonus is only
+                  applied once.
+                </Typography>
+                <br />
+
+                <DummyGrid
+                  width={4}
+                  height={4}
+                  fragments={[
+                    new ActiveFragment({
+                      x: 0,
+                      y: 0,
+                      rotation: 0,
+                      fragment: Fragments.find((f) => f.id === 5) ?? Fragments[0],
+                    }),
+                    new ActiveFragment({
+                      x: 1,
+                      y: 1,
+                      rotation: 0,
+                      fragment: Fragments.find((f) => f.id === 105) ?? Fragments[0],
+                    }),
+                  ]}
+                />
+                <Typography sx={{ fontStyle: "italic" }}>
+                  This Booster Fragment does nothing, as it is not touching a Stat Fragment.
+                </Typography>
+                <br />
+
+                <DummyGrid
+                  width={4}
+                  height={4}
+                  fragments={[
+                    new ActiveFragment({
+                      x: 0,
+                      y: 0,
+                      rotation: 1,
+                      fragment: Fragments.find((f) => f.id === 27) ?? Fragments[0],
+                    }),
+                    new ActiveFragment({
+                      x: 0,
+                      y: 1,
+                      rotation: 2,
+                      fragment: Fragments.find((f) => f.id === 100) ?? Fragments[0],
+                    }),
+                    new ActiveFragment({
+                      x: 2,
+                      y: 0,
+                      rotation: 1,
+                      fragment: Fragments.find((f) => f.id === 30) ?? Fragments[0],
+                    }),
+                  ]}
+                />
+                <Typography sx={{ fontStyle: "italic" }}>
+                  This Booster Fragment provides a bonus to both Stat Fragments it's touching.
+                </Typography>
+                <br />
+
                 <Typography>
                   Stat Fragments are charged using the stanek.chargeFragment(rootX, rootY) NetScript API function. The
                   charging process ordinarily takes 1000ms to complete, but only takes 200ms during bonus time. When the
@@ -173,7 +177,7 @@ export function StaneksGiftRoot({ staneksGift }: IProps): React.ReactElement {
                   will not decrease over time, but it will be reset to 0 upon removing it from the board or installing
                   augmentations.
                 </Typography>
-              </Prose>,
+              </>,
             )
           }
         />

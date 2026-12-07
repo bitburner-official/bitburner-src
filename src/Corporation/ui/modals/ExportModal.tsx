@@ -17,6 +17,7 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useRerender } from "../../../ui/React/hooks";
 import { getRecordKeys } from "../../../Types/Record";
 import { ButtonWithTooltip } from "../../../ui/Components/ButtonWithTooltip";
+import { Prose } from "../../../ui/React/Prose";
 
 interface ExportModalProps {
   open: boolean;
@@ -85,28 +86,24 @@ export function ExportModal(props: ExportModalProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Typography>
-        Select the industry and city to export this material to, as well as how much of this material to export per
-        second.
-        <br />
-        <br />
-        You can use 'MAX', 'EINV', 'IINV', 'EPROD' or 'IPROD' in the amount for:
-        <br />
-        - 'MAX' to export maximum amount possible.
-        <br />
-        - 'EINV' export city's inventory of the material.
-        <br />
-        - 'IINV' import city's inventory of the material.
-        <br />
-        - 'EPROD' export city's per second production of the material
-        <br />
-        - 'IPROD' import city's per second production of the material
-        <br />
-        Note: Consumption is negative production.
-        <br />
-        <br />
-        For example: setting the amount "(EINV-20)/10" would try to export all except 20 of the material.
-      </Typography>
+      <Prose>
+        <Typography>
+          Select the industry and city to export this material to, as well as how much of this material to export per
+          second.
+        </Typography>
+        <Typography>You can use 'MAX', 'EINV', 'IINV', 'EPROD' or 'IPROD' in the amount for:</Typography>
+        <div>
+          <Typography>- 'MAX' to export maximum amount possible.</Typography>
+          <Typography>- 'EINV' export city's inventory of the material.</Typography>
+          <Typography>- 'IINV' import city's inventory of the material.</Typography>
+          <Typography>- 'EPROD' export city's per second production of the material</Typography>
+          <Typography>- 'IPROD' import city's per second production of the material</Typography>
+        </div>
+        <Typography>Note: Consumption is negative production.</Typography>
+        <Typography>
+          For example: setting the amount "(EINV-20)/10" would try to export all except 20 of the material.
+        </Typography>
+      </Prose>
       <Select onChange={onTargetDivisionChange} value={targetDivision?.name ?? ""}>
         {possibleDivisions.map((division) => (
           <MenuItem key={division.name} value={division.name}>
