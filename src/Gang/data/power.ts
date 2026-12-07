@@ -1,6 +1,6 @@
 import { type GangFactionName, GangFactionNameEnum } from "../Enums";
 
-export const PowerMultiplier: Record<GangFactionName, number | undefined> = {
+export const PowerMultiplier: Record<GangFactionName, number> = {
   [GangFactionNameEnum.SlumSnakes]: 1,
   [GangFactionNameEnum.Tetrads]: 2,
   [GangFactionNameEnum.TheSyndicate]: 2,

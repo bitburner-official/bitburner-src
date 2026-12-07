@@ -202,7 +202,6 @@ export class Gang {
         } else {
           // Additive gain (50% chance)
           const powerMult = PowerMultiplier[name];
-          if (powerMult === undefined) throw new Error("Should not be undefined");
           const additiveGain = 0.75 * gainRoll * AllGangs[name].territory * powerMult;
           AllGangs[name].power += additiveGain;
         }
