@@ -36,7 +36,7 @@ export function DocumentationRoot({ docPage }: { docPage?: string }): React.Reac
       history.push(path);
     },
     getCurrentPage() {
-      return history.page;
+      return deepLink ? asFilePath(deepLink) : history.page;
     },
   };
 
