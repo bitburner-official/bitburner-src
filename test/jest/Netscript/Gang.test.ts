@@ -5,6 +5,8 @@ import { getNS, getWorkerScriptAndNS, initGameEnvironment, setupBasicTestingEnvi
 import { GangConstants } from "../../../src/Gang/data/Constants";
 import { joinFaction } from "../../../src/Faction/FactionHelpers";
 import { Factions } from "../../../src/Faction/Factions";
+import { getRecordKeys } from "../../../src/Types/Record";
+import type { GangFactionName } from "@nsdefs";
 
 beforeAll(() => {
   initGameEnvironment();
@@ -24,7 +26,7 @@ describe("ns.gang.getAllGangInformation", () => {
   test("should return territory and power info for all gangs including the player's", () => {
     const ns = getNS();
     const info = ns.gang.getAllGangInformation();
-    const gangNames = Object.keys(info);
+    const gangNames = getRecordKeys(info);
 
     // Should include all 7 gangs
     expect(gangNames).toHaveLength(Object.keys(AllGangs).length);
@@ -91,7 +93,8 @@ describe("createGang", () => {
       const { ws, ns } = getWorkerScriptAndNS();
       Player.karma = GangConstants.GangKarmaRequirement;
       joinFaction(Factions[FactionName.SlumSnakes]);
-      expect(ns.gang.createGang(FactionName.Illuminati)).toBe(false);
+      // Intentionally perform an incorrect type cast to test this error case.
+      expect(ns.gang.createGang(FactionName.Illuminati as GangFactionName)).toBe(false);
       expect(ws.scriptRef.logs[0]).toMatch("does not allow creating a gang");
     });
     test("Not a faction member", () => {
