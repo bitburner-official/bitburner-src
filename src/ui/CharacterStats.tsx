@@ -29,11 +29,13 @@ const EmployersModal = ({ open, onClose }: EmployersModalProps): React.ReactElem
     <Modal open={open} onClose={onClose}>
       <>
         <Typography variant="h5">All Employers</Typography>
-        <ul>
-          {Object.keys(Player.jobs).map((j) => (
-            <Typography key={j}>* {j}</Typography>
-          ))}
-        </ul>
+        <Typography component="div">
+          <ul>
+            {Object.keys(Player.jobs).map((j) => (
+              <li key={j}>{j}</li>
+            ))}
+          </ul>
+        </Typography>
       </>
     </Modal>
   );

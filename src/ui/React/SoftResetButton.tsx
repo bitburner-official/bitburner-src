@@ -26,18 +26,26 @@ export function SoftResetButton({
     }
   }
 
-  const confirmationMessage = `Soft Reset will:
-
-  - Reset basic stats and money
-  - Accumulate Favor for companies and factions
-  - Install Augmentations if you have any purchased
-  - Reset servers, programs, recent scripts and terminal 
-  - Scripts on your home server will stop, but aren't deleted
-  - Stop some special mechanics (crime, study, ${knowAboutBitverse() ? `Bladeburner action, Grafting task, ` : ""}etc.)
-  - You will not lose overall progress or access to special mechanics
-
-Are you sure? 
-  `;
+  const confirmationMessage = (
+    <>
+      Soft Reset will:
+      <ul>
+        <li>Reset basic stats and money</li>
+        <li>Accumulate Favor for companies and factions</li>
+        <li>Install Augmentations if you have any purchased</li>
+        <li>Reset servers, programs, recent scripts and terminal</li>
+        <li>Scripts on your home server will stop, but aren't deleted</li>
+        <li>
+          Stop some special mechanics (crime, study, {knowAboutBitverse() ? "Bladeburner action, Grafting task, " : ""}
+          etc.)
+        </li>
+        <li>You will not lose overall progress or access to special mechanics</li>
+      </ul>
+      Are you sure?
+      <br />
+      <br />
+    </>
+  );
 
   return (
     <>
@@ -50,7 +58,7 @@ Are you sure?
         onConfirm={onTriggered}
         open={modalOpened}
         onClose={() => setModalOpened(false)}
-        confirmationText={<span style={{ whiteSpace: "pre-wrap" }}>{confirmationMessage}</span>}
+        confirmationText={confirmationMessage}
         additionalButton={<Button onClick={() => setModalOpened(false)}>Cancel</Button>}
       />
     </>

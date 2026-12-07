@@ -122,15 +122,17 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
                   <Typography>
                     WARNING: Installing your Augmentations resets most of your progress, including:
                   </Typography>
-                  <ul>
-                    <li>Stats/Skill levels and Experience</li>
-                    <li>Money</li>
-                    <li>Scripts on every computer but your home computer</li>
-                    <li>Cloud servers</li>
-                    <li>Hacknet</li>
-                    <li>Faction/Company reputation</li>
-                    <li>Stocks</li>
-                  </ul>
+                  <Typography component="div">
+                    <ul>
+                      <li>Stats/Skill levels and Experience</li>
+                      <li>Money</li>
+                      <li>Scripts on every computer but your home computer</li>
+                      <li>Cloud servers</li>
+                      <li>Hacknet</li>
+                      <li>Faction/Company reputation</li>
+                      <li>Stocks</li>
+                    </ul>
+                  </Typography>
                   <Typography>
                     Installing Augmentations lets you start over with the perks and benefits granted by all of the
                     Augmentations you have ever installed. Also, you will keep any scripts and RAM/Core upgrades on your
