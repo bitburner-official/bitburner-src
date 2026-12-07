@@ -151,22 +151,22 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
             onConfirm={props.installAugmentationsFn}
             confirmationText={
               <>
-                <Prose>
-                  <Typography>Installing will reset</Typography>
-                  <div>
-                    <Typography>- money</Typography>
-                    <Typography>- skill / experience</Typography>
-                    <Typography>- every server except home</Typography>
-                    <Typography>- factions and reputation</Typography>
-                    <Typography>- current work activity</Typography>
-                  </div>
-                  <Typography>You will keep:</Typography>
-                  <div>
-                    <Typography>- All scripts on home</Typography>
-                    <Typography>- home ram and cores</Typography>
-                  </div>
-                  <Typography>It is recommended to install several Augmentations at once.</Typography>
-                </Prose>
+                Installing will reset
+                <br />
+                <br />- money
+                <br />- skill / experience
+                <br />- every server except home
+                <br />- factions and reputation
+                <br />- current work activity
+                <br />
+                <br />
+                You will keep:
+                <br />
+                <br />- All scripts on home
+                <br />- home ram and cores
+                <br />
+                <br />
+                It is recommended to install several Augmentations at once.
               </>
             }
           />

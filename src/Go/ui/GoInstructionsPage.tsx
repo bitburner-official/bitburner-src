@@ -119,6 +119,8 @@ export const GoInstructionsPage = (): React.ReactElement => {
               <Typography>
                 You also can use your routers to limit your opponent's access to empty nodes as much as possible. Cut a
                 network off from any empty nodes, and their entire group of routers will be removed!
+                <br />
+                <br />
               </Typography>
             </Prose>
           </Grid>
@@ -237,7 +239,9 @@ export const GoInstructionsPage = (): React.ReactElement => {
                 * This game is Go with slightly simplified scoring. For more rule details and strategies try{" "}
                 <Link href={"https://way-to-go.gitlab.io/#/en/capture-stones"} target={"_blank"} rel="noreferrer">
                   The Way to Go interactive guide.
-                </Link>
+                </Link>{" "}
+                <br />
+                <br />
               </Typography>
             </Prose>
           </Grid>
