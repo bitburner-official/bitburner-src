@@ -10,7 +10,6 @@ import * as actions from "../../Actions";
 import { KEY } from "../../../utils/KeyboardEventKey";
 
 import { formatMoney } from "../../../ui/formatNumber";
-import { Prose } from "../../../ui/React/Prose";
 
 interface IProps {
   open: boolean;
@@ -47,30 +46,27 @@ export function SellMaterialModal(props: IProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Prose>
-        <Typography>
-          Enter the maximum amount of {props.mat.name} you would like to sell per second, as well as the price at which
-          you would like to sell.
-        </Typography>
-        <Typography>
-          If the sell amount is set to 0, then the material will not be sold. If the sell price is set to 0, then the
-          material will be discarded.
-        </Typography>
-        <Typography>
-          Setting the sell amount to 'MAX' will result in you always selling the maximum possible amount of the
-          material.
-        </Typography>
-        <Typography>
-          When setting the sell amount, you can use the 'PROD' variable to designate a dynamically changing amount that
-          depends on your production. For example, if you set the sell amount to 'PROD-5' then you will always sell 5
-          less of the material than you produce.
-        </Typography>
-        <Typography>
-          When setting the sell price, you can use the 'MP' variable to designate a dynamically changing price that
-          depends on the market price. For example, if you set the sell price to 'MP+10' then it will always be sold at{" "}
-          {formatMoney(10)} above the market price.
-        </Typography>
-      </Prose>
+      <Typography>
+        Enter the maximum amount of {props.mat.name} you would like to sell per second, as well as the price at which
+        you would like to sell.
+        <br />
+        <br />
+        If the sell amount is set to 0, then the material will not be sold. If the sell price is set to 0, then the
+        material will be discarded.
+        <br />
+        <br />
+        Setting the sell amount to 'MAX' will result in you always selling the maximum possible amount of the material.
+        <br />
+        <br />
+        When setting the sell amount, you can use the 'PROD' variable to designate a dynamically changing amount that
+        depends on your production. For example, if you set the sell amount to 'PROD-5' then you will always sell 5 less
+        of the material than you produce.
+        <br />
+        <br />
+        When setting the sell price, you can use the 'MP' variable to designate a dynamically changing price that
+        depends on the market price. For example, if you set the sell price to 'MP+10' then it will always be sold at{" "}
+        {formatMoney(10)} above the market price.
+      </Typography>
       <br />
       <TextField
         value={amt}

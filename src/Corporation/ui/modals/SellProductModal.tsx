@@ -9,7 +9,6 @@ import { dialogBoxCreate } from "../../../ui/React/DialogBox";
 
 import * as actions from "../../Actions";
 import { KEY } from "../../../utils/KeyboardEventKey";
-import { Prose } from "../../../ui/React/Prose";
 
 interface IProps {
   open: boolean;
@@ -53,29 +52,27 @@ export function SellProductModal(props: IProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Prose>
-        <Typography>
-          Enter the maximum amount of {props.product.name} you would like to sell per second, as well as the price at
-          which you would like to sell.
-        </Typography>
-        <Typography>
-          If the sell amount is set to 0, then the product will not be sold. If the sell price is set to 0, then the
-          product will be discarded.
-        </Typography>
-        <Typography>
-          Setting the sell amount to 'MAX' will result in you always selling the maximum possible amount of the product.
-        </Typography>
-        <Typography>
-          When setting the sell amount, you can use the 'PROD' variable to designate a dynamically changing amount that
-          depends on your production. For example, if you set the sell amount to 'PROD-1' then you will always sell 1
-          less of the product than you produce.
-        </Typography>
-        <Typography>
-          When setting the sell price, you can use the 'MP' variable to set a dynamically changing price that depends on
-          the product's estimated market price. For example, if you set it to 'MP*5' then it will always be sold at five
-          times the estimated market price.
-        </Typography>
-      </Prose>
+      <Typography>
+        Enter the maximum amount of {props.product.name} you would like to sell per second, as well as the price at
+        which you would like to sell.
+        <br />
+        <br />
+        If the sell amount is set to 0, then the product will not be sold. If the sell price is set to 0, then the
+        product will be discarded.
+        <br />
+        <br />
+        Setting the sell amount to 'MAX' will result in you always selling the maximum possible amount of the product.
+        <br />
+        <br />
+        When setting the sell amount, you can use the 'PROD' variable to designate a dynamically changing amount that
+        depends on your production. For example, if you set the sell amount to 'PROD-1' then you will always sell 1 less
+        of the product than you produce.
+        <br />
+        <br />
+        When setting the sell price, you can use the 'MP' variable to set a dynamically changing price that depends on
+        the product's estimated market price. For example, if you set it to 'MP*5' then it will always be sold at five
+        times the estimated market price.
+      </Typography>
       <br />
       <TextField
         value={amt}
