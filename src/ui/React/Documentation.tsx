@@ -124,6 +124,24 @@ export function openDocExternally(path: string): void {
 }
 
 /**
+ * The URL is ./bitburner.md or ./bitburner.foo.md
+ *
+ * For ./bitburner.foo.md:
+ * - Start with "./bitburner."
+ * - End with ".md"
+ * - No / allowed after "./bitburner."
+ *
+ * Explanation for the non-capturing group:
+ *   (?:\.[^/]+)?
+ *   ? repeats the group contents below at most once:
+ *   \. the literal .
+ *   Negated Character Class [^/]+
+ *     + matches at least one character outside the set below:
+ *     / the literal /
+ */
+const relativeNsDocUrlRegex = /^\.\/bitburner(?:\.[^/]+)?\.md$/;
+
+/**
  * Href can be:
  * - Relative URL from non-NS docs pointing to markdown folder: Open "../../../../markdown/bitburner.ns.md" from "index.md"
  * - Relative URL from NS docs to other NS docs (e.g., click the links in NS docs viewer): Open "./bitburner.ns.cloud.md" from "nsDoc/bitburner.ns.md"
@@ -145,11 +163,8 @@ export function convertNavigatorHref(
         "nsDoc/bitburner.",
       ),
     );
-  } else if (/^\.\/bitburner\.[^/]*\.md$/.test(href)) {
-    // Relative URL from NS docs to other NS docs. The URL is always ./bitburner.foo.md
-    // - Start with "./bitburner."
-    // - End with ".md"
-    // - Never have "/" between "./bitburner." and ".md"
+  } else if (relativeNsDocUrlRegex.test(href)) {
+    // Relative URL from NS docs to other NS docs
     path = resolveFilePath(href, defaultNsApiPage);
   } else if (href.startsWith("nsDoc/")) {
     // Internal NS docs

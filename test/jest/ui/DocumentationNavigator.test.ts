@@ -17,7 +17,13 @@ describe("convertNavigatorHref", () => {
       expect(forceOpenExternally).toStrictEqual(false);
     });
 
-    test("Relative URL from NS docs to other NS docs", () => {
+    test("Relative URL from NS docs to other NS docs - 1", () => {
+      const { path, forceOpenExternally } = convertNavigatorHref("./bitburner.md", defaultNsApiPage);
+      expect(path).toStrictEqual("nsDoc/bitburner.md");
+      expect(forceOpenExternally).toStrictEqual(false);
+    });
+
+    test("Relative URL from NS docs to other NS docs - 2", () => {
       const { path, forceOpenExternally } = convertNavigatorHref("./bitburner.ns.cloud.md", defaultNsApiPage);
       expect(path).toStrictEqual("nsDoc/bitburner.ns.cloud.md");
       expect(forceOpenExternally).toStrictEqual(false);
@@ -61,12 +67,19 @@ describe("convertNavigatorHref", () => {
       expect(forceOpenExternally).toStrictEqual(false);
     });
 
-    test("Relative URL from NS docs to other NS docs", () => {
+    test("Relative URL from NS docs to other NS docs - 1", () => {
       // The path is always "./bitburner.foo.md". It never starts with "../".
       const { path, forceOpenExternally } = convertNavigatorHref("../bitburner.ns.cloud.md", defaultNsApiPage);
       // This is an invalid path. Technically, it's a valid file path, but there is no doc file with this path. The path
       // of NS docs is always prefixed with "nsDoc/".
       expect(path).toStrictEqual("bitburner.ns.cloud.md");
+      expect(forceOpenExternally).toStrictEqual(false);
+    });
+    test("Relative URL from NS docs to other NS docs - 2", () => {
+      const { path, forceOpenExternally } = convertNavigatorHref("./bitburner..md", defaultNsApiPage);
+      // This is an invalid path. Although the path is correctly prefixed with "nsDoc/" by the fallback branch of
+      // "Internal non-NS docs" in convertNavigatorHref, there is no doc file with this path.
+      expect(path).toStrictEqual("nsDoc/bitburner..md");
       expect(forceOpenExternally).toStrictEqual(false);
     });
   });
