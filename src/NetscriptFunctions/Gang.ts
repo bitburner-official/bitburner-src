@@ -333,6 +333,10 @@ export function NetscriptGang(): InternalAPI<IGang> {
         throw helpers.errorMessage(ctx, `Invalid gang: ${otherGang}`);
       }
 
+      if (gang.facName === otherGang) {
+        return 0;
+      }
+
       const playerPower = AllGangs[gang.facName].power;
       const otherPower = AllGangs[otherGang].power;
 
