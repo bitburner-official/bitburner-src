@@ -9,7 +9,7 @@ Recruit a new gang member.
 **Signature:**
 
 ```typescript
-recruitMember(name: string): boolean;
+recruitMember(memberName: string): boolean;
 ```
 
 ## Parameters
@@ -32,7 +32,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-name
+memberName
 
 
 </td><td>

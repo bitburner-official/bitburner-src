@@ -55,6 +55,10 @@ export function NetscriptGang(): InternalAPI<IGang> {
       Player.startGang(gangFactionName, isHacking);
       return true;
     },
+    canCreateGang(ctx, _factionName) {
+      const faction = getEnumHelper("GangFactionNameEnum").nsGetMember(ctx, _factionName);
+      return canCreateGang(faction).success;
+    },
     inGang: () => {
       return Player.gang ? true : false;
     },

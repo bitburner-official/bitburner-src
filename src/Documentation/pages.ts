@@ -559,6 +559,7 @@ import nsDoc_bitburner_gameinfo_platform_md from "../../markdown/bitburner.gamei
 import nsDoc_bitburner_gameinfo_version_md from "../../markdown/bitburner.gameinfo.version.md?raw";
 import nsDoc_bitburner_gameinfo_versionnumber_md from "../../markdown/bitburner.gameinfo.versionnumber.md?raw";
 import nsDoc_bitburner_gang_ascendmember_md from "../../markdown/bitburner.gang.ascendmember.md?raw";
+import nsDoc_bitburner_gang_cancreategang_md from "../../markdown/bitburner.gang.cancreategang.md?raw";
 import nsDoc_bitburner_gang_canrecruitmember_md from "../../markdown/bitburner.gang.canrecruitmember.md?raw";
 import nsDoc_bitburner_gang_creategang_md from "../../markdown/bitburner.gang.creategang.md?raw";
 import nsDoc_bitburner_gang_getallganginformation_md from "../../markdown/bitburner.gang.getallganginformation.md?raw";
@@ -2209,6 +2210,7 @@ AllPages["nsDoc/bitburner.gameinfo.platform.md"] = nsDoc_bitburner_gameinfo_plat
 AllPages["nsDoc/bitburner.gameinfo.version.md"] = nsDoc_bitburner_gameinfo_version_md;
 AllPages["nsDoc/bitburner.gameinfo.versionnumber.md"] = nsDoc_bitburner_gameinfo_versionnumber_md;
 AllPages["nsDoc/bitburner.gang.ascendmember.md"] = nsDoc_bitburner_gang_ascendmember_md;
+AllPages["nsDoc/bitburner.gang.cancreategang.md"] = nsDoc_bitburner_gang_cancreategang_md;
 AllPages["nsDoc/bitburner.gang.canrecruitmember.md"] = nsDoc_bitburner_gang_canrecruitmember_md;
 AllPages["nsDoc/bitburner.gang.creategang.md"] = nsDoc_bitburner_gang_creategang_md;
 AllPages["nsDoc/bitburner.gang.getallganginformation.md"] = nsDoc_bitburner_gang_getallganginformation_md;

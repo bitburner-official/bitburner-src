@@ -5169,10 +5169,23 @@ export interface Gang {
    *
    * Outside BitNode 2, your karma must be less than or equal to 54000.
    *
-   * @param faction - Name of the faction that you want to create a gang with. This faction must allow this action, and you must be its member.
+   * @param factionName - Name of the faction that you want to create a gang with. This faction must allow this action, and you must be its member.
    * @returns True if the gang was created, false otherwise.
    */
-  createGang(faction: GangFactionName): boolean;
+  createGang(factionName: GangFactionName): boolean;
+
+  /**
+   * Returns true if you can create a gang, false otherwise.
+   * @remarks
+   * RAM cost: 1.5 GB
+   *
+   * To create a gang, you must:
+   * - Be in BN2 or have SF-2
+   * - Be a member of the specified faction
+   * - Have -54000 or less karma
+   * - Not already be in a gang. Check with {@link Gang.inGang | inGang}
+   */
+  canCreateGang(factionName: GangFactionName): boolean;
 
   /**
    * Check if you're in a gang. Does not require API access.
@@ -5235,10 +5248,10 @@ export interface Gang {
    *
    * Get stat and equipment-related information about a Gang Member
    *
-   * @param name - Name of member.
+   * @param memberName - Name of member.
    * @returns Object containing stat and equipment-related information about a Gang Member.
    */
-  getMemberInformation(name: string): GangMemberInfo;
+  getMemberInformation(memberName: string): GangMemberInfo;
 
   /**
    * Check if you can recruit a new gang member.
@@ -5290,10 +5303,10 @@ export interface Gang {
    * * Cannot currently recruit a new member
    * * There already exists a member with the specified name
    *
-   * @param name - Name of member to recruit.
+   * @param memberName - Name of member to recruit.
    * @returns True if the member was successfully recruited, false otherwise.
    */
-  recruitMember(name: string): boolean;
+  recruitMember(memberName: string): boolean;
 
   /**
    * List member task names. You can also use the GangTaskName property in {@link NSEnums | NSEnums}.

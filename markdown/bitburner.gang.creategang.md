@@ -9,7 +9,7 @@ Create a gang.
 **Signature:**
 
 ```typescript
-createGang(faction: GangFactionName): boolean;
+createGang(factionName: GangFactionName): boolean;
 ```
 
 ## Parameters
@@ -32,7 +32,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-faction
+factionName
 
 
 </td><td>
