@@ -147,10 +147,7 @@ export class Gang {
     // Faction reputation gains is respect gain divided by some constant
     const gangFaction = Factions[this.facName];
     if (!gangFaction) {
-      dialogBoxCreate(
-        "ERROR: Could not get Faction associates with your gang. This is a bug, please report to game dev",
-      );
-      throw new Error("Could not find the faction associated with this gang.");
+      throw new Error(`Could not find "${this.facName}" faction associated with this gang.`);
     }
 
     gangFaction.playerReputation += calculateReputationGain(
