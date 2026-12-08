@@ -5983,7 +5983,6 @@ export interface Go {
 
   /**
    * Returns the color of the current player, or 'None' if the game is over.
-   * @returns "White" | "Black" | "None"
    *
    * @remarks
    * RAM cost: 0 GB
