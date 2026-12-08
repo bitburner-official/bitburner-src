@@ -189,9 +189,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
     },
     getTaskNames: (ctx) => {
       const gang = getGang(ctx);
-      const tasks = gang.getAllTaskNames();
-      tasks.unshift(GangTaskNameEnum.Unassigned);
-      return tasks;
+      return gang.getAllTaskNames();
     },
     setMemberTask: (ctx, _memberName, _taskName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
@@ -204,7 +202,8 @@ export function NetscriptGang(): InternalAPI<IGang> {
           () =>
             `Failed to assign Gang Member '${memberName}' to Invalid task '${taskName}'. '${memberName}' is now Unassigned`,
         );
-        return member.assignToTask(GangTaskNameEnum.Unassigned);
+        member.assignToTask(GangTaskNameEnum.Unassigned);
+        return false;
       }
       const success = member.assignToTask(taskName);
       if (success) {

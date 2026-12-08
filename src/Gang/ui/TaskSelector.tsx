@@ -11,7 +11,6 @@ import MenuItem from "@mui/material/MenuItem";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 
 import { GangMember } from "../GangMember";
-import { GangTaskNameEnum } from "../Enums";
 import type { GangTaskName } from "@nsdefs";
 
 interface IProps {
@@ -41,11 +40,8 @@ export function TaskSelector(props: IProps): React.ReactElement {
   return (
     <Box>
       <Select onChange={onChange} value={currentTask} sx={{ width: "100%" }}>
-        <MenuItem key={0} value={GangTaskNameEnum.Unassigned}>
-          {GangTaskNameEnum.Unassigned}
-        </MenuItem>
         {tasks.map((task, i) => (
-          <MenuItem key={i + 1} value={task}>
+          <MenuItem key={i} value={task}>
             {task}
           </MenuItem>
         ))}
