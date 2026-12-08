@@ -1142,9 +1142,9 @@ interface GangMemberInfo {
   moneyGain: number;
   /** Per Cycle Exp object for each stat for this gang member.
    *
-   * null in the event that the member does not have a given task.
+   * In the event that the member does not have a given task, exp will be zero.
    */
-  expGain: GangMemberExpGain | null;
+  expGain: GangMemberExpGain;
 }
 
 /** @public */
@@ -6803,6 +6803,13 @@ interface GangFormulas {
    * @returns The calculated money gain.
    */
   moneyGain(gang: GangGenInfo, member: GangMemberInfo, task: GangTaskStats): number;
+  /**
+   * Calculate experience gain per tick.
+   * @param member - Member info from {@link Gang.getMemberInformation | getMemberInformation}
+   * @param task - Task info from {@link Gang.getTaskStats | getTaskStats}
+   * @returns The calculated exp gain.
+   */
+  expGain(member: GangMemberInfo, task: GangTaskStats): GangMemberExpGain;
 
   /**
    * Calculate ascension point gain.
