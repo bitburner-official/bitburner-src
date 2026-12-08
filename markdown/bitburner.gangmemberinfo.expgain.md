@@ -6,6 +6,8 @@
 
 Per Cycle Exp object for each stat for this gang member.
 
+In the event that the member does not have a given task, exp will be zero.
+
 **Signature:**
 
 ```typescript

@@ -1140,7 +1140,10 @@ interface GangMemberInfo {
   wantedLevelGain: number;
   /** Per Cycle Income for this gang member */
   moneyGain: number;
-  /** Per Cycle Exp object for each stat for this gang member. */
+  /** Per Cycle Exp object for each stat for this gang member.
+   *
+   * In the event that the member does not have a given task, exp will be zero.
+   */
   expGain: GangMemberExpGain;
 }
 

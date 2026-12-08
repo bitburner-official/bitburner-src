@@ -2,7 +2,7 @@ import { currentNodeMults } from "../../BitNode/BitNodeMultipliers";
 import { GangMember } from "../GangMember";
 import { GangMemberTask } from "../GangMemberTask";
 import { GangMemberTasks } from "../GangMemberTasks";
-import { GangMemberExpGain } from "@nsdefs";
+import type { GangMemberExpGain } from "@nsdefs";
 import { GangConstants } from "../data/Constants";
 
 export interface FormulaGang {
