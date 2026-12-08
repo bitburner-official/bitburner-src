@@ -204,7 +204,8 @@ export function NetscriptGang(): InternalAPI<IGang> {
           () =>
             `Failed to assign Gang Member '${memberName}' to Invalid task '${taskName}'. '${memberName}' is now Unassigned`,
         );
-        return member.assignToTask(GangTaskNameEnum.Unassigned);
+        member.assignToTask(GangTaskNameEnum.Unassigned);
+        return false;
       }
       const success = member.assignToTask(taskName);
       if (success) {

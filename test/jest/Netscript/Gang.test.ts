@@ -103,6 +103,21 @@ describe("createGang", () => {
   });
 });
 
+describe("ns.gang.setMemberTask", () => {
+  beforeEach(() => {
+    Player.startGang(FactionName.SlumSnakes, false);
+  });
+
+  test("return false and unassign a member when the task is unavailable to the gang", () => {
+    const { ns } = getWorkerScriptAndNS();
+    ns.gang.recruitMember("Alice");
+    expect(ns.gang.setMemberTask("Alice", "Mug People")).toBe(true);
+
+    expect(ns.gang.setMemberTask("Alice", "Phishing")).toBe(false);
+    expect(ns.gang.getMemberInformation("Alice").task).toBe("Unassigned");
+  });
+});
+
 test("ns.formulas.gang.reputationGain()", () => {
   Player.karma = GangConstants.GangKarmaRequirement;
   joinFaction(Factions[FactionName.SlumSnakes]);
