@@ -146,7 +146,7 @@ function parseOnlyRamCalculate(
     const scriptFileType = getFileType(script.filename);
     let moduleAST;
     try {
-      moduleAST = parseAST(script.code, scriptFileType);
+      moduleAST = parseAST(script.filename, script.server, script.code, scriptFileType);
     } catch (error) {
       return {
         errorCode: RamCalculationErrorCode.ImportError,
@@ -182,10 +182,6 @@ function parseOnlyRamCalculate(
       return { cost: override, entries: [{ type: "misc", name: "override", cost: override }] };
     }
     // Check if this is one of the special keys, and add the appropriate ram cost if so.
-    if (ref === "hacknet" && !resolvedRefs.has("hacknet")) {
-      ram += RamCostConstants.HacknetNodes;
-      detailedCosts.push({ type: "ns", name: "hacknet", cost: RamCostConstants.HacknetNodes });
-    }
     if (ref === "document" && !resolvedRefs.has("document")) {
       ram += RamCostConstants.Dom;
       detailedCosts.push({ type: "dom", name: "document", cost: RamCostConstants.Dom });
@@ -455,6 +451,9 @@ function parseOnlyCalculateDeps(
             console.error("Invalid node when walking ImportDeclaration in parseOnlyCalculateDeps. node:", node);
             return;
           }
+          if (rawImportModuleName.startsWith("https://") || rawImportModuleName.startsWith("http://")) {
+            return;
+          }
           // Skip these modules. They are popular path aliases of NetscriptDefinitions.d.ts.
           if (fileTypeFeature.isTypeScript && (rawImportModuleName === "@nsdefs" || rawImportModuleName === "@ns")) {
             return;
@@ -552,7 +551,7 @@ export function calculateRamUsage(
 ): RamCalculation {
   try {
     const fileType = getFileType(scriptName);
-    const ast = typeof input === "string" ? parseAST(input, fileType) : input;
+    const ast = typeof input === "string" ? parseAST(scriptName, server, input, fileType) : input;
     return parseOnlyRamCalculate(ast, scriptName, server, getFileTypeFeature(fileType), otherScripts);
   } catch (error) {
     return {

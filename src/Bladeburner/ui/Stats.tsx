@@ -10,8 +10,7 @@ import { Money } from "../../ui/React/Money";
 import { useRerender } from "../../ui/React/hooks";
 import { formatNumberNoSuffix, formatPopulation, formatBigNumber } from "../../ui/formatNumber";
 import { Factions } from "../../Faction/Factions";
-import { Router } from "../../ui/GameRoot";
-import { Page } from "../../ui/Router";
+import { Page, Router } from "../../ui/Router";
 import { TravelModal } from "./TravelModal";
 import WarningIcon from "@mui/icons-material/Warning";
 import { Settings } from "../../Settings/Settings";
@@ -44,7 +43,7 @@ export function Stats({ bladeburner }: StatsProps): React.ReactElement {
   if (bladeburner.getCurrentCity().pop <= 1e8) {
     populationTextColor = Settings.theme.error;
     populationWarning = "extremely low";
-  } else if (bladeburner.getCurrentCity().pop < 9e8) {
+  } else if (bladeburner.getCurrentCity().pop < 8e8) {
     populationTextColor = Settings.theme.warning;
     populationWarning = "low";
   }
@@ -220,7 +219,7 @@ export function Stats({ bladeburner }: StatsProps): React.ReactElement {
           <br />
           Aug. Stamina Gain mult: {formatNumberNoSuffix(Player.mults.bladeburner_stamina_gain * 100, 1)}%
           <br />
-          Aug. Field Analysis mult: {formatNumberNoSuffix(Player.mults.bladeburner_analysis * 100, 1)}%
+          Aug. Field Analysis effectiveness mult: {formatNumberNoSuffix(Player.mults.bladeburner_analysis * 100, 1)}%
         </Typography>
       </Box>
     </Paper>

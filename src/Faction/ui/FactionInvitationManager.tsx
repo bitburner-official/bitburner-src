@@ -44,7 +44,7 @@ export function FactionInvitationManager({ hidden }: { hidden: boolean }): React
 
   function close(): void {
     setFactions((currentFactions) => {
-      return currentFactions.slice(1);
+      return currentFactions.slice(1).filter((name) => !Factions[name].isBanned);
     });
   }
 
@@ -52,7 +52,7 @@ export function FactionInvitationManager({ hidden }: { hidden: boolean }): React
   const enemies = faction?.getInfo().enemies ?? [];
 
   function join(): void {
-    if (faction === null || !faction.alreadyInvited) {
+    if (faction === null || !faction.alreadyInvited || faction.isBanned) {
       return;
     }
     joinFaction(faction);
@@ -68,7 +68,7 @@ export function FactionInvitationManager({ hidden }: { hidden: boolean }): React
       {enemies.length > 0 && (
         <Typography component="div">
           <br />
-          Joining this faction will prevent you from joining its enemies until your next augmentation.
+          Joining this faction will prevent you from joining its enemies until you next install augmentations.
           <br />
           {faction?.name} is enemies with:
           {enemies.map((enemy) => (

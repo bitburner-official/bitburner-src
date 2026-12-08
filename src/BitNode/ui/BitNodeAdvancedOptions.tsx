@@ -271,13 +271,13 @@ function IntelligenceOverride({
               disabled={!enabled}
               value={intelligenceOverride !== undefined ? intelligenceOverride : ""}
               onChange={(event) => {
-                // Empty string will be automatically changed to "0".
+                // Empty string will be automatically changed to "1".
                 if (event.target.value === "") {
-                  callbacks.setIntelligenceOverride(0);
+                  callbacks.setIntelligenceOverride(1);
                   return;
                 }
                 const value = Number.parseInt(event.target.value);
-                if (!Number.isInteger(value) || value < 0) {
+                if (!Number.isInteger(value) || value < 1) {
                   return;
                 }
                 callbacks.setIntelligenceOverride(value);
@@ -289,26 +289,35 @@ function IntelligenceOverride({
       tooltip={
         <>
           <Typography component="div">
-            The Intelligence bonuses for you and your Sleeves will be limited by this value. For example:
+            Your intelligence and your Sleeves' intelligence will be temporarily set to this value if it is lower than
+            their current values. For example:
             <ul>
               <li>
-                If your Intelligence is 1000 and you set this value to 500, the "effective" Intelligence, which is used
-                for bonus calculation, is only 500.
+                If your intelligence is 1000 and you set this value to 500, your intelligence will be temporarily set to
+                500.
               </li>
               <li>
-                If a Sleeve's Intelligence is 200 and you set this value to 500, the "effective" Intelligence, which is
-                used for bonus calculation, is still 200.
+                If a Sleeve's intelligence is 200 and you set this value to 500, that Sleeve's intelligence is still
+                200.
               </li>
             </ul>
           </Typography>
           <Typography>
-            You will still gain Intelligence experience as normal. Intelligence Override only affects the Intelligence
-            bonus.
+            Note that you still gain intelligence experience as normal.
+            <br />
+            For example, suppose you have 1e6 intelligence exp (intelligence skill = 242) and set the intelligence
+            override to 100. At the start of the BitNode, your intelligence skill will be set to 100 (equivalent to
+            ~11255.318 intelligence exp).
+            <br />
+            If you gain 500e3 intelligence exp during the BitNode, your intelligence skill will increase to 220 (total
+            intelligence exp = 11255 + 500e3 = 511255). After performing bitflume, the exp gained during the BitNode is
+            added to your original exp. Your intelligence skill will then become 255 (total intelligence exp = 1e6 +
+            500e3 = 1.5e6).
           </Typography>
           <br />
           <Typography>
-            The "effective" Intelligence will be shown in the character overview. If the effective value is different
-            from the original value, you can hover your mouse over it to see the original value.
+            The overridden intelligence will be shown in the character overview. You can hover your mouse over it to see
+            the original value.
           </Typography>
         </>
       }
@@ -354,6 +363,11 @@ export function BitNodeAdvancedOptions({
       </ListItemButton>
       <Collapse in={open}>
         <Box sx={{ padding: "0 1rem" }}>
+          <Typography>
+            These options enable unique gameplay that is intended for experienced players. If you are a new player, you
+            can safely ignore these options and come back to try them later.
+          </Typography>
+          <br />
           <OptionSwitch
             checked={bitNodeBooleanOptions.restrictHomePCUpgrade}
             onChange={(value) => {
@@ -369,7 +383,7 @@ export function BitNodeAdvancedOptions({
               callbacks.setBooleanOption("disableGang", value);
             }}
             text="Disable Gang"
-            tooltip="Disable Gang"
+            tooltip="Disable Gang, regardless of BitNode and SF level"
           />
           <OptionSwitch
             disabled={getSfLevel(3) === 0 && targetBitNode !== 3}
@@ -378,7 +392,7 @@ export function BitNodeAdvancedOptions({
               callbacks.setBooleanOption("disableCorporation", value);
             }}
             text="Disable Corporation"
-            tooltip="Disable Corporation"
+            tooltip="Disable Corporation, regardless of BitNode and SF level"
           />
           <OptionSwitch
             disabled={getSfLevel(6) === 0 && getSfLevel(7) === 0 && targetBitNode !== 6 && targetBitNode !== 7}
@@ -387,7 +401,7 @@ export function BitNodeAdvancedOptions({
               callbacks.setBooleanOption("disableBladeburner", value);
             }}
             text="Disable Bladeburner"
-            tooltip="Disable Bladeburner"
+            tooltip="Disable Bladeburner, regardless of BitNode and SF level"
           />
           <OptionSwitch
             checked={bitNodeBooleanOptions.disable4SData}
@@ -395,7 +409,7 @@ export function BitNodeAdvancedOptions({
               callbacks.setBooleanOption("disable4SData", value);
             }}
             text="Disable 4S Market Data"
-            tooltip="Disable 4S Market Data"
+            tooltip="Disable 4S Market Data, regardless of BitNode and SF level"
           />
           <OptionSwitch
             disabled={getSfLevel(9) === 0 && targetBitNode !== 9}
@@ -404,7 +418,7 @@ export function BitNodeAdvancedOptions({
               callbacks.setBooleanOption("disableHacknetServer", value);
             }}
             text="Disable Hacknet Server"
-            tooltip="Hacknet Node is re-enabled in place of Hacknet Server."
+            tooltip="Disable Hacknet Server, regardless of BitNode and SF level. Hacknet Node is re-enabled in place of Hacknet Server."
           />
           <OptionSwitch
             disabled={getSfLevel(10) === 0 && targetBitNode !== 10}

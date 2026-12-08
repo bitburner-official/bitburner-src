@@ -14,10 +14,55 @@ hackAnalyzeThreads(host: string, hackAmount: number): number;
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  host | string | Hostname of the target server to analyze. |
-|  hackAmount | number | Amount of money you want to hack from the server. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+host
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+Hostname/IP of the target server to analyze.
+
+
+</td></tr>
+<tr><td>
+
+hackAmount
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+Amount of money you want to hack from the server.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 
@@ -29,7 +74,19 @@ The number of threads needed to hack the server for hackAmount money.
 
 RAM cost: 1 GB
 
-This function returns the decimal number of script threads you need when running the hack command to steal the specified amount of money from the target server. If hackAmount is less than zero, greater than the amount of money available on the server, or your hacking level is below the required level for the target server, then this function returns -1.
+This function returns the decimal number of script threads you need when running the hack command to steal the specified amount of money from the target server.
+
+Returns -1 if any of the following conditions are met:
+
+- `hackAmount` is less than 0.
+
+- `hackAmount` is greater than the available money on the server.
+
+- The available money on the server is 0.
+
+- The player's hacking level is below the minimum required level to hack.
+
+- The server security level is greater than or equal to 100.
 
 ## Example
 

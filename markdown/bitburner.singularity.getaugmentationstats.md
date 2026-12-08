@@ -14,9 +14,39 @@ getAugmentationStats(name: string): Multipliers;
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  name | string | Name of Augmentation. CASE-SENSITIVE. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+name
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+Name of Augmentation. CASE-SENSITIVE.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 
@@ -28,5 +58,5 @@ Augmentation stats.
 
 RAM cost: 5 GB \* 16/4/1
 
-This function returns augmentation stats.
+This function returns augmentation stats for one level or copy of the augment.
 

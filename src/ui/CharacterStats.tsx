@@ -5,7 +5,7 @@ import { BitNodes } from "../BitNode/BitNode";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 import { BitNodeMultipliersDisplay } from "../BitNode/ui/BitnodeMultipliersDescription";
 import { HacknetServerConstants } from "../Hacknet/data/Constants";
-import { getPurchaseServerLimit } from "../Server/ServerPurchases";
+import { getCloudServerLimit } from "../Server/ServerPurchases";
 import { Settings } from "../Settings/Settings";
 import { MoneySourceTracker } from "../utils/MoneySourceTracker";
 import { convertTimeMsToTimeElapsedString } from "../utils/StringHelperFunctions";
@@ -16,8 +16,8 @@ import { Money } from "./React/Money";
 import { StatsRow } from "./React/StatsRow";
 import { StatsTable } from "./React/StatsTable";
 import { useCycleRerender } from "./React/hooks";
-import { getMaxFavor } from "../Go/effects/effect";
-import { canAccessBitNodeFeature, knowAboutBitverse } from "../BitNode/BitNodeUtils";
+import { getMaxRep } from "../Go/effects/effect";
+import { canAccessBitNodeFeature, getBitNodeLevel, knowAboutBitverse } from "../BitNode/BitNodeUtils";
 
 interface EmployersModalProps {
   open: boolean;
@@ -54,6 +54,9 @@ interface IMultRow {
 
   // Whether to format as percent or scalar
   isNumber?: boolean;
+
+  // If specified, adds an Info icon with tooltip text
+  tooltipText?: string;
 }
 
 interface MultTableProps {
@@ -67,11 +70,22 @@ function MultiplierTable(props: MultTableProps): React.ReactElement {
     <Table sx={{ display: "table", width: "100%", mb: props.noMargin ? 0 : 2 }}>
       <TableBody>
         {props.rows.map((data) => {
-          const { mult, value, effValue = null, color = props.color } = data;
+          const { mult, value, effValue = null, color = props.color, tooltipText } = data;
+
+          const multText = tooltipText ? (
+            <Tooltip title={<span>{tooltipText}</span>}>
+              <span>
+                {mult}
+                <Info sx={{ ml: 1, fontSize: "1.25rem", verticalAlign: "middle" }} color="info" />
+              </span>
+            </Tooltip>
+          ) : (
+            mult
+          );
 
           if (effValue !== null && effValue !== value && canAccessBitNodeFeature(5)) {
             return (
-              <StatsRow key={mult} name={mult} color={color} data={{}}>
+              <StatsRow key={mult} name={multText} color={color} data={{}}>
                 <>
                   <Typography color={color}>
                     {data.isNumber ? (
@@ -89,7 +103,7 @@ function MultiplierTable(props: MultTableProps): React.ReactElement {
           return (
             <StatsRow
               key={mult}
-              name={mult}
+              name={multText}
               color={color}
               data={{ content: data.isNumber ? formatNumber(value, 0) : formatPercent(value) }}
             />
@@ -103,11 +117,10 @@ function MultiplierTable(props: MultTableProps): React.ReactElement {
 function CurrentBitNode(): React.ReactElement {
   if (knowAboutBitverse()) {
     const index = "BitNode" + Player.bitNodeN;
-    const lvl = Math.min(Player.sourceFileLvl(Player.bitNodeN) + 1, Player.bitNodeN === 12 ? Number.MAX_VALUE : 3);
     return (
       <Paper sx={{ mb: 1, p: 1 }}>
         <Typography variant="h5">
-          BitNode {Player.bitNodeN}: {BitNodes[index].name} (Level {lvl})
+          BitNode {Player.bitNodeN}: {BitNodes[index].name} (Level {getBitNodeLevel()})
         </Typography>
         <Typography component="div" sx={{ whiteSpace: "pre-wrap", overflowWrap: "break-word" }}>
           {BitNodes[index].info}
@@ -126,7 +139,7 @@ interface IMoneyModalProps {
 
 function MoneyModal({ open, onClose }: IMoneyModalProps): React.ReactElement {
   function convertMoneySourceTrackerToString(src: MoneySourceTracker): React.ReactElement {
-    const parts: [string, JSX.Element][] = [[`Total:`, <Money key="total" money={src.total} />]];
+    const parts: [string, React.JSX.Element][] = [[`Total:`, <Money key="total" money={src.total} />]];
     if (src.augmentations) {
       parts.push([`Augmentations:`, <Money key="aug" money={src.augmentations} />]);
     }
@@ -150,6 +163,9 @@ function MoneyModal({ open, onClose }: IMoneyModalProps): React.ReactElement {
     }
     if (src.crime) {
       parts.push([`Crimes:`, <Money key="crime" money={src.crime} />]);
+    }
+    if (src.darknet) {
+      parts.push([`Darknet:`, <Money key="darknet" money={src.darknet} />]);
     }
     if (src.gang) {
       parts.push([`Gang:`, <Money key="gang" money={src.gang} />]);
@@ -263,12 +279,12 @@ export function CharacterStats(): React.ReactElement {
                 <></>
               )}
               <StatsRow
-                name="Servers Owned"
+                name="Cloud Servers"
                 color={Settings.theme.primary}
-                data={{ content: `${Player.purchasedServers.length} / ${getPurchaseServerLimit()}` }}
+                data={{ content: `${Player.purchasedServers.length} / ${getCloudServerLimit()}` }}
               />
               <StatsRow
-                name={`Hacknet ${canAccessBitNodeFeature(9) ? "Servers" : "Nodes"} owned`}
+                name={`Hacknet ${canAccessBitNodeFeature(9) ? "Servers" : "Nodes"}`}
                 color={Settings.theme.primary}
                 data={{
                   content: `${Player.hacknetNodes.length}${
@@ -281,6 +297,7 @@ export function CharacterStats(): React.ReactElement {
                 color={Settings.theme.primary}
                 data={{ content: String(Player.augmentations.length) }}
               />
+              <StatsRow name="Karma" color={Settings.theme.primary} data={{ content: formatNumber(Player.karma, 3) }} />
             </TableBody>
           </Table>
         </Paper>
@@ -358,21 +375,22 @@ export function CharacterStats(): React.ReactElement {
             <MultiplierTable
               rows={[
                 {
-                  mult: "Hacking Chance",
-                  value: Player.mults.hacking_chance,
-                },
-                {
                   mult: "Hacking Speed",
                   value: Player.mults.hacking_speed,
                   effValue: Player.mults.hacking_speed * currentNodeMults.HackingSpeedMultiplier,
+                  tooltipText: "Affects hack(), grow() and weaken()",
                 },
                 {
-                  mult: "Hacking Money",
+                  mult: "Hack Success Chance",
+                  value: Player.mults.hacking_chance,
+                },
+                {
+                  mult: "Hack Power",
                   value: Player.mults.hacking_money,
                   effValue: Player.mults.hacking_money * currentNodeMults.ScriptHackMoney,
                 },
                 {
-                  mult: "Hacking Growth",
+                  mult: "Grow Power",
                   value: Player.mults.hacking_grow,
                   effValue: Player.mults.hacking_grow * currentNodeMults.ServerGrowthRate,
                 },
@@ -533,6 +551,16 @@ export function CharacterStats(): React.ReactElement {
               ]}
               color={Settings.theme.combat}
             />
+            <MultiplierTable
+              rows={[
+                {
+                  mult: "Darknet Money",
+                  value: Player.mults.dnet_money,
+                  effValue: Player.mults.dnet_money * currentNodeMults.DarknetMoneyMultiplier,
+                },
+              ]}
+              color={Settings.theme.money}
+            />
             {Player.canAccessBladeburner() && currentNodeMults.BladeburnerRank > 0 && (
               <MultiplierTable
                 rows={[
@@ -549,7 +577,7 @@ export function CharacterStats(): React.ReactElement {
                     value: Player.mults.bladeburner_stamina_gain,
                   },
                   {
-                    mult: "Bladeburner Field Analysis",
+                    mult: "Bladeburner Field Analysis Effectiveness",
                     value: Player.mults.bladeburner_analysis,
                   },
                 ]}
@@ -561,13 +589,16 @@ export function CharacterStats(): React.ReactElement {
               <MultiplierTable
                 rows={[
                   {
-                    mult: "IPvGO Node Power bonus",
+                    mult: "IPvGO Node Power Bonus",
                     value: Player.activeSourceFileLvl(14) ? 2 * currentNodeMults.GoPower : currentNodeMults.GoPower,
                   },
                   {
-                    mult: "IPvGO Max Favor",
-                    value: getMaxFavor(),
+                    mult: "IPvGO Max Rep Converted to Favor",
+                    value: getMaxRep(),
                     isNumber: true,
+                    tooltipText: `IPvGO winstreaks award favor by giving reputation that's immediately converted to favor.
+                    Max Rep Converted To Favor limits how much converted rep you can gain for a single faction, and determines
+                    converted rep gained per winstreak bonus.`,
                   },
                 ]}
                 color={Settings.theme.combat}
@@ -594,7 +625,7 @@ export function CharacterStats(): React.ReactElement {
       {canAccessBitNodeFeature(5) && (
         <Paper sx={{ p: 1, mb: 1 }}>
           <Typography variant="h5">BitNode Multipliers</Typography>
-          <BitNodeMultipliersDisplay n={Player.bitNodeN} />
+          <BitNodeMultipliersDisplay n={Player.bitNodeN} hideMultsIfCannotAccessFeature={true} />
         </Paper>
       )}
 

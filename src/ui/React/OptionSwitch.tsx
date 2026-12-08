@@ -1,5 +1,6 @@
 import { FormControlLabel, Switch, Tooltip, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { PromptEvent } from "../UIEventEmitter";
 
 type OptionSwitchProps = {
   checked: boolean;
@@ -7,6 +8,11 @@ type OptionSwitchProps = {
   onChange: (newValue: boolean, error?: string) => void;
   text: React.ReactNode;
   tooltip: React.ReactNode;
+  wrapperStyles?: React.CSSProperties;
+  promptOptions?: {
+    shouldShowPrompt: (switchNewValue: boolean) => boolean;
+    text: string;
+  };
 };
 
 export function OptionSwitch({
@@ -15,17 +21,35 @@ export function OptionSwitch({
   onChange,
   text,
   tooltip,
+  wrapperStyles,
+  promptOptions,
 }: OptionSwitchProps): React.ReactElement {
   const [value, setValue] = useState(checked);
 
   function handleSwitchChange(event: React.ChangeEvent<HTMLInputElement>): void {
     const newValue = event.target.checked;
-    setValue(newValue);
-    onChange(newValue);
+    if (promptOptions?.shouldShowPrompt(newValue)) {
+      PromptEvent.emit({
+        txt: promptOptions.text,
+        resolve: (value) => {
+          if (value === true) {
+            setValue(newValue);
+            onChange(newValue);
+          }
+        },
+      });
+    } else {
+      setValue(newValue);
+      onChange(newValue);
+    }
   }
 
+  useEffect(() => {
+    setValue(checked);
+  }, [checked]);
+
   return (
-    <>
+    <div style={wrapperStyles}>
       <FormControlLabel
         disabled={disabled}
         control={<Switch checked={value} onChange={handleSwitchChange} />}
@@ -35,7 +59,6 @@ export function OptionSwitch({
           </Tooltip>
         }
       />
-      <br />
-    </>
+    </div>
   );
 }

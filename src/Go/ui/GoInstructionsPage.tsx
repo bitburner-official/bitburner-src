@@ -1,76 +1,83 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Grid, Link, Typography } from "@mui/material";
 
 import { GoOpponent, GoColor } from "@enums";
 import { boardStyles } from "../boardState/goStyles";
 import { boardStateFromSimpleBoard } from "../boardAnalysis/boardAnalysis";
 import { GoTutorialChallenge } from "./GoTutorialChallenge";
-import { Router } from "../../ui/GameRoot";
-import { Page } from "../../ui/Router";
-import { getMaxFavor } from "../effects/effect";
+import { getMaxRep } from "../effects/effect";
+import { DocumentationLink } from "../../ui/React/DocumentationLink";
 
-const captureChallenge = (
-  <GoTutorialChallenge
-    state={boardStateFromSimpleBoard([".....", "OX...", "OXX..", "OOX.O", "OOX.."], GoOpponent.none, GoColor.white)}
-    description={
-      "CHALLENGE: This white network on the bottom is vulnerable! Click on the board to place a router. Capture some white pieces by cutting off their access to any empty nodes."
-    }
-    correctMoves={[{ x: 0, y: 0 }]}
-    correctText={
-      "Correct! With no open ports, the white routers are destroyed. Now you surround and control the empty nodes in the bottom-right."
-    }
-    incorrectText={"Unfortunately the white routers still touch at least one empty node. Hit 'Reset' to try again."}
-  />
-);
+function getTutorialChallenges() {
+  const captureChallenge = (
+    <GoTutorialChallenge
+      state={boardStateFromSimpleBoard([".....", "OX...", "OXX..", "OOX.O", "OOX.."], GoOpponent.none, GoColor.white)}
+      description={
+        "CHALLENGE: This white network on the bottom is vulnerable! Click on the board to place a router. Capture some white pieces by cutting off their access to any empty nodes."
+      }
+      correctMoves={[{ x: 0, y: 0 }]}
+      correctText={
+        "Correct! With no open ports, the white routers are destroyed. Now you surround and control the empty nodes in the bottom-right."
+      }
+      incorrectText={"Unfortunately the white routers still touch at least one empty node. Hit 'Reset' to try again."}
+    />
+  );
 
-const saveTheNetworkChallenge = (
-  <GoTutorialChallenge
-    state={boardStateFromSimpleBoard(["OO.##", "XO..#", "XX..#", "XO...", "XO..."], GoOpponent.none, GoColor.white)}
-    description={
-      "CHALLENGE: Your routers are in trouble! They only have one open port. Save the black network by connecting them to more empty nodes."
-    }
-    correctMoves={[{ x: 2, y: 2 }]}
-    correctText={
-      "Correct! Now the network touches three empty nodes instead of one, making it much harder to cut them off."
-    }
-    incorrectText={
-      "Unfortunately your network can still be cut off from all empty ports in just one move by white. Hit 'Reset' to try again."
-    }
-  />
-);
+  const saveTheNetworkChallenge = (
+    <GoTutorialChallenge
+      state={boardStateFromSimpleBoard(["OO.##", "XO..#", "XX..#", "XO...", "XO..."], GoOpponent.none, GoColor.white)}
+      description={
+        "CHALLENGE: Your routers are in trouble! They only have one open port. Save the black network by connecting them to more empty nodes."
+      }
+      correctMoves={[{ x: 2, y: 2 }]}
+      correctText={
+        "Correct! Now the network touches three empty nodes instead of one, making it much harder to cut them off."
+      }
+      incorrectText={
+        "Unfortunately your network can still be cut off from all empty ports in just one move by white. Hit 'Reset' to try again."
+      }
+    />
+  );
 
-const onlyGoodMoveChallenge = (
-  <GoTutorialChallenge
-    state={boardStateFromSimpleBoard(["XXO.O", "XO.O.", ".OOOO", "XXXXX", "X.X.X"], GoOpponent.none, GoColor.white)}
-    description={"CHALLENGE: Save the black network on the left! Connect the network to more than one empty node."}
-    correctMoves={[{ x: 2, y: 0 }]}
-    correctText={
-      "Correct! Now the network touches two empty nodes instead of one, making it much harder to cut them off."
-    }
-    incorrectText={
-      "Incorrect. Your left network can still be cut off from empty ports in just one move. Also, you blocked one of your only open ports from your right network!"
-    }
-  />
-);
+  const onlyGoodMoveChallenge = (
+    <GoTutorialChallenge
+      state={boardStateFromSimpleBoard(["XXO.O", "XO.O.", ".OOOO", "XXXXX", "X.X.X"], GoOpponent.none, GoColor.white)}
+      description={"CHALLENGE: Save the black network on the left! Connect the network to more than one empty node."}
+      correctMoves={[{ x: 2, y: 0 }]}
+      correctText={
+        "Correct! Now the network touches two empty nodes instead of one, making it much harder to cut them off."
+      }
+      incorrectText={
+        "Incorrect. Your left network can still be cut off from empty ports in just one move. Also, you blocked one of your only open ports from your right network!"
+      }
+    />
+  );
 
-const makeTwoEyesChallenge = (
-  <GoTutorialChallenge
-    state={boardStateFromSimpleBoard(["XXOO.", ".XXOO", ".XXO.", ".XXOO", "XXOO."], GoOpponent.none, GoColor.white)}
-    description={
-      "CHALLENGE: The black routers are only connected to one empty-node group. Place a router such that they are connected to TWO empty node groups instead."
-    }
-    correctMoves={[{ x: 2, y: 0 }]}
-    correctText={
-      "Correct! Now that your network surrounds empty nodes in multiple different areas, it is impossible for the network to be captured by white because of the suicide rule (unless you fill in your own empty nodes!)."
-    }
-    incorrectText={
-      "Incorrect. The black network still only touches one group of open nodes. (Hint: Try dividing up the bottom open-node group.) Hit 'Reset' to try again."
-    }
-  />
-);
+  const makeTwoEyesChallenge = (
+    <GoTutorialChallenge
+      state={boardStateFromSimpleBoard(["XXOO.", ".XXOO", ".XXO.", ".XXOO", "XXOO."], GoOpponent.none, GoColor.white)}
+      description={
+        "CHALLENGE: The black routers are only connected to one empty-node group. Place a router such that they are connected to TWO empty node groups instead."
+      }
+      correctMoves={[{ x: 2, y: 0 }]}
+      correctText={
+        "Correct! Now that your network surrounds empty nodes in multiple different areas, it is impossible for the network to be captured by white because of the suicide rule (unless you fill in your own empty nodes!)."
+      }
+      incorrectText={
+        "Incorrect. The black network still only touches one group of open nodes. (Hint: Try dividing up the bottom open-node group.) Hit 'Reset' to try again."
+      }
+    />
+  );
+
+  return { captureChallenge, saveTheNetworkChallenge, onlyGoodMoveChallenge, makeTwoEyesChallenge };
+}
 
 export const GoInstructionsPage = (): React.ReactElement => {
   const { classes } = boardStyles({});
+  const { captureChallenge, saveTheNetworkChallenge, onlyGoodMoveChallenge, makeTwoEyesChallenge } = useMemo(
+    getTutorialChallenges,
+    [],
+  );
   return (
     <div className={classes.instructionScroller}>
       <>
@@ -82,14 +89,9 @@ export const GoInstructionsPage = (): React.ReactElement => {
           subnets are very valuable in the right hands, if you can wrest them from their current owners.
           <br />
           <br />
-          (For details about how to automate with the API, and for a working starter script, visit the IPvGO section of
-          the in-game{" "}
-          <Link
-            style={{ cursor: "pointer" }}
-            onClick={() => Router.toPage(Page.Documentation, { docPage: "programming/go_algorithms.md" })}
-          >
-            Bitburner Documentation)
-          </Link>
+          (For details about how to automate with the API, and for a working starter script, visit the{" "}
+          <DocumentationLink page="programming/go_algorithms.md">IPvGO</DocumentationLink> section of the in-game
+          documentation.)
         </Typography>
         <br />
         <br />
@@ -149,8 +151,11 @@ export const GoInstructionsPage = (): React.ReactElement => {
               will increase the amount gained, but is not required.
               <br />
               <br />
-              Win streaks against a faction will give you +1 favor to that faction at certain numbers of wins (up to a
-              max of {getMaxFavor()} favor), if you are currently a member of that faction.
+              Two wins in a row against an opponent will give you {getMaxRep() / 200} rep converted to favor with that
+              faction (up to a max of {getMaxRep()} reputation), if you are a member of that faction.
+              <br />
+              The rep is immediately applied as favor, meaning it will increase reputation gain right away without
+              needing an install.
               <br />
               <br />
               For experienced Go players: IPvGO uses the old traditional Go score rules, area scoring, rather than the
@@ -205,14 +210,9 @@ export const GoInstructionsPage = (): React.ReactElement => {
             <br />
             <br />
             <Typography>
-              * You can place routers and look at the board state via the "ns.go" api. For more details, go to the IPvGO
-              page in the{" "}
-              <Link
-                style={{ cursor: "pointer" }}
-                onClick={() => Router.toPage(Page.Documentation, { docPage: "programming/go_algorithms.md" })}
-              >
-                Bitburner Documentation
-              </Link>
+              * You can place routers and look at the board state via the "ns.go" api. For more details, go to the{" "}
+              <DocumentationLink page="programming/go_algorithms.md">IPvGO</DocumentationLink> page in the documentation
+              tab.
               <br />
               <br />
               * If a network surrounds a single empty node, the opponent can eventually capture it by filling in that

@@ -15,7 +15,7 @@ import * as corpConstants from "../data/Constants";
 import { CorpUnlocks } from "../data/CorporationUnlocks";
 
 import { CONSTANTS } from "../../Constants";
-import { formatCorpMultiplier, formatPercent, formatShares } from "../../ui/formatNumber";
+import { formatCorpMultiplier, formatNumber, formatPercent, formatShares } from "../../ui/formatNumber";
 import { convertTimeMsToTimeElapsedString } from "../../utils/StringHelperFunctions";
 import { Money } from "../../ui/React/Money";
 import { MoneyRate } from "../../ui/React/MoneyRate";
@@ -33,6 +33,10 @@ import { getRecordKeys } from "../../Types/Record";
 import { PositiveInteger } from "../../types";
 import { ButtonWithTooltip } from "../../ui/Components/ButtonWithTooltip";
 import { CreateCorporationModal } from "./modals/CreateCorporationModal";
+import InfoIcon from "@mui/icons-material/Info";
+import { CorruptibleText } from "../../ui/React/CorruptibleText";
+import MathNotation from "../../Documentation/data/MathNotation.json";
+import { MathNotationOutput } from "../../Documentation/ui/MathNotationOutput";
 
 interface IProps {
   rerender: () => void;
@@ -277,20 +281,37 @@ function PublicButtons({ rerender }: IPublicButtonsProps): React.ReactElement {
 function BribeButton(): React.ReactElement {
   const corp = useCorporation();
   const [open, setOpen] = useState(false);
-  const canBribe =
-    corp.valuation >= corpConstants.bribeThreshold &&
-    Player.factions.filter((f) => Factions[f].getInfo().offersWork()).length > 0;
+  const isValuationHighEnough = corp.valuation >= corpConstants.bribeThreshold;
+  const isMemberOfBribableFaction = Player.factions.filter((f) => Factions[f].getInfo().offersWork()).length > 0;
+  const canBribe = isValuationHighEnough && isMemberOfBribableFaction;
+  const errorMessages = [];
+  if (!isValuationHighEnough) {
+    errorMessages.push(
+      `Your corporation is not powerful enough to bribe faction leaders. The corporation valuation is below the threshold. Threshold: ${formatNumber(
+        corpConstants.bribeThreshold,
+      )}.`,
+    );
+  }
+  if (!isMemberOfBribableFaction) {
+    errorMessages.push(
+      `You are not a member of any bribable factions. You can only bribe factions that offer at least 1 type of work.`,
+    );
+  }
 
   function openBribe(): void {
-    if (!canBribe) return;
+    if (!canBribe) {
+      return;
+    }
     setOpen(true);
   }
 
   return (
     <>
       <ButtonWithTooltip
-        normalTooltip={"Use your Corporations power and influence to bribe Faction leaders in exchange for reputation"}
-        disabledTooltip={canBribe ? "" : "Your Corporation is not powerful enough to bribe Faction leaders"}
+        normalTooltip={"Use your corporation's power and influence to bribe faction leaders in exchange for reputation"}
+        disabledTooltip={
+          canBribe ? "" : errorMessages.map((error, index) => <Typography key={index}>{error}</Typography>)
+        }
         onClick={openBribe}
       >
         Bribe Factions
@@ -344,8 +365,51 @@ function DividendsStats({ profit }: IDividendsStatsProps): React.ReactElement {
       rows={[
         ["Retained Profits (after dividends):", <MoneyRate key="profits" money={retainedEarnings} />],
         ["Dividend Percentage:", formatPercent(corp.dividendRate, 0)],
-        ["Dividends per share:", <MoneyRate key="dividends" money={dividendsPerShare} />],
-        ["Your earnings as a shareholder:", <MoneyRate key="earnings" money={playerEarnings} />],
+        [
+          "Dividends per share:",
+          <MoneyRate key="dividends" money={dividendsPerShare} useExponentialFormForSmallValue={true} />,
+        ],
+        [
+          <>
+            <Tooltip
+              title={
+                <>
+                  Everything comes with a price.
+                  <br />
+                  <br />
+                  Although your corporation grants you unlimited wealth, nobody dares try to sabotage your corporation
+                  and take that wealth away from you. Why? All (alive) CEOs know this unspoken rule: If you pay a
+                  "small" tribute to "them", "they" will protect you. Just pay a small fee, and you are safe.
+                  Guaranteed.
+                  <br />
+                  <br />
+                  Who are "they"? Nobody knows for certain. There is a rumour that they are{" "}
+                  <CorruptibleText content={"||| BUFFER OVERFLOW DETECTED |||"} spoiler={true} />.
+                  <br />
+                  <br />
+                  Due to this tribute, your dividend is negatively affected by a penalty modifier called
+                  "TributeModifier". Formulas:
+                  <br />
+                  <br />
+                  <MathNotationOutput notation={MathNotation.CorpTotalDividends} />
+                  <br />
+                  <MathNotationOutput notation={MathNotation.CorpDividend} />
+                </>
+              }
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                Your earnings as a shareholder:
+                <InfoIcon sx={{ fontSize: "1.1em", marginLeft: "10px" }} />
+              </div>
+            </Tooltip>
+          </>,
+          <MoneyRate key="earnings" money={playerEarnings} />,
+        ],
       ]}
     />
   );

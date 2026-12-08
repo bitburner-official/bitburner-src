@@ -19,6 +19,7 @@ interface IMaterialProps {
   city: CityName;
   mat: Material;
   rerender: () => void;
+  isOutputMaterial: boolean;
 }
 
 // Creates the UI for a single Material type
@@ -51,7 +52,7 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
   const purchaseButtonText = `Buy (${formatBigNumber(mat.buyAmount)})`;
 
   // Sell material button
-  let sellButtonText: JSX.Element;
+  let sellButtonText: React.JSX.Element;
   if (mat.desiredSellAmount) {
     if (typeof mat.desiredSellAmount === "string") {
       sellButtonText = (
@@ -74,7 +75,7 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
   }
 
   // Limit Production button
-  let limitMaterialButtonText = "Limit Material";
+  let limitMaterialButtonText = "Limit Material Production";
   if (mat.productionLimit !== null) {
     limitMaterialButtonText += " (" + formatCorpStat(mat.productionLimit) + ")";
   }
@@ -131,6 +132,7 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
             </Button>
           </Tooltip>
           <PurchaseMaterialModal
+            key={`PurchaseMaterialModal-${division.name}-${city}-${mat.name}`}
             mat={mat}
             warehouse={warehouse}
             open={purchaseMaterialOpen}
@@ -142,7 +144,12 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
             <>
               <Button onClick={() => setExportOpen(true)}>Export</Button>
 
-              <ExportModal mat={mat} open={exportOpen} onClose={() => setExportOpen(false)} />
+              <ExportModal
+                key={`ExportModal-${division.name}-${city}-${mat.name}`}
+                mat={mat}
+                open={exportOpen}
+                onClose={() => setExportOpen(false)}
+              />
             </>
           )}
 
@@ -153,19 +160,24 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
             {sellButtonText}
           </Button>
           <SellMaterialModal
+            key={`SellMaterialModal-${division.name}-${city}-${mat.name}`}
             mat={mat}
             div={division}
             open={sellMaterialOpen}
             onClose={() => setSellMaterialOpen(false)}
           />
-          <Button color={tutorial ? "error" : "primary"} onClick={() => setLimitProductionOpen(true)}>
-            {limitMaterialButtonText}
-          </Button>
-          <LimitMaterialProductionModal
-            material={mat}
-            open={limitProductionOpen}
-            onClose={() => setLimitProductionOpen(false)}
-          />
+          {props.isOutputMaterial && (
+            <>
+              <Button color={tutorial ? "error" : "primary"} onClick={() => setLimitProductionOpen(true)}>
+                {limitMaterialButtonText}
+              </Button>
+              <LimitMaterialProductionModal
+                material={mat}
+                open={limitProductionOpen}
+                onClose={() => setLimitProductionOpen(false)}
+              />
+            </>
+          )}
         </Box>
       </Box>
     </Paper>

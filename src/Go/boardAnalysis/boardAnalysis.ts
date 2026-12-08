@@ -1,7 +1,7 @@
 import type { Board, BoardState, Neighbor, Play, PointState, SimpleBoard } from "../Types";
 
 import { GoValidity, GoOpponent, GoColor, GoPlayType } from "@enums";
-import { Go } from "../Go";
+import { getEmptyHighlightedPoints, Go, GoEvents } from "../Go";
 import {
   findAdjacentPointsInChain,
   findNeighbors,
@@ -116,10 +116,10 @@ export function evaluateMoveResult(board: Board, x: number, y: number, player: G
 export function getControlledSpace(board: Board) {
   const chains = getAllChains(board);
   const length = board[0].length;
-  const whiteControlledEmptyNodes = getAllPotentialEyes(board, chains, GoColor.white, length * 2)
+  const whiteControlledEmptyNodes = getAllPotentialEyes(board, chains, GoColor.white, 99)
     .map((eye) => eye.chain)
     .flat();
-  const blackControlledEmptyNodes = getAllPotentialEyes(board, chains, GoColor.black, length * 2)
+  const blackControlledEmptyNodes = getAllPotentialEyes(board, chains, GoColor.black, 99)
     .map((eye) => eye.chain)
     .flat();
 
@@ -729,4 +729,19 @@ export function getPreviousMoveDetails(): Play {
     x: null,
     y: null,
   };
+}
+
+export function addPointHighlight(board: BoardState, x: number, y: number, color: string, text: string) {
+  board.highlightedPoints[x][y] = { color, text };
+  GoEvents.emit();
+}
+
+export function clearPointHighlight(board: BoardState, x: number, y: number) {
+  board.highlightedPoints[x][y] = null;
+  GoEvents.emit();
+}
+
+export function clearAllPointHighlights(board: BoardState) {
+  board.highlightedPoints = getEmptyHighlightedPoints(Go.currentGame.board.length);
+  GoEvents.emit();
 }

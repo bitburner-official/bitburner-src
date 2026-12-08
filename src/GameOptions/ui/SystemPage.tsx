@@ -6,13 +6,12 @@ import { AutoexecInput } from "./AutoexecInput";
 import { OptionSwitch } from "../../ui/React/OptionSwitch";
 
 export const SystemPage = (): React.ReactElement => {
-  const [execTime, setExecTime] = useState(Settings.CodeInstructionRunTime);
   const [recentScriptsSize, setRecentScriptsSize] = useState(Settings.MaxRecentScriptsCapacity);
   const [logSize, setLogSize] = useState(Settings.MaxLogCapacity);
   const [portSize, setPortSize] = useState(Settings.MaxPortCapacity);
   const [terminalSize, setTerminalSize] = useState(Settings.MaxTerminalCapacity);
   const [autosaveInterval, setAutosaveInterval] = useState(Settings.AutosaveInterval);
-  const [tailrenderInterval, setTailRenderInterval] = useState(Settings.TailRenderInterval);
+  const [tailRenderInterval, setTailRenderInterval] = useState(Settings.TailRenderInterval);
 
   function handlePortSizeChange(_event: Event | React.SyntheticEvent, newValue: number | number[]): void {
     setPortSize(newValue as number);
@@ -22,11 +21,6 @@ export const SystemPage = (): React.ReactElement => {
   function handleTerminalSizeChange(_event: Event | React.SyntheticEvent, newValue: number | number[]): void {
     setTerminalSize(newValue as number);
     Settings.MaxTerminalCapacity = newValue as number;
-  }
-
-  function handleExecTimeChange(_event: Event | React.SyntheticEvent, newValue: number | number[]): void {
-    setExecTime(newValue as number);
-    Settings.CodeInstructionRunTime = newValue as number;
   }
 
   function handleTailIntervalChange(_event: Event | React.SyntheticEvent, newValue: number | number[]): void {
@@ -62,20 +56,6 @@ export const SystemPage = (): React.ReactElement => {
           }
         />
         <br />
-        <OptionsSlider
-          label=".script exec time (ms)"
-          initialValue={execTime}
-          callback={handleExecTimeChange}
-          step={1}
-          min={5}
-          max={100}
-          tooltip={
-            <>
-              The minimum number of milliseconds it takes to execute an operation in Netscript. Setting this too low can
-              result in poor performance if you have many scripts running.
-            </>
-          }
-        />
         <OptionsSlider
           label="Recently killed scripts size"
           initialValue={recentScriptsSize}
@@ -140,11 +120,11 @@ export const SystemPage = (): React.ReactElement => {
         />
         <OptionsSlider
           label="Tail render interval (ms)"
-          initialValue={tailrenderInterval}
+          initialValue={tailRenderInterval}
           callback={handleTailIntervalChange}
-          step={200}
-          min={50}
-          max={5 * 1000}
+          step={100}
+          min={100}
+          max={5000}
           tooltip={
             <>
               The minimum number of milliseconds between tail rerenders. Setting this too low can result in poor
@@ -165,6 +145,19 @@ export const SystemPage = (): React.ReactElement => {
         onChange={(newValue) => (Settings.SuppressAutosaveDisabledWarnings = newValue)}
         text="Suppress Auto-Save Disabled Warning"
         tooltip={<>If this is set, there will be no warning triggered when auto-save is disabled (at 0).</>}
+      />
+      <OptionSwitch
+        checked={Settings.EnableSaveDataBackupReminder}
+        onChange={(newValue) => {
+          Settings.EnableSaveDataBackupReminder = newValue;
+        }}
+        promptOptions={{
+          // Only require confirmation if the player is disabling the reminder.
+          shouldShowPrompt: (switchNewValue) => !switchNewValue,
+          text: "Are you sure you want to disable the reminder?",
+        }}
+        text="Enable save data backup reminder"
+        tooltip={<>If disabled, we will not remind you to back up your save data.</>}
       />
       <OptionSwitch
         checked={Settings.SaveGameOnFileSave}

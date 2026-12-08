@@ -4,14 +4,14 @@
 
 ## Go.opponentNextTurn() method
 
-Returns a promise that resolves with the success or failure state of your last move, and the AI's response, if applicable. x:0 y:0 represents the bottom-left corner of the board in the UI.
+Returns a promise that resolves with the success or failure state of your last move, and the AI's response, if applicable. {<!-- -->"x":0,"y":0<!-- -->} represents the bottom-left corner of the board in the UI.
 
 **Signature:**
 
 ```typescript
 opponentNextTurn(
     logOpponentMove?: boolean,
-    playAsWhite = false,
+    playAsWhite?: boolean,
   ): Promise<{
     type: "move" | "pass" | "gameOver";
     x: number | null;
@@ -21,10 +21,55 @@ opponentNextTurn(
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  logOpponentMove | boolean | _(Optional)_ optional, defaults to true. if false prevents logging opponent move |
-|  playAsWhite | (not declared) | _(Optional)_ optional. If true, waits to get the next move the black player makes. Intended to be used when playing as white when the opponent is set to "No AI" |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+logOpponentMove
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+_(Optional)_ optional, defaults to true. if false prevents logging opponent move
+
+
+</td></tr>
+<tr><td>
+
+playAsWhite
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+_(Optional)_ optional. If true, waits to get the next move the black player makes. Intended to be used when playing as white when the opponent is set to "No AI"
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 

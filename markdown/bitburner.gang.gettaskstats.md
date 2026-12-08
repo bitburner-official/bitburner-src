@@ -9,14 +9,44 @@ Get stats of a task.
 **Signature:**
 
 ```typescript
-getTaskStats(name: string): GangTaskStats;
+getTaskStats(taskName: GangTaskName): GangTaskStats;
 ```
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  name | string | Name of the task. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+taskName
+
+
+</td><td>
+
+[GangTaskName](./bitburner.gangtaskname.md)
+
+
+</td><td>
+
+Name of the task.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 

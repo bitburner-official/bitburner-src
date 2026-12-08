@@ -6,6 +6,7 @@ import { getExpansionMoveArray } from "../boardAnalysis/goAI";
 import {
   boardFromSimpleBoard,
   boardStringFromBoard,
+  clearAllPointHighlights,
   evaluateIfMoveIsValid,
   findAllCapturedChains,
   findLibertiesForChain,
@@ -35,6 +36,8 @@ export function getNewBoardState(
     passCount: 0,
     cheatCount: 0,
     cheatCountForWhite: 0,
+    komiOverride: null,
+    highlightedPoints: Array.from({ length: boardSize }, () => Array.from({ length: boardSize }, () => null)),
     board: Array.from({ length: boardSize }, (_, x) =>
       Array.from({ length: boardSize }, (_, y) =>
         !boardToCopy || boardToCopy?.[x]?.[y]
@@ -68,11 +71,16 @@ export function getNewBoardStateFromSimpleBoard(
   simpleBoard: SimpleBoard,
   priorSimpleBoard?: SimpleBoard,
   ai: GoOpponent = GoOpponent.Netburners,
+  priorColor: GoColor | undefined = undefined,
 ): BoardState {
   const newState = getNewBoardState(simpleBoard.length, ai, false, updatedBoardFromSimpleBoard(simpleBoard));
   if (priorSimpleBoard) {
     newState.previousBoards.push(priorSimpleBoard.join(""));
+  }
 
+  if (priorColor) {
+    newState.previousPlayer = priorColor;
+  } else if (priorSimpleBoard) {
     // Identify the previous player based on the difference in pieces
     const priorWhitePieces = priorSimpleBoard.join("").match(/O/g)?.length ?? 0;
     const priorBlackPieces = priorSimpleBoard.join("").match(/X/g)?.length ?? 0;
@@ -82,8 +90,7 @@ export function getNewBoardStateFromSimpleBoard(
       newState.previousPlayer = GoColor.black;
     }
   }
-
-  updateCaptures(newState.board, newState.previousPlayer ?? GoColor.white);
+  updateChains(newState.board);
   return newState;
 }
 
@@ -122,6 +129,7 @@ export function makeMove(boardState: BoardState, x: number, y: number, player: G
 
   // Add move to board history
   boardState.previousBoards.unshift(boardStringFromBoard(boardState.board));
+  clearAllPointHighlights(boardState);
 
   point.color = player;
   boardState.previousPlayer = player;
@@ -139,6 +147,8 @@ export function passTurn(boardState: BoardState, player: GoColor, allowEndGame =
   if (boardState.previousPlayer === null || boardState.previousPlayer === player) {
     return;
   }
+  clearAllPointHighlights(boardState);
+
   boardState.previousPlayer = boardState.previousPlayer === GoColor.black ? GoColor.white : GoColor.black;
   boardState.passCount++;
 

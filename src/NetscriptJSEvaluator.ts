@@ -38,19 +38,17 @@ export const config = {
 // or changes a script and then changes it back).
 // Modules can never be garbage collected by Javascript, so it's good to try
 // to keep from making more than we need.
-const moduleCache = new Map<string, WeakRef<LoadedModule>>();
-const cleanup = new FinalizationRegistry((mapKey: string) => {
-  // A new entry can be created with the same key, before this callback is called.
-  if (moduleCache.get(mapKey)?.deref() === undefined) {
-    moduleCache.delete(mapKey);
-  }
-});
+const moduleCache = new Map<string, LoadedModule>();
 
 export function compile(script: Script, scripts: Map<ScriptFilePath, Script>): Promise<ScriptModule> {
   // Return the module if it already exists
   if (script.mod) return script.mod.module;
 
-  script.mod = generateLoadedModule(script, scripts, []);
+  try {
+    script.mod = generateLoadedModule(script, scripts, []);
+  } catch (error) {
+    throw new Error(`Cannot generate module ${script.filename}`, { cause: error });
+  }
   return script.mod.module;
 }
 
@@ -164,15 +162,25 @@ function generateLoadedModule(script: Script, scripts: Map<ScriptFilePath, Scrip
   let newCode = scriptCode;
   // Loop through each node and replace the script name with a blob url.
   for (const node of importNodes) {
+    if (node.filename.startsWith("https://") || node.filename.startsWith("http://")) {
+      continue;
+    }
     const importedScript = getModuleScript(node.filename, script.filename, scripts);
-
+    for (const scriptInSeenStack of seenStack) {
+      if (scriptInSeenStack.filename === script.filename) {
+        throw new Error(
+          `Circular dependencies detected. ${script.filename} imports ${importedScript.filename}, but ` +
+            `${importedScript.filename} or its dependencies import ${script.filename}.`,
+        );
+      }
+    }
     seenStack.push(script);
     importedScript.mod = generateLoadedModule(importedScript, scripts, seenStack);
     seenStack.pop();
     newCode = newCode.substring(0, node.start) + importedScript.mod.url + newCode.substring(node.end);
   }
 
-  const cachedMod = moduleCache.get(newCode)?.deref();
+  const cachedMod = moduleCache.get(newCode);
   if (cachedMod) {
     script.mod = cachedMod;
   } else {
@@ -209,8 +217,7 @@ function generateLoadedModule(script: Script, scripts: Map<ScriptFilePath, Scrip
     // modules work.
     URL.revokeObjectURL(url);
     script.mod = new LoadedModule(url, module, sourceURL, sourceMap);
-    moduleCache.set(newCode, new WeakRef(script.mod));
-    cleanup.register(script.mod, newCode);
+    moduleCache.set(newCode, script.mod);
   }
 
   addDependencyInfo(script, seenStack);

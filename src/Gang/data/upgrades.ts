@@ -1,3 +1,6 @@
+import type { GangMemberUpgradeName } from "@nsdefs";
+import { GangMemberUpgradeNameEnum } from "../Enums";
+
 export interface IMults {
   hack?: number;
   str?: number;
@@ -17,211 +20,211 @@ export enum UpgradeType {
 }
 
 /**
- * Defines the parameters that can be used to initialize and describe a GangMemberUpgrade
+ * Defines the parameters that can be used to initialize and describe a GangMemberUpgradeName
  * (defined in Gang.js)
  */
 interface IGangMemberUpgradeMetadata {
   cost: number;
   mults: IMults;
-  name: string;
+  name: GangMemberUpgradeName;
   upgType: UpgradeType;
 }
 
 /**
- * Array of metadata for all Gang Member upgrades. Used to construct the global GangMemberUpgrade
+ * Array of metadata for all Gang Member upgrades. Used to construct the global GangMemberUpgradeName
  * objects in Gang.js
  */
 export const gangMemberUpgradesMetadata: IGangMemberUpgradeMetadata[] = [
   {
     cost: 1e6,
     mults: { str: 1.04, def: 1.04 },
-    name: "Baseball Bat",
+    name: GangMemberUpgradeNameEnum.Bat,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 12e6,
     mults: { str: 1.08, def: 1.08, dex: 1.08 },
-    name: "Katana",
+    name: GangMemberUpgradeNameEnum.Katana,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 25e6,
     mults: { str: 1.1, def: 1.1, dex: 1.1, agi: 1.1 },
-    name: "Glock 18C",
+    name: GangMemberUpgradeNameEnum.Malorian,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 50e6,
     mults: { str: 1.12, def: 1.1, agi: 1.1 },
-    name: "P90C",
+    name: GangMemberUpgradeNameEnum.Hansen,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 60e6,
     mults: { str: 1.2, def: 1.15 },
-    name: "Steyr AUG",
+    name: GangMemberUpgradeNameEnum.Arasaka,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 100e6,
     mults: { str: 1.25, def: 1.2 },
-    name: "AK-47",
+    name: GangMemberUpgradeNameEnum.Militech,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 150e6,
     mults: { str: 1.3, def: 1.25 },
-    name: "M15A10 Assault Rifle",
+    name: GangMemberUpgradeNameEnum.Nokota,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 225e6,
     mults: { str: 1.3, dex: 1.25, agi: 1.3 },
-    name: "AWM Sniper Rifle",
+    name: GangMemberUpgradeNameEnum.Techtronika,
     upgType: UpgradeType.Weapon,
   },
   {
     cost: 2e6,
     mults: { def: 1.04 },
-    name: "Bulletproof Vest",
+    name: GangMemberUpgradeNameEnum.Vest,
     upgType: UpgradeType.Armor,
   },
   {
     cost: 5e6,
     mults: { def: 1.08 },
-    name: "Full Body Armor",
+    name: GangMemberUpgradeNameEnum.FullArmor,
     upgType: UpgradeType.Armor,
   },
   {
     cost: 25e6,
     mults: { def: 1.15, agi: 1.15 },
-    name: "Liquid Body Armor",
+    name: GangMemberUpgradeNameEnum.LiquidArmor,
     upgType: UpgradeType.Armor,
   },
   {
     cost: 40e6,
     mults: { def: 1.2 },
-    name: "Graphene Plating Armor",
+    name: GangMemberUpgradeNameEnum.GrapheneArmor,
     upgType: UpgradeType.Armor,
   },
   {
     cost: 3e6,
     mults: { agi: 1.04, cha: 1.04 },
-    name: "Ford Flex V20",
+    name: GangMemberUpgradeNameEnum.Herrera,
     upgType: UpgradeType.Vehicle,
   },
   {
     cost: 9e6,
     mults: { agi: 1.08, cha: 1.08 },
-    name: "ATX1070 Superbike",
+    name: GangMemberUpgradeNameEnum.Yaiba,
     upgType: UpgradeType.Vehicle,
   },
   {
     cost: 18e6,
     mults: { agi: 1.12, cha: 1.12 },
-    name: "Mercedes-Benz S9001",
+    name: GangMemberUpgradeNameEnum.Rayfield,
     upgType: UpgradeType.Vehicle,
   },
   {
     cost: 30e6,
     mults: { agi: 1.16, cha: 1.16 },
-    name: "White Ferrari",
+    name: GangMemberUpgradeNameEnum.Quadra,
     upgType: UpgradeType.Vehicle,
   },
   {
     cost: 5e6,
     mults: { hack: 1.05 },
-    name: "NUKE Rootkit",
+    name: GangMemberUpgradeNameEnum.NukeRootkit,
     upgType: UpgradeType.Rootkit,
   },
   {
     cost: 25e6,
     mults: { hack: 1.1 },
-    name: "Soulstealer Rootkit",
+    name: GangMemberUpgradeNameEnum.SoulstealerRootkit,
     upgType: UpgradeType.Rootkit,
   },
   {
     cost: 75e6,
     mults: { hack: 1.15 },
-    name: "Demon Rootkit",
+    name: GangMemberUpgradeNameEnum.DemonRootkit,
     upgType: UpgradeType.Rootkit,
   },
   {
     cost: 40e6,
     mults: { hack: 1.12 },
-    name: "Hmap Node",
+    name: GangMemberUpgradeNameEnum.HmapNode,
     upgType: UpgradeType.Rootkit,
   },
   {
     cost: 75e6,
     mults: { hack: 1.15 },
-    name: "Jack the Ripper",
+    name: GangMemberUpgradeNameEnum.JackRipper,
     upgType: UpgradeType.Rootkit,
   },
   {
     cost: 10e9,
     mults: { str: 1.3, dex: 1.3 },
-    name: "Bionic Arms",
+    name: GangMemberUpgradeNameEnum.BionicArms,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 10e9,
     mults: { agi: 1.6 },
-    name: "Bionic Legs",
+    name: GangMemberUpgradeNameEnum.BionicLegs,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 15e9,
     mults: { str: 1.15, def: 1.15, dex: 1.15, agi: 1.15 },
-    name: "Bionic Spine",
+    name: GangMemberUpgradeNameEnum.BionicSpine,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 20e9,
     mults: { str: 1.4, def: 1.4 },
-    name: "BrachiBlades",
+    name: GangMemberUpgradeNameEnum.BrachiBlades,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 12e9,
     mults: { str: 1.2, def: 1.2 },
-    name: "Nanofiber Weave",
+    name: GangMemberUpgradeNameEnum.Nanofiber,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 25e9,
     mults: { str: 1.5, agi: 1.5 },
-    name: "Synthetic Heart",
+    name: GangMemberUpgradeNameEnum.SyntheticHeart,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 15e9,
     mults: { str: 1.3, def: 1.3 },
-    name: "Synfibril Muscle",
+    name: GangMemberUpgradeNameEnum.SynfibrilMuscle,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 5e9,
     mults: { hack: 1.05 },
-    name: "BitWire",
+    name: GangMemberUpgradeNameEnum.BitWire,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 10e9,
     mults: { hack: 1.15 },
-    name: "Neuralstimulator",
+    name: GangMemberUpgradeNameEnum.Neuralstimulator,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 7.5e9,
     mults: { hack: 1.1 },
-    name: "DataJack",
+    name: GangMemberUpgradeNameEnum.DataJack,
     upgType: UpgradeType.Augmentation,
   },
   {
     cost: 50e9,
     mults: { str: 1.7, def: 1.7 },
-    name: "Graphene Bone Lacings",
+    name: GangMemberUpgradeNameEnum.GrapheneBoneLacings,
     upgType: UpgradeType.Augmentation,
   },
 ];

@@ -13,12 +13,140 @@ interface Fragment
 
 ## Properties
 
-|  Property | Modifiers | Type | Description |
-|  --- | --- | --- | --- |
-|  [effect](./bitburner.fragment.effect.md) |  | string |  |
-|  [id](./bitburner.fragment.id.md) |  | number |  |
-|  [limit](./bitburner.fragment.limit.md) |  | number |  |
-|  [power](./bitburner.fragment.power.md) |  | number |  |
-|  [shape](./bitburner.fragment.shape.md) |  | boolean\[\]\[\] |  |
-|  [type](./bitburner.fragment.type.md) |  | number |  |
+<table><thead><tr><th>
+
+Property
+
+
+</th><th>
+
+Modifiers
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[effect](./bitburner.fragment.effect.md)
+
+
+</td><td>
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+The fragment's effect description.
+
+
+</td></tr>
+<tr><td>
+
+[id](./bitburner.fragment.id.md)
+
+
+</td><td>
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+A unique integer ID assigned to the combination of a fragment's shape, effect, and power.
+
+
+</td></tr>
+<tr><td>
+
+[limit](./bitburner.fragment.limit.md)
+
+
+</td><td>
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+The maximum number of concurrent placements allowed, for fragments with this ID.
+
+
+</td></tr>
+<tr><td>
+
+[power](./bitburner.fragment.power.md)
+
+
+</td><td>
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+A fixed multiplier influencing the fragment's final chargedEffect value.
+
+
+</td></tr>
+<tr><td>
+
+[shape](./bitburner.fragment.shape.md)
+
+
+</td><td>
+
+
+</td><td>
+
+boolean\[\]\[\]
+
+
+</td><td>
+
+A two-dimensional array representing with `true` the slots a fragment will obstruct, with no rotations applied.
+
+
+</td></tr>
+<tr><td>
+
+[type](./bitburner.fragment.type.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[FragmentType](./bitburner.fragmenttype.md)
+
+
+</td><td>
+
+An enumerated value for the fragment's bonus type.
+
+
+</td></tr>
+</tbody></table>
 

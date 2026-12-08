@@ -1,6 +1,7 @@
 import { CorpMaterialName, CorpResearchName, CorpStateName } from "@nsdefs";
 import { CityName, CorpEmployeeJob, IndustryType } from "@enums";
-import { constructorsForReviver, Generic_toJSON, Generic_fromJSON, IReviverValue } from "../utils/JSONReviver";
+import { type IReviverValue, Generic_fromJSON } from "../utils/JSONReviver";
+import { makeSerializable } from "../utils/GenericReviver";
 import { IndustryResearchTrees, IndustriesData } from "./data/IndustryData";
 import * as corpConstants from "./data/Constants";
 import { getRandomIntInclusive } from "../utils/helpers/getRandomIntInclusive";
@@ -14,20 +15,20 @@ import { Corporation } from "./Corporation";
 import { JSONMap, JSONSet } from "../Types/Jsonable";
 import { PartialRecord, getRecordEntries, getRecordKeys, getRecordValues } from "../Types/Record";
 import { Material } from "./Material";
-import { getKeyList } from "../utils/helpers/getKeyList";
-import { calculateMarkupMultiplier } from "./helpers";
+import { calculateMarkupMultiplier, evaluateCorpFormula } from "./helpers";
 import { exceptionAlert } from "../utils/helpers/exceptionAlert";
 import { throwIfReachable } from "../utils/helpers/throwIfReachable";
+import { assertObject } from "../utils/TypeAssertion";
 
 interface DivisionParams {
   name: string;
   corp: Corporation;
-  type: IndustryType;
+  industry: IndustryType;
 }
 
 export class Division {
   name = "DefaultDivisionName";
-  type = IndustryType.Agriculture;
+  industry = IndustryType.Agriculture;
   researchPoints = 0;
   researched = new JSONSet<CorpResearchName>();
   requiredMaterials: PartialRecord<CorpMaterialName, number> = {};
@@ -43,7 +44,7 @@ export class Division {
   get maxProducts() {
     if (!this.makesProducts) return 0;
 
-    // Calculate additional number of allowed Products from Research/Upgrades
+    // Calculate additional number of allowed products from Research/Upgrades
     let additional = 0;
     if (this.hasResearch("uPgrade: Capacity.I")) ++additional;
     if (this.hasResearch("uPgrade: Capacity.II")) ++additional;
@@ -86,7 +87,7 @@ export class Division {
   constructor(params: DivisionParams | null = null) {
     if (!params) return;
     // Must be initialized inside the constructor because it references the industry
-    this.type = params.type;
+    this.industry = params.industry;
     this.name = params.name;
     // Add default starting
     this.warehouses[CityName.Sector12] = new Warehouse({
@@ -100,7 +101,7 @@ export class Division {
     });
 
     // Loading data based on this division's industry type
-    const data = IndustriesData[this.type];
+    const data = IndustriesData[this.industry];
     this.startingCost = data.startingCost;
     this.makesProducts = data.makesProducts;
     this.realEstateFactor = data.realEstateFactor ?? 0;
@@ -140,7 +141,10 @@ export class Division {
     for (const city of getRecordKeys(this.offices)) {
       if (city === CityName.Sector12) continue;
       price += corpConstants.officeInitialCost;
-      if (this.warehouses[city]) price += corpConstants.warehouseInitialCost;
+    }
+    for (const city of getRecordKeys(this.warehouses)) {
+      if (city === CityName.Sector12) continue;
+      price += corpConstants.warehouseInitialCost;
     }
     price /= 2;
     return price;
@@ -160,9 +164,11 @@ export class Division {
     //Then calculate salaries and process the markets
     if (state === "START") {
       if (isNaN(this.thisCycleRevenue) || isNaN(this.thisCycleExpenses)) {
-        console.error("NaN in Corporation's computed revenue/expenses");
-        dialogBoxCreate(
-          "Something went wrong when compting Corporation's revenue/expenses. This is a bug. Please report to game developer",
+        exceptionAlert(
+          new Error(
+            `Invalid revenue/expenses. thisCycleRevenue: ${this.thisCycleRevenue}. thisCycleExpenses: ${this.thisCycleExpenses}`,
+          ),
+          true,
         );
         this.thisCycleRevenue = 0;
         this.thisCycleExpenses = 0;
@@ -190,21 +196,6 @@ export class Division {
       this.processMaterialMarket();
       this.processProductMarket(marketCycles);
 
-      // Process loss of popularity
-      this.popularity -= marketCycles * 0.0001;
-      this.popularity = Math.max(0, this.popularity);
-
-      // Process Dreamsense gains
-      const popularityGain = corporation.getDreamSenseGain(),
-        awarenessGain = popularityGain * 4;
-      if (popularityGain > 0) {
-        const awareness = this.awareness + awarenessGain * marketCycles;
-        this.awareness = Math.min(awareness, Number.MAX_VALUE);
-
-        const popularity = this.popularity + popularityGain * marketCycles;
-        this.popularity = Math.min(popularity, Number.MAX_VALUE);
-      }
-
       return;
     }
 
@@ -223,32 +214,25 @@ export class Division {
     }
   }
 
-  // Process change in demand and competition for this industry's materials
+  // Process demand, competition, and market price changes for this division's materials
   processMaterialMarket(): void {
-    //References to prodMats and reqMats
-    const reqMats = this.requiredMaterials,
-      prodMats = this.producedMaterials;
+    // Relevant materials:
+    // - All materials this division requires or produces
+    // - Boost materials
+    const materials = new Set([
+      ...getRecordKeys(this.requiredMaterials),
+      ...this.producedMaterials,
+      ...corpConstants.boostMaterials,
+    ]);
 
-    //Only 'process the market' for materials that this industry deals with
     for (const city of Object.values(CityName)) {
-      //If this industry has a warehouse in this city, process the market
-      //for every material this industry requires or produces
-      if (this.warehouses[city]) {
-        const wh = this.warehouses[city] as Warehouse; // Warehouse type is known due to if check above
-        for (const name of Object.keys(reqMats) as CorpMaterialName[]) {
-          if (Object.hasOwn(reqMats, name)) {
-            wh.materials[name].processMarket();
-          }
-        }
-
-        //Produced materials are stored in an array
-        for (const matName of prodMats) wh.materials[matName].processMarket();
-
-        //Process these twice because these boost production ??????
-        wh.materials.Hardware.processMarket();
-        wh.materials.Robots.processMarket();
-        wh.materials["AI Cores"].processMarket();
-        wh.materials["Real Estate"].processMarket();
+      const warehouse = this.warehouses[city];
+      // If this division has a warehouse in this city, process the relevant materials
+      if (warehouse == null) {
+        continue;
+      }
+      for (const materialName of materials) {
+        warehouse.materials[materialName].processMarket();
       }
     }
   }
@@ -261,9 +245,9 @@ export class Division {
       if (change === 0) continue;
 
       if (
-        this.type === IndustryType.Pharmaceutical ||
-        this.type === IndustryType.Software ||
-        this.type === IndustryType.Robotics
+        this.industry === IndustryType.Pharmaceutical ||
+        this.industry === IndustryType.Software ||
+        this.industry === IndustryType.Robotics
       ) {
         change *= 3;
       }
@@ -349,19 +333,14 @@ export class Division {
     // amount to calculate with for "MAX".
     const adjustedQty = stored / (corpConstants.secondsPerMarketCycle * marketCycles);
     /**
-     * desiredSellAmount is usually a string, but it also can be a number in old versions. eval requires a
-     * string, so we convert it to a string here, replace placeholders, and then pass it to eval.
+     * desiredSellAmount is usually a string, but it also can be a number in old versions.
      */
-    let temp = String(desiredSellAmount);
-    temp = temp.replace(/MAX/g, adjustedQty.toString());
-    temp = temp.replace(/PROD/g, productionAmount.toString());
-    temp = temp.replace(/INV/g, stored.toString());
     try {
-      // Typecasting here is fine. We will validate the result immediately after this line.
-      sellAmt = eval?.(temp) as number;
-      if (typeof sellAmt !== "number" || !Number.isFinite(sellAmt)) {
-        throw new Error(`Evaluated value is not a valid number: ${sellAmt}`);
-      }
+      sellAmt = evaluateCorpFormula(String(desiredSellAmount), {
+        MAX: adjustedQty,
+        PROD: productionAmount,
+        INV: stored,
+      });
     } catch (error) {
       dialogBoxCreate(
         `Error evaluating your sell amount for ${name} in ${this.name}'s ${city} office. Error: ${error}.`,
@@ -410,16 +389,10 @@ export class Division {
         return 0;
       }
       /**
-       * desiredSellPrice is usually a string, but it also can be a number in old versions. eval requires a
-       * string, so we convert it to a string here, replace the placeholder MP, and then pass it to eval later.
+       * desiredSellPrice is usually a string, but it also can be a number in old versions.
        */
-      const temp = String(desiredSellPrice).replace(/MP/g, marketPrice.toString());
       try {
-        // Typecasting here is fine. We will validate the result immediately after this line.
-        sCost = eval?.(temp) as number;
-        if (typeof sCost !== "number" || !Number.isFinite(sCost)) {
-          throw new Error(`Evaluated value is not a valid number: ${sCost}`);
-        }
+        sCost = evaluateCorpFormula(String(desiredSellPrice), { MP: marketPrice });
       } catch (error) {
         dialogBoxCreate(
           `Error evaluating your sell price for ${name} in ${this.name}'s ${city} office. ` +
@@ -437,7 +410,7 @@ export class Division {
     const markupMultiplier = calculateMarkupMultiplier(sCost, marketPrice, markupLimit);
 
     // Calculate how much of the material sells (per second)
-    const maxSellPerCycle =
+    const maxSellPerSecond =
       qualityAndEffectiveRatingFactor *
       marketFactor *
       markupMultiplier *
@@ -445,13 +418,8 @@ export class Division {
       corporation.getSalesMult() *
       advertisingFactor *
       this.getSalesMultiplier();
-    if (isMaterial) {
-      item.maxSellPerCycle = maxSellPerCycle;
-    } else {
-      item.maxSellAmount = maxSellPerCycle;
-    }
 
-    sellAmt = Math.min(maxSellPerCycle, sellAmt);
+    sellAmt = Math.min(maxSellPerSecond, sellAmt);
     sellAmt = sellAmt * corpConstants.secondsPerMarketCycle * marketCycles;
     sellAmt = Math.min(stored, sellAmt);
     const setActualSellAmount = (value: number) => {
@@ -600,20 +568,16 @@ export class Division {
 
           /* Process production of materials */
           if (this.producedMaterials.length > 0) {
-            const mat = warehouse.materials[this.producedMaterials[0]];
             //Calculate the maximum production of this material based
             //on the office's productivity
             const maxProd =
               this.getOfficeProductivity(office) *
-              this.productionMult * // Multiplier from materials
+              this.productionMult * // Multiplier from boost materials
               corporation.getProductionMultiplier() *
               this.getProductionMultiplier(); // Multiplier from Research
-            let prod;
 
-            // If there is a limit set on production, apply the limit
-            prod = mat.productionLimit === null ? maxProd : Math.min(maxProd, mat.productionLimit);
-
-            prod *= corpConstants.secondsPerMarketCycle * marketCycles; //Convert production from per second to per market cycle
+            // Convert production from per second to per market cycle
+            let prod = maxProd * corpConstants.secondsPerMarketCycle * marketCycles;
 
             // Calculate net change in warehouse storage making the produced materials will cost
             let totalMatSize = 0;
@@ -637,26 +601,26 @@ export class Division {
             warehouse.smartSupplyStore += prod / (corpConstants.secondsPerMarketCycle * marketCycles);
 
             // Make sure we have enough resource to make our materials
-            let producableFrac = 1;
+            let producibleFrac = 1;
             for (const [reqMatName, reqMat] of getRecordEntries(this.requiredMaterials)) {
               const req = reqMat * prod;
               if (warehouse.materials[reqMatName].stored < req) {
-                producableFrac = Math.min(producableFrac, warehouse.materials[reqMatName].stored / req);
+                producibleFrac = Math.min(producibleFrac, warehouse.materials[reqMatName].stored / req);
               }
             }
-            if (producableFrac <= 0) {
-              producableFrac = 0;
+            if (producibleFrac <= 0) {
+              producibleFrac = 0;
               prod = 0;
             }
 
-            // Make our materials if they are producable
-            if (producableFrac > 0 && prod > 0) {
+            // Make our materials if they are producible
+            if (producibleFrac > 0 && prod > 0) {
               const requiredMatsEntries = getRecordEntries(this.requiredMaterials);
               let avgQlt = 0;
               const divider = requiredMatsEntries.length;
               for (const [reqMatName, reqMat] of requiredMatsEntries) {
-                const reqMatQtyNeeded = reqMat * prod * producableFrac;
-                // producableFrac already takes into account that we have enough stored
+                const reqMatQtyNeeded = reqMat * prod * producibleFrac;
+                // producibleFrac already takes into account that we have enough stored
                 // Math.max is used here to avoid stored becoming negative (which can lead to NaNs)
                 /**
                  * material.stored can become negative due to floating-point inaccuracy.
@@ -685,6 +649,17 @@ export class Division {
               }
               avgQlt = Math.max(avgQlt, 1);
               for (let j = 0; j < this.producedMaterials.length; ++j) {
+                let outputAmount = prod * producibleFrac;
+                const productionLimit = warehouse.materials[this.producedMaterials[j]].productionLimit;
+                if (productionLimit !== null) {
+                  // productionLimit is per second, so we need to convert it to per market cycle.
+                  const effectiveLimitValue = productionLimit * corpConstants.secondsPerMarketCycle * marketCycles;
+                  outputAmount = Math.min(outputAmount, effectiveLimitValue);
+                }
+                if (outputAmount === 0) {
+                  continue;
+                }
+
                 let tempQlt =
                   office.employeeProductionByJob[CorpEmployeeJob.Engineer] / 90 +
                   Math.pow(this.researchPoints, this.researchFactor) +
@@ -695,26 +670,23 @@ export class Division {
                   1,
                   (warehouse.materials[this.producedMaterials[j]].quality *
                     warehouse.materials[this.producedMaterials[j]].stored +
-                    tempQlt * prod * producableFrac) /
-                    (warehouse.materials[this.producedMaterials[j]].stored + prod * producableFrac),
+                    tempQlt * outputAmount) /
+                    (warehouse.materials[this.producedMaterials[j]].stored + outputAmount),
                 );
                 warehouse.materials[this.producedMaterials[j]].averagePrice =
                   (warehouse.materials[this.producedMaterials[j]].averagePrice *
                     warehouse.materials[this.producedMaterials[j]].stored +
-                    warehouse.materials[this.producedMaterials[j]].marketPrice * prod * producableFrac) /
-                  (warehouse.materials[this.producedMaterials[j]].stored + prod * producableFrac);
-                warehouse.materials[this.producedMaterials[j]].stored += prod * producableFrac;
+                    warehouse.materials[this.producedMaterials[j]].marketPrice * outputAmount) /
+                  (warehouse.materials[this.producedMaterials[j]].stored + outputAmount);
+
+                warehouse.materials[this.producedMaterials[j]].stored += outputAmount;
+                warehouse.materials[this.producedMaterials[j]].productionAmount =
+                  outputAmount / (corpConstants.secondsPerMarketCycle * marketCycles);
               }
             } else {
               for (const reqMatName of getRecordKeys(this.requiredMaterials)) {
                 warehouse.materials[reqMatName].productionAmount = 0;
               }
-            }
-
-            //Per second
-            const materialProduction = (prod * producableFrac) / (corpConstants.secondsPerMarketCycle * marketCycles);
-            for (const prodMatName of this.producedMaterials) {
-              warehouse.materials[prodMatName].productionAmount = materialProduction;
             }
           } else {
             //If this doesn't produce any materials, then it only creates
@@ -753,21 +725,15 @@ export class Division {
                 }
                 const tempMaterial = expWarehouse.materials[matName];
 
-                let amtStr = exp.amount.replace(
-                  /MAX/g,
-                  (mat.stored / (corpConstants.secondsPerMarketCycle * marketCycles)).toString(),
-                );
-                amtStr = amtStr.replace(/EPROD/g, `(${mat.productionAmount})`);
-                amtStr = amtStr.replace(/IPROD/g, `(${tempMaterial.productionAmount})`);
-                amtStr = amtStr.replace(/EINV/g, `(${mat.stored})`);
-                amtStr = amtStr.replace(/IINV/g, `(${tempMaterial.stored})`);
                 let amt = 0;
                 try {
-                  // Typecasting here is fine. We will validate the result immediately after this line.
-                  amt = eval?.(amtStr) as number;
-                  if (typeof amt !== "number" || !Number.isFinite(amt)) {
-                    throw new Error(`Evaluated value is not a valid number: ${amt}`);
-                  }
+                  amt = evaluateCorpFormula(exp.amount, {
+                    MAX: mat.stored / (corpConstants.secondsPerMarketCycle * marketCycles),
+                    EPROD: mat.productionAmount,
+                    IPROD: tempMaterial.productionAmount,
+                    EINV: mat.stored,
+                    IINV: tempMaterial.stored,
+                  });
                 } catch (e) {
                   dialogBoxCreate(
                     `Calculating export for ${mat.name} in ${this.name}'s ${city} division failed with error: ${e}`,
@@ -780,7 +746,7 @@ export class Division {
                   amt = mat.stored;
                 }
 
-                // Make sure theres enough space in warehouse
+                // Make sure there's enough space in warehouse
                 if (expWarehouse.sizeUsed >= expWarehouse.size) {
                   // Warehouse at capacity. Exporting doesn't
                   // affect revenue so just return 0's
@@ -868,12 +834,12 @@ export class Division {
       if (!warehouse) continue;
       switch (state) {
         case "PRODUCTION": {
-          //Calculate the maximum production of this material based
+          //Calculate the maximum production of this product based
           //on the office's productivity
           const maxProd =
             this.getOfficeProductivity(office, { forProduct: true }) *
             corporation.getProductionMultiplier() *
-            this.productionMult * // Multiplier from materials
+            this.productionMult * // Multiplier from boost materials
             this.getProductionMultiplier() * // Multiplier from research
             this.getProductProductionMultiplier(); // Multiplier from research
           let prod;
@@ -887,12 +853,12 @@ export class Division {
           }
           prod *= corpConstants.secondsPerMarketCycle * marketCycles;
 
+          // The "netStorageSize" check is redundant, but retained in case the product size calculation changes.
           //Calculate net change in warehouse storage making the Products will cost
           let netStorageSize = product.size;
           for (const [reqMatName, reqQty] of getRecordEntries(product.requiredMaterials)) {
             netStorageSize -= MaterialInfo[reqMatName].size * reqQty;
           }
-
           //If there's not enough space in warehouse, limit the amount of Product
           if (netStorageSize > 0) {
             const maxAmt = Math.floor((warehouse.size - warehouse.sizeUsed) / netStorageSize);
@@ -901,21 +867,21 @@ export class Division {
 
           warehouse.smartSupplyStore += prod / (corpConstants.secondsPerMarketCycle * marketCycles);
 
-          //Make sure we have enough resources to make our Products
-          let producableFrac = 1;
+          //Make sure we have enough resources to make our products
+          let producibleFrac = 1;
           for (const [reqMatName, reqQty] of getRecordEntries(product.requiredMaterials)) {
             const req = reqQty * prod;
             if (warehouse.materials[reqMatName].stored < req) {
-              producableFrac = Math.min(producableFrac, warehouse.materials[reqMatName].stored / req);
+              producibleFrac = Math.min(producibleFrac, warehouse.materials[reqMatName].stored / req);
             }
           }
 
-          //Make our Products if they are producable
-          if (producableFrac > 0 && prod > 0) {
+          // Make our products if they are producible
+          if (producibleFrac > 0 && prod > 0) {
             let avgQlt = 1;
             for (const [reqMatName, reqQty] of getRecordEntries(product.requiredMaterials)) {
-              const reqMatQtyNeeded = reqQty * prod * producableFrac;
-              // producableFrac already takes into account that we have enough stored
+              const reqMatQtyNeeded = reqQty * prod * producibleFrac;
+              // producibleFrac already takes into account that we have enough stored
               // Math.max is used here to avoid stored becoming negative (which can lead to NaNs)
               /**
                * material.stored can become negative due to floating-point inaccuracy.
@@ -945,15 +911,15 @@ export class Division {
             //Effective Rating
             product.cityData[city].effectiveRating =
               (product.cityData[city].effectiveRating * product.cityData[city].stored +
-                tempEffRat * prod * producableFrac) /
-              (product.cityData[city].stored + prod * producableFrac);
+                tempEffRat * prod * producibleFrac) /
+              (product.cityData[city].stored + prod * producibleFrac);
             //Quantity
-            product.cityData[city].stored += prod * producableFrac;
+            product.cityData[city].stored += prod * producibleFrac;
           }
 
           //Keep track of production Per second
           product.cityData[city].productionAmount =
-            (prod * producableFrac) / (corpConstants.secondsPerMarketCycle * marketCycles);
+            (prod * producibleFrac) / (corpConstants.secondsPerMarketCycle * marketCycles);
           break;
         }
         case "SALE":
@@ -1063,7 +1029,7 @@ export class Division {
 
   updateResearchTree(): void {
     if (this.treeInitialized) return;
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     // Need to populate the tree in case we are loading a game.
     for (const research of this.researched) researchTree.research(research);
     // Also need to load researches from the tree in case we are making a new division.
@@ -1073,76 +1039,75 @@ export class Division {
 
   // Get multipliers from Research
   getAdvertisingMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getAdvertisingMultiplier();
   }
 
   getEmployeeChaMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getEmployeeChaMultiplier();
   }
 
   getEmployeeCreMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getEmployeeCreMultiplier();
   }
 
   getEmployeeEffMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getEmployeeEffMultiplier();
   }
 
   getEmployeeIntMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getEmployeeIntMultiplier();
   }
 
   getProductionMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getProductionMultiplier();
   }
 
   getProductProductionMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getProductProductionMultiplier();
   }
 
   getSalesMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getSalesMultiplier();
   }
 
   getScientificResearchMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getScientificResearchMultiplier();
   }
 
   getStorageMultiplier(): number {
-    const researchTree = IndustryResearchTrees[this.type];
+    const researchTree = IndustryResearchTrees[this.industry];
     this.updateResearchTree();
     return researchTree.getStorageMultiplier();
   }
 
-  /** Serialize the current object to a JSON save state. */
-  toJSON(): IReviverValue {
-    return Generic_toJSON("Division", this, Division.includedKeys);
+  /** Custom load handling */
+  static jsonReviver(value: IReviverValue): Division {
+    const division = Generic_fromJSON(Division, value.data, Division.includedKeys);
+    // division.type was renamed to division.industry in v3.0.0.
+    assertObject(value.data);
+    if ("type" in value.data) {
+      division.industry = value.data.type as IndustryType;
+    }
+    return division;
   }
 
-  /** Initializes a Industry object from a JSON save state. */
-  static fromJSON(value: IReviverValue): Division {
-    return Generic_fromJSON(Division, value.data, Division.includedKeys);
-  }
-
-  static includedKeys = getKeyList(Division, { removedKeys: ["treeInitialized"] });
+  static includedKeys = makeSerializable("Division", Division, { removedKeys: ["treeInitialized"] });
 }
-
-constructorsForReviver.Division = Division;

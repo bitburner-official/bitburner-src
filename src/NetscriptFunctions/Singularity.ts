@@ -1,57 +1,67 @@
 import type { Singularity as ISingularity } from "@nsdefs";
 
 import { Player } from "@player";
-import { CityName, FactionWorkType, GymType, LocationName, UniversityClassType } from "@enums";
-import { purchaseAugmentation, joinFaction, getFactionAugmentationsFiltered } from "../Faction/FactionHelpers";
+import { AugmentationName, CityName, CompletedProgramName, FactionWorkType, LocationName } from "@enums";
+import {
+  purchaseAugmentation,
+  joinFaction,
+  getFactionAugmentationsFiltered,
+  processFactionInvitations,
+} from "../Faction/FactionHelpers";
 import { startWorkerScript } from "../NetscriptWorker";
 import { Augmentations } from "../Augmentation/Augmentations";
-import { getAugCost, installAugmentations } from "../Augmentation/AugmentationHelpers";
+import {
+  getAugCost,
+  getThreadAugmentMults,
+  installAugmentations,
+  soaAugmentationNames,
+} from "../Augmentation/AugmentationHelpers";
 import { CONSTANTS } from "../Constants";
 import { RunningScript } from "../Script/RunningScript";
 import { calculateAchievements } from "../Achievements/Achievements";
-import { findCrime } from "../Crime/CrimeHelpers";
 import { CompanyPositions } from "../Company/CompanyPositions";
 import { DarkWebItems } from "../DarkWeb/DarkWebItems";
-import { Router } from "../ui/GameRoot";
-import { Page } from "../ui/Router";
+import { Page, Router } from "../ui/Router";
 import { SpecialServers } from "../Server/data/SpecialServers";
 import { Locations } from "../Locations/Locations";
 import { GetServer } from "../Server/AllServers";
-import { Programs } from "../Programs/Programs";
+import { getEffectiveHackingLevelRequirement, Programs } from "../Programs/Programs";
 import { formatMoney, formatRam, formatReputation } from "../ui/formatNumber";
 import { currentNodeMults } from "../BitNode/BitNodeMultipliers";
 import { Companies } from "../Company/Companies";
 import { Factions } from "../Faction/Factions";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import { convertTimeMsToTimeElapsedString } from "../utils/StringHelperFunctions";
-import { getServerOnNetwork } from "../Server/ServerHelpers";
+import { getTorRouter, validateConnections } from "../Server/ServerHelpers";
 import { Terminal } from "../Terminal";
 import { calculateHackingTime } from "../Hacking";
 import { Server } from "../Server/Server";
 import { netscriptCanHack } from "../Hacking/netscriptCanHack";
 import { FactionInfos } from "../Faction/FactionInfo";
-import { donate, repNeededToDonate } from "../Faction/formulas/donation";
+import { donate, favorNeededToDonate } from "../Faction/formulas/donation";
 import { InternalAPI, setRemovedFunctions } from "../Netscript/APIWrapper";
 import { enterBitNode } from "../RedPill";
 import { ClassWork } from "../Work/ClassWork";
 import { CreateProgramWork, isCreateProgramWork } from "../Work/CreateProgramWork";
 import { FactionWork } from "../Work/FactionWork";
 import { CompanyWork } from "../Work/CompanyWork";
-import { canGetBonus, onExport } from "../ExportBonus";
-import { saveObject } from "../SaveObject";
-import { calculateCrimeWorkStats } from "../Work/Formulas";
-import { findEnumMember } from "../utils/helpers/enum";
-import { Engine } from "../engine";
+import { canGetBonus } from "../ExportBonus";
+import { getSaveData, exportGame } from "../SaveObject";
+import { calculateCompanyWorkStats, calculateCrimeWorkStats } from "../Work/Formulas";
 import { getEnumHelper } from "../utils/EnumHelper";
 import { ScriptFilePath, resolveScriptFilePath } from "../Paths/ScriptFilePath";
 import { getRecordEntries } from "../Types/Record";
 import { JobTracks } from "../Company/data/JobTracks";
 import { ServerConstants } from "../Server/data/Constants";
-import { blackOpsArray } from "../Bladeburner/data/BlackOperations";
+import { numberOfBlackOperations } from "../Bladeburner/data/BlackOperations";
 import { calculateEffectiveRequiredReputation } from "../Company/utils";
-import { calculateFavorAfterResetting } from "../Faction/formulas/favor";
-import { validBitNodes } from "../BitNode/BitNodeUtils";
-import { exceptionAlert } from "../utils/helpers/exceptionAlert";
+import { addRepToFavor } from "../Faction/formulas/favor";
+import { validBitNodes } from "../BitNode/Constants";
+import { cat } from "../Terminal/commands/cat";
+import { Crimes } from "../Crime/Crimes";
+import { DarknetServer } from "../Server/DarknetServer";
+import { populateDarknet } from "../DarkNet/controllers/NetworkGenerator";
+import { deprecationWarning } from "../utils/DeprecationHelper";
 
 export function NetscriptSingularity(): InternalAPI<ISingularity> {
   const runAfterReset = function (cbScript: ScriptFilePath) {
@@ -74,7 +84,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
   };
 
   const singularityAPI: InternalAPI<ISingularity> = {
-    getOwnedAugmentations: (ctx) => (_purchased) => {
+    getOwnedAugmentations: (ctx, _purchased) => {
       helpers.checkSingularityAccess(ctx);
       const purchased = !!_purchased;
       const res: string[] = [];
@@ -88,14 +98,14 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       return res;
     },
-    getOwnedSourceFiles: () => () => {
+    getOwnedSourceFiles: () => {
       return [...Player.activeSourceFiles]
         .filter(([__, activeLevel]) => {
           return activeLevel > 0;
         })
         .map(([n, lvl]) => ({ n, lvl }));
     },
-    getAugmentationFactions: (ctx) => (_augName) => {
+    getAugmentationFactions: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
@@ -123,43 +133,49 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       return factions;
     },
-    getAugmentationsFromFaction: (ctx) => (_facName) => {
+    getAugmentationsFromFaction: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return getFactionAugmentationsFiltered(faction);
     },
-    getAugmentationPrereq: (ctx) => (_augName) => {
+    getAugmentationPrereq: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
       return aug.prereqs.slice();
     },
-    getAugmentationBasePrice: (ctx) => (_augName) => {
+    getAugmentationBasePrice: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
+      // SoA augmentations don't use the bitnode AugmentationMoneyCost multiplier;
+      // their cost only scales with the number of SoA augs already owned.
+      if (soaAugmentationNames.includes(augName)) {
+        return aug.baseCost;
+      }
       return aug.baseCost * currentNodeMults.AugmentationMoneyCost;
     },
-    getAugmentationPrice: (ctx) => (_augName) => {
+    getAugmentationPrice: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
       return getAugCost(aug).moneyCost;
     },
-    getAugmentationRepReq: (ctx) => (_augName) => {
+    getAugmentationRepReq: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
       return getAugCost(aug).repCost;
     },
-    getAugmentationStats: (ctx) => (_augName) => {
+    getAugmentationStats: (ctx, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
       const aug = Augmentations[augName];
-      return Object.assign({}, aug.mults);
+      const mults = aug.name === AugmentationName.TheThread ? getThreadAugmentMults() : aug.mults;
+      return Object.assign({}, mults);
     },
-    purchaseAugmentation: (ctx) => (_facName, _augName) => {
+    purchaseAugmentation: (ctx, _facName, _augName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const augName = getEnumHelper("AugmentationName").nsGetMember(ctx, _augName);
@@ -175,7 +191,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       Player.gainIntelligenceExp(CONSTANTS.IntelligenceSingFnBaseExpGain * 10);
       return true;
     },
-    softReset: (ctx) => (_cbScript) => {
+    softReset: (ctx, _cbScript) => {
       helpers.checkSingularityAccess(ctx);
       const cbScript = _cbScript
         ? resolveScriptFilePath(helpers.string(ctx, "cbScript", _cbScript), ctx.workerScript.name)
@@ -186,7 +202,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       installAugmentations(true);
       if (cbScript) setTimeout(() => runAfterReset(cbScript), 500);
     },
-    installAugmentations: (ctx) => (_cbScript) => {
+    installAugmentations: (ctx, _cbScript) => {
       helpers.checkSingularityAccess(ctx);
       const cbScript = _cbScript
         ? resolveScriptFilePath(helpers.string(ctx, "cbScript", _cbScript), ctx.workerScript.name)
@@ -203,7 +219,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       if (cbScript) setTimeout(() => runAfterReset(cbScript), 500);
     },
 
-    goToLocation: (ctx) => (_locationName) => {
+    goToLocation: (ctx, _locationName) => {
       helpers.checkSingularityAccess(ctx);
       const locationName = helpers.string(ctx, "locationName", _locationName);
       const location = Object.values(Locations).find((l) => l.name === locationName);
@@ -225,160 +241,146 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       Player.gainIntelligenceExp(CONSTANTS.IntelligenceSingFnBaseExpGain / 50000);
       return true;
     },
-    universityCourse:
-      (ctx) =>
-      (_universityName, _className, _focus = true) => {
-        helpers.checkSingularityAccess(ctx);
-        const universityName = helpers.string(ctx, "universityName", _universityName);
-        const classType = findEnumMember(UniversityClassType, helpers.string(ctx, "className", _className));
-        if (!classType) {
-          helpers.log(ctx, () => `Invalid class name: ${_className}.`);
-          return false;
-        }
-        const focus = !!_focus;
-        const wasFocusing = Player.focus;
+    universityCourse: (ctx, _universityName, _className, _focus = true) => {
+      helpers.checkSingularityAccess(ctx);
+      const universityName = helpers.string(ctx, "universityName", _universityName);
+      const classType = getEnumHelper("UniversityClassType").nsGetMember(ctx, _className);
+      const focus = !!_focus;
+      const wasFocusing = Player.focus;
 
-        switch (universityName.toLowerCase()) {
-          case LocationName.AevumSummitUniversity.toLowerCase():
-            if (Player.city != CityName.Aevum) {
-              helpers.log(
-                ctx,
-                () => `You cannot study at 'Summit University' because you are not in '${CityName.Aevum}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.AevumSummitUniversity);
-            break;
-          case LocationName.Sector12RothmanUniversity.toLowerCase():
-            if (Player.city != CityName.Sector12) {
-              helpers.log(
-                ctx,
-                () => `You cannot study at 'Rothman University' because you are not in '${CityName.Sector12}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.Sector12RothmanUniversity);
-            break;
-          case LocationName.VolhavenZBInstituteOfTechnology.toLowerCase():
-            if (Player.city != CityName.Volhaven) {
-              helpers.log(
-                ctx,
-                () => `You cannot study at 'ZB Institute of Technology' because you are not in '${CityName.Volhaven}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.VolhavenZBInstituteOfTechnology);
-            break;
-          default:
-            helpers.log(ctx, () => `Invalid university name: '${universityName}'.`);
+      switch (universityName) {
+        case LocationName.AevumSummitUniversity:
+          if (Player.city !== CityName.Aevum) {
+            helpers.log(
+              ctx,
+              () => `You cannot study at 'Summit University' because you are not in '${CityName.Aevum}'.`,
+            );
             return false;
-        }
-
-        Player.startWork(
-          new ClassWork({
-            classType,
-            location: Player.location,
-            singularity: true,
-          }),
-        );
-        if (focus) {
-          Player.startFocusing();
-          Router.toPage(Page.Work);
-        } else if (wasFocusing) {
-          Player.stopFocusing();
-          Router.toPage(Page.Terminal);
-        }
-        helpers.log(ctx, () => `Started ${classType} at ${universityName}`);
-        return true;
-      },
-
-    gymWorkout:
-      (ctx) =>
-      (_gymName, _stat, _focus = true) => {
-        helpers.checkSingularityAccess(ctx);
-        const gymName = helpers.string(ctx, "gymName", _gymName);
-        const classType = findEnumMember(GymType, helpers.string(ctx, "stat", _stat));
-        if (!classType) {
-          helpers.log(ctx, () => `Invalid stat: ${_stat}.`);
-          return false;
-        }
-        const focus = !!_focus;
-        const wasFocusing = Player.focus;
-
-        switch (gymName.toLowerCase()) {
-          case LocationName.AevumCrushFitnessGym.toLowerCase():
-            if (Player.city != CityName.Aevum) {
-              helpers.log(
-                ctx,
-                () =>
-                  `You cannot workout at '${LocationName.AevumCrushFitnessGym}' because you are not in '${CityName.Aevum}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.AevumCrushFitnessGym);
-            break;
-          case LocationName.AevumSnapFitnessGym.toLowerCase():
-            if (Player.city != CityName.Aevum) {
-              helpers.log(
-                ctx,
-                () =>
-                  `You cannot workout at '${LocationName.AevumSnapFitnessGym}' because you are not in '${CityName.Aevum}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.AevumSnapFitnessGym);
-            break;
-          case LocationName.Sector12IronGym.toLowerCase():
-            if (Player.city != CityName.Sector12) {
-              helpers.log(
-                ctx,
-                () =>
-                  `You cannot workout at '${LocationName.Sector12IronGym}' because you are not in '${CityName.Sector12}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.Sector12IronGym);
-            break;
-          case LocationName.Sector12PowerhouseGym.toLowerCase():
-            if (Player.city != CityName.Sector12) {
-              helpers.log(
-                ctx,
-                () =>
-                  `You cannot workout at '${LocationName.Sector12PowerhouseGym}' because you are not in '${CityName.Sector12}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.Sector12PowerhouseGym);
-            break;
-          case LocationName.VolhavenMilleniumFitnessGym.toLowerCase():
-            if (Player.city != CityName.Volhaven) {
-              helpers.log(
-                ctx,
-                () =>
-                  `You cannot workout at '${LocationName.VolhavenMilleniumFitnessGym}' because you are not in '${CityName.Volhaven}'.`,
-              );
-              return false;
-            }
-            Player.gotoLocation(LocationName.VolhavenMilleniumFitnessGym);
-            break;
-          default:
-            helpers.log(ctx, () => `Invalid gym name: ${gymName}. gymWorkout() failed`);
+          }
+          Player.gotoLocation(LocationName.AevumSummitUniversity);
+          break;
+        case LocationName.Sector12RothmanUniversity:
+          if (Player.city !== CityName.Sector12) {
+            helpers.log(
+              ctx,
+              () => `You cannot study at 'Rothman University' because you are not in '${CityName.Sector12}'.`,
+            );
             return false;
-        }
+          }
+          Player.gotoLocation(LocationName.Sector12RothmanUniversity);
+          break;
+        case LocationName.VolhavenZBInstituteOfTechnology:
+          if (Player.city !== CityName.Volhaven) {
+            helpers.log(
+              ctx,
+              () => `You cannot study at 'ZB Institute of Technology' because you are not in '${CityName.Volhaven}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.VolhavenZBInstituteOfTechnology);
+          break;
+        default:
+          helpers.log(ctx, () => `Invalid university name: '${universityName}'.`);
+          return false;
+      }
 
-        Player.startWork(new ClassWork({ classType, location: Player.location, singularity: true }));
-        if (focus) {
-          Player.startFocusing();
-          Router.toPage(Page.Work);
-        } else if (wasFocusing) {
-          Player.stopFocusing();
-          Router.toPage(Page.Terminal);
-        }
-        helpers.log(ctx, () => `Started training ${classType} at ${gymName}`);
-        return true;
-      },
+      Player.startWork(
+        new ClassWork({
+          classType,
+          location: Player.location,
+          singularity: true,
+        }),
+      );
+      if (focus) {
+        Player.startFocusing();
+        Router.toPage(Page.Work);
+      } else if (wasFocusing) {
+        Router.toPage(Page.Terminal);
+      }
+      helpers.log(ctx, () => `Started ${classType} at ${universityName}`);
+      return true;
+    },
 
-    travelToCity: (ctx) => (_cityName) => {
+    gymWorkout: (ctx, _gymName, _stat, _focus = true) => {
+      helpers.checkSingularityAccess(ctx);
+      const gymName = helpers.string(ctx, "gymName", _gymName);
+      const classType = getEnumHelper("GymType").nsGetMember(ctx, _stat);
+      const focus = !!_focus;
+      const wasFocusing = Player.focus;
+
+      switch (gymName) {
+        case LocationName.AevumCrushFitnessGym:
+          if (Player.city !== CityName.Aevum) {
+            helpers.log(
+              ctx,
+              () =>
+                `You cannot workout at '${LocationName.AevumCrushFitnessGym}' because you are not in '${CityName.Aevum}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.AevumCrushFitnessGym);
+          break;
+        case LocationName.AevumSnapFitnessGym:
+          if (Player.city !== CityName.Aevum) {
+            helpers.log(
+              ctx,
+              () =>
+                `You cannot workout at '${LocationName.AevumSnapFitnessGym}' because you are not in '${CityName.Aevum}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.AevumSnapFitnessGym);
+          break;
+        case LocationName.Sector12IronGym:
+          if (Player.city !== CityName.Sector12) {
+            helpers.log(
+              ctx,
+              () =>
+                `You cannot workout at '${LocationName.Sector12IronGym}' because you are not in '${CityName.Sector12}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.Sector12IronGym);
+          break;
+        case LocationName.Sector12PowerhouseGym:
+          if (Player.city !== CityName.Sector12) {
+            helpers.log(
+              ctx,
+              () =>
+                `You cannot workout at '${LocationName.Sector12PowerhouseGym}' because you are not in '${CityName.Sector12}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.Sector12PowerhouseGym);
+          break;
+        case LocationName.VolhavenMilleniumFitnessGym:
+          if (Player.city !== CityName.Volhaven) {
+            helpers.log(
+              ctx,
+              () =>
+                `You cannot workout at '${LocationName.VolhavenMilleniumFitnessGym}' because you are not in '${CityName.Volhaven}'.`,
+            );
+            return false;
+          }
+          Player.gotoLocation(LocationName.VolhavenMilleniumFitnessGym);
+          break;
+        default:
+          helpers.log(ctx, () => `Invalid gym name: ${gymName}. gymWorkout() failed`);
+          return false;
+      }
+
+      Player.startWork(new ClassWork({ classType, location: Player.location, singularity: true }));
+      if (focus) {
+        Player.startFocusing();
+        Router.toPage(Page.Work);
+      } else if (wasFocusing) {
+        Router.toPage(Page.Terminal);
+      }
+      helpers.log(ctx, () => `Started training ${classType} at ${gymName}`);
+      return true;
+    },
+
+    travelToCity: (ctx, _cityName) => {
       helpers.checkSingularityAccess(ctx);
       const cityName = getEnumHelper("CityName").nsGetMember(ctx, _cityName);
 
@@ -401,7 +403,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
     },
 
-    purchaseTor: (ctx) => () => {
+    purchaseTor: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       if (Player.hasTorRouter()) {
@@ -415,16 +417,12 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       Player.loseMoney(CONSTANTS.TorRouterCost, "other");
 
-      const darkweb = GetServer(SpecialServers.DarkWeb);
-      if (!darkweb) throw helpers.errorMessage(ctx, "DarkWeb was not a server but should have been");
-
-      Player.getHomeComputer().serversOnNetwork.push(darkweb.hostname);
-      darkweb.serversOnNetwork.push(Player.getHomeComputer().hostname);
+      getTorRouter();
       Player.gainIntelligenceExp(CONSTANTS.IntelligenceSingFnBaseExpGain / 500);
       helpers.log(ctx, () => "You have purchased a Tor router!");
       return true;
     },
-    purchaseProgram: (ctx) => (_programName) => {
+    purchaseProgram: (ctx, _programName) => {
       helpers.checkSingularityAccess(ctx);
       const programName = helpers.string(ctx, "programName", _programName).toLowerCase();
 
@@ -461,74 +459,69 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         () => `You have purchased the '${item.program}' program. The new program can be found on your home computer.`,
       );
       Player.gainIntelligenceExp(CONSTANTS.IntelligenceSingFnBaseExpGain / 5000);
+
+      if (item.program === CompletedProgramName.darkscape) {
+        populateDarknet();
+      }
+
       return true;
     },
-    getCurrentServer: (ctx) => () => {
+    getCurrentServer: (ctx, _returnOpts) => {
       helpers.checkSingularityAccess(ctx);
-      return Player.getCurrentServer().hostname;
-    },
-    connect: (ctx) => (_hostname) => {
-      helpers.checkSingularityAccess(ctx);
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      if (!hostname) {
-        throw helpers.errorMessage(ctx, `Invalid hostname: '${hostname}'`);
-      }
-
-      const target = GetServer(hostname);
-      if (target == null) {
-        throw helpers.errorMessage(ctx, `Invalid hostname: '${hostname}'`);
-      }
-
-      // Adjacent servers
+      const returnOpts = helpers.hostReturnOptions(_returnOpts);
       const server = Player.getCurrentServer();
-      for (let i = 0; i < server.serversOnNetwork.length; i++) {
-        const other = getServerOnNetwork(server, i);
-        if (other === null) {
-          exceptionAlert(
-            new Error(
-              `${server.serversOnNetwork[i]} is on the network of ${server.hostname}, but we cannot find its data.`,
-            ),
-          );
-          return false;
-        }
-        if (other.hostname === hostname) {
-          Terminal.connectToServer(hostname, true);
-          return true;
-        }
-      }
-
-      /**
-       * Backdoored + owned servers (home, private servers, or hacknet servers). With home computer, purchasedByPlayer
-       * is true.
-       */
-      if (target.backdoorInstalled || target.purchasedByPlayer) {
-        Terminal.connectToServer(hostname, true);
-        return true;
-      }
-
-      // Failure case
-      return false;
+      return helpers.returnServerID(server, returnOpts);
     },
-    manualHack: (ctx) => () => {
+    cat: (ctx, _filename) => {
+      helpers.checkSingularityAccess(ctx);
+      const filename = helpers.string(ctx, "filename", _filename);
+      const server = Player.getCurrentServer();
+      cat([filename], server);
+    },
+    connect: (ctx, _host?) => {
+      helpers.checkSingularityAccess(ctx);
+      const [target] = helpers.getServer(ctx, _host);
+      if (target == null) {
+        return false;
+      }
+      const result = validateConnections(Player.getCurrentServer(), [target.hostname]);
+      if (!result.success) {
+        helpers.log(ctx, () => result.message);
+        return false;
+      }
+      Terminal.connectToServer(result.destination, true);
+      return true;
+    },
+    manualHack: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       const server = Player.getCurrentServer();
       return helpers.hack(ctx, server.hostname, true, null);
     },
-    installBackdoor: (ctx) => async (): Promise<void> => {
+    installBackdoor: async (ctx): Promise<void> => {
       helpers.checkSingularityAccess(ctx);
       const baseserver = Player.getCurrentServer();
-      if (!(baseserver instanceof Server)) {
+      if (!(baseserver instanceof Server || baseserver instanceof DarknetServer)) {
         throw helpers.errorMessage(ctx, "Cannot backdoor this kind of server.");
       }
       const server = baseserver;
       const installTime = (calculateHackingTime(server, Player) / 4) * 1000;
 
-      // No root access or skill level too low
-      const canHack = netscriptCanHack(server, "backdoor");
-      if (!canHack.res) {
-        throw helpers.errorMessage(ctx, canHack.msg || "");
+      if (server instanceof Server) {
+        // No root access or skill level too low
+        const canHack = netscriptCanHack(server, "backdoor");
+        if (!canHack.res) {
+          throw helpers.errorMessage(ctx, canHack.msg || "");
+        }
       }
 
+      if (server.backdoorInstalled) {
+        helpers.log(
+          ctx,
+          () =>
+            "You have already installed a backdoor on this server. You can check if the server has a backdoor installed " +
+            "with ns.getServer().backdoorInstalled.",
+        );
+      }
       helpers.log(
         ctx,
         () => `Installing backdoor on '${server.hostname}' in ${convertTimeMsToTimeElapsedString(installTime, true)}`,
@@ -542,15 +535,14 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
           return Router.toPage(Page.BitVerse, { flume: false, quick: false });
         }
         // Manunally check for faction invites
-        Engine.Counters.checkFactionInvitations = 0;
-        Engine.checkCounters();
+        processFactionInvitations();
       });
     },
-    isFocused: (ctx) => () => {
+    isFocused: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       return Player.focus;
     },
-    setFocus: (ctx) => (_focus) => {
+    setFocus: (ctx, _focus) => {
       helpers.checkSingularityAccess(ctx);
       const focus = !!_focus;
       if (Player.currentWork === null) {
@@ -562,27 +554,26 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         Router.toPage(Page.Work);
         return true;
       } else if (Player.focus && !focus) {
-        Player.stopFocusing();
         Router.toPage(Page.Terminal);
         return true;
       }
       return false;
     },
-    hospitalize: (ctx) => () => {
+    hospitalize: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       Player.hospitalize(true);
     },
-    isBusy: (ctx) => () => {
+    isBusy: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       return Player.currentWork !== null || Router.page() === Page.Infiltration || Router.page() === Page.BitVerse;
     },
-    stopAction: (ctx) => () => {
+    stopAction: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       const wasWorking = Player.currentWork !== null;
       Player.finishWork(true);
       return wasWorking;
     },
-    upgradeHomeCores: (ctx) => () => {
+    upgradeHomeCores: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       // Check if we're at max cores
@@ -608,12 +599,12 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       );
       return true;
     },
-    getUpgradeHomeCoresCost: (ctx) => () => {
+    getUpgradeHomeCoresCost: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       return Player.getUpgradeHomeCoresCost();
     },
-    upgradeHomeRam: (ctx) => () => {
+    upgradeHomeRam: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       // Check if we're at max RAM
@@ -642,12 +633,12 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       );
       return true;
     },
-    getUpgradeHomeRamCost: (ctx) => () => {
+    getUpgradeHomeRamCost: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       return Player.getUpgradeHomeRamCost();
     },
-    getCompanyPositions: (ctx) => (_companyName) => {
+    getCompanyPositions: (ctx, _companyName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
 
@@ -655,7 +646,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         .filter((_position) => Companies[companyName].hasPosition(_position[0]))
         .map((_position) => _position[1].name);
     },
-    getCompanyPositionInfo: (ctx) => (_companyName, _positionName) => {
+    getCompanyPositionInfo: (ctx, _companyName, _positionName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
       const positionName = getEnumHelper("JobName").nsGetMember(ctx, _positionName, "positionName");
@@ -670,47 +661,44 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         name: job.name,
         field: job.field,
         nextPosition: job.nextPosition,
-        salary: job.baseSalary * company.salaryMultiplier,
+        salary: calculateCompanyWorkStats(Player, company, job, company.favor).money,
         requiredReputation: calculateEffectiveRequiredReputation(companyName, job.requiredReputation),
         requiredSkills: job.requiredSkills(company.jobStatReqOffset),
       };
       return res;
     },
-    workForCompany:
-      (ctx) =>
-      (_companyName, _focus = true) => {
-        helpers.checkSingularityAccess(ctx);
-        const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
-        const focus = !!_focus;
-
-        const jobName = Player.jobs[companyName];
-        // Make sure player is actually employed at the company
-        if (!jobName) {
-          throw helpers.errorMessage(ctx, `You do not have a job at: '${companyName}'`);
-        }
-
-        const wasFocused = Player.focus;
-
-        Player.startWork(
-          new CompanyWork({
-            singularity: true,
-            companyName: companyName,
-          }),
-        );
-        if (focus) {
-          Player.startFocusing();
-          Router.toPage(Page.Work);
-        } else if (wasFocused) {
-          Player.stopFocusing();
-          Router.toPage(Page.Terminal);
-        }
-        helpers.log(ctx, () => `Began working at '${companyName}' with position '${jobName}'`);
-        return true;
-      },
-    applyToCompany: (ctx) => (_companyName, _field) => {
+    workForCompany: (ctx, _companyName, _focus = true) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
-      const field = getEnumHelper("JobField").nsGetMember(ctx, _field, "field", { fuzzy: true });
+      const focus = !!_focus;
+
+      const jobName = Player.jobs[companyName];
+      // Make sure player is actually employed at the company
+      if (!jobName) {
+        throw helpers.errorMessage(ctx, `You do not have a job at: '${companyName}'`);
+      }
+
+      const wasFocused = Player.focus;
+
+      Player.startWork(
+        new CompanyWork({
+          singularity: true,
+          companyName: companyName,
+        }),
+      );
+      if (focus) {
+        Player.startFocusing();
+        Router.toPage(Page.Work);
+      } else if (wasFocused) {
+        Router.toPage(Page.Terminal);
+      }
+      helpers.log(ctx, () => `Began working at '${companyName}' with position '${jobName}'`);
+      return true;
+    },
+    applyToCompany: (ctx, _companyName, _field) => {
+      helpers.checkSingularityAccess(ctx);
+      const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
+      const field = getEnumHelper("JobField").nsGetMember(ctx, _field, "field");
       const company = Companies[companyName];
       const entryPos = CompanyPositions[JobTracks[field][0]];
 
@@ -726,50 +714,54 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       helpers.log(ctx, () => `You were offered a new job at '${companyName}' with position '${result.jobName}'.`);
       return result.jobName;
     },
-    quitJob: (ctx) => (_companyName) => {
+    quitJob: (ctx, _companyName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
       Player.quitJob(companyName, true);
     },
-    getCompanyRep: (ctx) => (_companyName) => {
+    getCompanyRep: (ctx, _companyName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
       return Companies[companyName].playerReputation;
     },
-    getCompanyFavor: (ctx) => (_companyName) => {
+    getCompanyFavor: (ctx, _companyName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
       return Companies[companyName].favor;
     },
-    getCompanyFavorGain: (ctx) => (_companyName) => {
+    getCompanyFavorGain: (ctx, _companyName) => {
       helpers.checkSingularityAccess(ctx);
       const companyName = getEnumHelper("CompanyName").nsGetMember(ctx, _companyName);
       const company = Companies[companyName];
-      return calculateFavorAfterResetting(company.favor, company.playerReputation) - company.favor;
+      return addRepToFavor(company.favor, company.playerReputation) - company.favor;
     },
-    getFactionInviteRequirements: (ctx) => (_facName) => {
+    getFactionInviteRequirements: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const fac = Factions[facName];
       return [...fac.getInfo().inviteReqs].map((condition) => condition.toJSON());
     },
-    getFactionEnemies: (ctx) => (_facName) => {
+    getFactionEnemies: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const fac = Factions[facName];
       return fac.getInfo().enemies.slice();
     },
-    checkFactionInvitations: (ctx) => () => {
+    checkFactionInvitations: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       // Manually trigger a check for faction invites
-      Engine.Counters.checkFactionInvitations = 0;
-      Engine.checkCounters();
+      processFactionInvitations();
       // Make a copy of player.factionInvitations
       return Player.factionInvitations.slice();
     },
-    joinFaction: (ctx) => (_facName) => {
+    joinFaction: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+
+      if (Player.factions.includes(facName)) {
+        helpers.log(ctx, () => `You are already a member of faction '${facName}'`);
+        return false;
+      }
 
       if (!Player.factionInvitations.includes(facName)) {
         helpers.log(ctx, () => `You have not been invited by faction '${facName}'`);
@@ -782,104 +774,93 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       helpers.log(ctx, () => `Joined the '${facName}' faction.`);
       return true;
     },
-    workForFaction:
-      (ctx) =>
-      (_facName, _type, _focus = true) => {
-        helpers.checkSingularityAccess(ctx);
-        const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
-        const type = helpers.string(ctx, "type", _type);
-        const focus = !!_focus;
-        const faction = Factions[facName];
+    workForFaction: (ctx, _facName, _type, _focus = true) => {
+      helpers.checkSingularityAccess(ctx);
+      const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
+      const type = getEnumHelper("FactionWorkType").nsGetMember(ctx, _type);
+      const focus = !!_focus;
+      const faction = Factions[facName];
 
-        // if the player is in a gang and the target faction is any of the gang faction, fail
-        if (Player.gang && faction.name === Player.getGangFaction().name) {
-          helpers.log(ctx, () => `You can't work for '${facName}' because you are managing a gang for it`);
-          return false;
-        }
+      // if the player is in a gang and the target faction is any of the gang faction, fail
+      if (Player.gang && faction.name === Player.getGangFaction().name) {
+        helpers.log(ctx, () => `You can't work for '${facName}' because you are managing a gang for it`);
+        return false;
+      }
 
-        if (!Player.factions.includes(facName)) {
-          helpers.log(ctx, () => `You are not a member of '${facName}'`);
-          return false;
-        }
+      if (!Player.factions.includes(facName)) {
+        helpers.log(ctx, () => `You are not a member of '${facName}'`);
+        return false;
+      }
 
-        const wasFocusing = Player.focus;
+      const wasFocusing = Player.focus;
 
-        switch (type.toLowerCase()) {
-          case "hacking":
-          case "hacking contracts":
-          case "hackingcontracts":
-            if (!FactionInfos[faction.name].offerHackingWork) {
-              helpers.log(ctx, () => `Faction '${faction.name}' do not need help with hacking contracts.`);
-              return false;
-            }
-            Player.startWork(
-              new FactionWork({
-                singularity: true,
-                factionWorkType: FactionWorkType.hacking,
-                faction: faction.name,
-              }),
-            );
-            if (focus) {
-              Player.startFocusing();
-              Router.toPage(Page.Work);
-            } else if (wasFocusing) {
-              Player.stopFocusing();
-              Router.toPage(Page.Terminal);
-            }
-            helpers.log(ctx, () => `Started carrying out hacking contracts for '${faction.name}'`);
-            return true;
-          case "field":
-          case "fieldwork":
-          case "field work":
-            if (!FactionInfos[faction.name].offerFieldWork) {
-              helpers.log(ctx, () => `Faction '${faction.name}' do not need help with field missions.`);
-              return false;
-            }
-            Player.startWork(
-              new FactionWork({
-                singularity: true,
-                factionWorkType: FactionWorkType.field,
-                faction: faction.name,
-              }),
-            );
-            if (focus) {
-              Player.startFocusing();
-              Router.toPage(Page.Work);
-            } else if (wasFocusing) {
-              Player.stopFocusing();
-              Router.toPage(Page.Terminal);
-            }
-            helpers.log(ctx, () => `Started carrying out field missions for '${faction.name}'`);
-            return true;
-          case "security":
-          case "securitywork":
-          case "security work":
-            if (!FactionInfos[faction.name].offerSecurityWork) {
-              helpers.log(ctx, () => `Faction '${faction.name}' do not need help with security work.`);
-              return false;
-            }
-            Player.startWork(
-              new FactionWork({
-                singularity: true,
-                factionWorkType: FactionWorkType.security,
-                faction: faction.name,
-              }),
-            );
-            if (focus) {
-              Player.startFocusing();
-              Router.toPage(Page.Work);
-            } else if (wasFocusing) {
-              Player.stopFocusing();
-              Router.toPage(Page.Terminal);
-            }
-            helpers.log(ctx, () => `Started carrying out security work for '${faction.name}'`);
-            return true;
-          default:
-            helpers.log(ctx, () => `Invalid work type: '${type}`);
+      switch (type) {
+        case FactionWorkType.hacking:
+          if (!FactionInfos[faction.name].offerHackingWork) {
+            helpers.log(ctx, () => `Faction '${faction.name}' do not need help with hacking contracts.`);
             return false;
-        }
-      },
-    getFactionWorkTypes: (ctx) => (_facName) => {
+          }
+          Player.startWork(
+            new FactionWork({
+              singularity: true,
+              factionWorkType: FactionWorkType.hacking,
+              faction: faction.name,
+            }),
+          );
+          if (focus) {
+            Player.startFocusing();
+            Router.toPage(Page.Work);
+          } else if (wasFocusing) {
+            Router.toPage(Page.Terminal);
+          }
+          helpers.log(ctx, () => `Started carrying out hacking contracts for '${faction.name}'`);
+          return true;
+        case FactionWorkType.field:
+          if (!FactionInfos[faction.name].offerFieldWork) {
+            helpers.log(ctx, () => `Faction '${faction.name}' do not need help with field missions.`);
+            return false;
+          }
+          Player.startWork(
+            new FactionWork({
+              singularity: true,
+              factionWorkType: FactionWorkType.field,
+              faction: faction.name,
+            }),
+          );
+          if (focus) {
+            Player.startFocusing();
+            Router.toPage(Page.Work);
+          } else if (wasFocusing) {
+            Router.toPage(Page.Terminal);
+          }
+          helpers.log(ctx, () => `Started carrying out field missions for '${faction.name}'`);
+          return true;
+        case FactionWorkType.security:
+          if (!FactionInfos[faction.name].offerSecurityWork) {
+            helpers.log(ctx, () => `Faction '${faction.name}' do not need help with security work.`);
+            return false;
+          }
+          Player.startWork(
+            new FactionWork({
+              singularity: true,
+              factionWorkType: FactionWorkType.security,
+              faction: faction.name,
+            }),
+          );
+          if (focus) {
+            Player.startFocusing();
+            Router.toPage(Page.Work);
+          } else if (wasFocusing) {
+            Router.toPage(Page.Terminal);
+          }
+          helpers.log(ctx, () => `Started carrying out security work for '${faction.name}'`);
+          return true;
+        default:
+          helpers.log(ctx, () => `Invalid work type: '${type}`);
+          return false;
+      }
+    },
+    getFactionWorkTypes: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       // Gang does not offer normal work.
@@ -899,25 +880,25 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       return workTypes;
     },
-    getFactionRep: (ctx) => (_facName) => {
+    getFactionRep: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return faction.playerReputation;
     },
-    getFactionFavor: (ctx) => (_facName) => {
+    getFactionFavor: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
       return faction.favor;
     },
-    getFactionFavorGain: (ctx) => (_facName) => {
+    getFactionFavorGain: (ctx, _facName) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const faction = Factions[facName];
-      return calculateFavorAfterResetting(faction.favor, faction.playerReputation) - faction.favor;
+      return addRepToFavor(faction.favor, faction.playerReputation) - faction.favor;
     },
-    donateToFaction: (ctx) => (_facName, _amt) => {
+    donateToFaction: (ctx, _facName, _amt) => {
       helpers.checkSingularityAccess(ctx);
       const facName = getEnumHelper("FactionName").nsGetMember(ctx, _facName);
       const amt = helpers.number(ctx, "amt", _amt);
@@ -943,13 +924,13 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         return false;
       }
 
-      if (faction.favor < repNeededToDonate()) {
+      if (faction.favor < favorNeededToDonate()) {
         helpers.log(
           ctx,
           () =>
             `You do not have enough favor to donate to this faction. Have ${
               faction.favor
-            }, need ${repNeededToDonate()}`,
+            }, need ${favorNeededToDonate()}`,
         );
         return false;
       }
@@ -957,69 +938,91 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       helpers.log(ctx, () => `${formatMoney(amt)} donated to '${facName}' for ${formatReputation(repGain)} reputation`);
       return true;
     },
-    createProgram:
-      (ctx) =>
-      (_programName, _focus = true) => {
-        helpers.checkSingularityAccess(ctx);
-        const programName = helpers.string(ctx, "programName", _programName).toLowerCase();
-        const focus = !!_focus;
-
-        const wasFocusing = Player.focus;
-
-        const p = Object.values(Programs).find((p) => p.name.toLowerCase() === programName);
-
-        if (p == null) {
-          helpers.log(ctx, () => `The specified program does not exist: '${programName}`);
-          return false;
-        }
-
-        if (Player.hasProgram(p.name)) {
-          helpers.log(ctx, () => `You already have the '${p.name}' program`);
-          return false;
-        }
-
-        const create = p.create;
-        if (create === null) {
-          helpers.log(ctx, () => `You cannot create the '${p.name}' program`);
-          return false;
-        }
-
-        if (!create.req()) {
-          helpers.log(ctx, () => `Hacking level is too low to create '${p.name}' (level ${create.level} req)`);
-          return false;
-        }
-        if (Player.currentWork) {
-          Player.finishWork(true);
-        }
-
-        Player.startWork(
-          new CreateProgramWork({
-            programName: p.name,
-            singularity: true,
-          }),
-        );
-        if (focus) {
-          Player.startFocusing();
-          Router.toPage(Page.Work);
-        } else if (wasFocusing) {
-          Player.stopFocusing();
-          Router.toPage(Page.Terminal);
-        }
-        helpers.log(ctx, () => `Began creating program: '${programName}'`);
-        return true;
-      },
-    commitCrime: (ctx) => (_crimeType, _focus) => {
+    createProgram: (ctx, _programName, _focus = true) => {
       helpers.checkSingularityAccess(ctx);
-      const crimeType = helpers.string(ctx, "crimeType", _crimeType);
+      const programName = helpers.string(ctx, "programName", _programName).toLowerCase();
+      const focus = !!_focus;
+
+      const wasFocusing = Player.focus;
+
+      const p = Object.values(Programs).find((p) => p.name.toLowerCase() === programName);
+
+      if (p == null) {
+        helpers.log(ctx, () => `The specified program does not exist: '${programName}'`);
+        return false;
+      }
+
+      if (Player.hasProgram(p.name)) {
+        helpers.log(ctx, () => `You already have the '${p.name}' program`);
+        return false;
+      }
+
+      const create = p.create;
+      if (create === null) {
+        helpers.log(ctx, () => `You cannot create the '${p.name}' program`);
+        return false;
+      }
+
+      if (!create.req()) {
+        helpers.log(ctx, () => `Hacking level is too low to create '${p.name}' (level ${create.level} req)`);
+        return false;
+      }
+      if (Player.currentWork) {
+        Player.finishWork(true);
+      }
+
+      Player.startWork(
+        new CreateProgramWork({
+          programName: p.name,
+          singularity: true,
+        }),
+      );
+      if (focus) {
+        Player.startFocusing();
+        Router.toPage(Page.Work);
+      } else if (wasFocusing) {
+        Router.toPage(Page.Terminal);
+      }
+      helpers.log(ctx, () => `Began creating program: '${programName}'`);
+      return true;
+    },
+    getHackingLevelRequirementOfProgram: (ctx, _programName) => {
+      helpers.checkSingularityAccess(ctx);
+      const programName = helpers.string(ctx, "programName", _programName).toLowerCase();
+
+      const program = Object.values(Programs).find((p) => p.name.toLowerCase() === programName);
+      if (program == null) {
+        throw helpers.errorMessage(ctx, `The specified program does not exist: '${programName}'`);
+      }
+
+      const create = program.create;
+      // Return Infinity if this program cannot be created.
+      if (create === null) {
+        return Infinity;
+      }
+
+      // The hacking level requirement of bitFlume is exactly 1. It does not depend on Intelligence.
+      if (program.name === CompletedProgramName.bitFlume) {
+        return 1;
+      }
+
+      return getEffectiveHackingLevelRequirement(create.level);
+    },
+    commitCrime: (ctx, _crimeType, _focus) => {
+      helpers.checkSingularityAccess(ctx);
+      const crimeType = getEnumHelper("CrimeType").nsGetMember(ctx, _crimeType);
       const focus = _focus === undefined ? true : !!_focus;
       const wasFocusing = Player.focus;
 
-      if (Player.currentWork !== null) Player.finishWork(true);
+      if (Player.currentWork !== null) {
+        Player.finishWork(true);
+      }
       Player.gotoLocation(LocationName.Slums);
 
-      // If input isn't a crimeType, use search using roughname.
-      const crime = findCrime(crimeType);
-      if (crime == null) throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      const crime = Crimes[crimeType];
+      if (crime == null) {
+        throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      }
 
       helpers.log(ctx, () => `Attempting to commit ${crime.type}...`);
       const crimeTime = crime.commit(1, ctx.workerScript);
@@ -1027,28 +1030,29 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         Player.startFocusing();
         Router.toPage(Page.Work);
       } else if (wasFocusing) {
-        Player.stopFocusing();
         Router.toPage(Page.Terminal);
       }
       return crimeTime;
     },
-    getCrimeChance: (ctx) => (_crimeType) => {
+    getCrimeChance: (ctx, _crimeType) => {
       helpers.checkSingularityAccess(ctx);
-      const crimeType = helpers.string(ctx, "crimeType", _crimeType);
+      const crimeType = getEnumHelper("CrimeType").nsGetMember(ctx, _crimeType);
 
-      // If input isn't a crimeType, use search using roughname.
-      const crime = findCrime(crimeType);
-      if (crime == null) throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      const crime = Crimes[crimeType];
+      if (crime == null) {
+        throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      }
 
       return crime.successRate(Player);
     },
-    getCrimeStats: (ctx) => (_crimeType) => {
+    getCrimeStats: (ctx, _crimeType) => {
       helpers.checkSingularityAccess(ctx);
-      const crimeType = helpers.string(ctx, "crimeType", _crimeType);
+      const crimeType = getEnumHelper("CrimeType").nsGetMember(ctx, _crimeType);
 
-      // If input isn't a crimeType, use search using roughname.
-      const crime = findCrime(crimeType);
-      if (crime == null) throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      const crime = Crimes[crimeType];
+      if (crime == null) {
+        throw helpers.errorMessage(ctx, `Invalid crime: '${crimeType}'`);
+      }
 
       const crimeStatsWithMultipliers = calculateCrimeWorkStats(Player, crime);
 
@@ -1064,7 +1068,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         intelligence_exp: crimeStatsWithMultipliers.intExp,
       });
     },
-    getDarkwebPrograms: (ctx) => () => {
+    getDarkwebPrograms: (ctx) => {
       helpers.checkSingularityAccess(ctx);
 
       // If we don't have Tor, log it and return [] (empty list)
@@ -1074,7 +1078,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       return Object.values(DarkWebItems).map((p) => p.program);
     },
-    getDarkwebProgramCost: (ctx) => (_programName) => {
+    getDarkwebProgramCost: (ctx, _programName) => {
       helpers.checkSingularityAccess(ctx);
       const programName = helpers.string(ctx, "programName", _programName).toLowerCase();
 
@@ -1106,21 +1110,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       }
       return item.price;
     },
-    b1tflum3: (ctx) => (_nextBN, _cbScript, _bitNodeOptions) => {
-      helpers.checkSingularityAccess(ctx);
-      const nextBN = helpers.number(ctx, "nextBN", _nextBN);
-      const cbScript = _cbScript
-        ? resolveScriptFilePath(helpers.string(ctx, "cbScript", _cbScript), ctx.workerScript.name)
-        : false;
-      if (cbScript === null) {
-        throw helpers.errorMessage(ctx, `Could not resolve file path. callbackScript is null.`);
-      }
-      enterBitNode(true, Player.bitNodeN, nextBN, helpers.validateBitNodeOptions(ctx, _bitNodeOptions));
-      if (cbScript) {
-        setTimeout(() => runAfterReset(cbScript), 500);
-      }
-    },
-    destroyW0r1dD43m0n: (ctx) => (_nextBN, _cbScript, _bitNodeOptions) => {
+    b1tflum3: (ctx, _nextBN, _cbScript, _bitNodeOptions) => {
       helpers.checkSingularityAccess(ctx);
       const nextBN = helpers.number(ctx, "nextBN", _nextBN);
       if (!validBitNodes.includes(nextBN)) {
@@ -1132,6 +1122,31 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       if (cbScript === null) {
         throw helpers.errorMessage(ctx, `Could not resolve file path. callbackScript is null.`);
       }
+      const bitNodeOptions = helpers.validateBitNodeOptions(ctx, _bitNodeOptions);
+      enterBitNode(true, Player.bitNodeN, nextBN, bitNodeOptions);
+      if (cbScript) {
+        setTimeout(() => runAfterReset(cbScript), 500);
+      }
+    },
+    destroyW0r1dD43m0n: (ctx, _nextBN, _cbScript, _bitNodeOptions) => {
+      helpers.checkSingularityAccess(ctx);
+      const nextBN = _nextBN != null ? helpers.number(ctx, "nextBN", _nextBN) : null;
+      if (nextBN !== null) {
+        // If _nextBN was provided, check that it is a valid BitNode.
+        if (!validBitNodes.includes(nextBN)) {
+          throw new Error(`Invalid BitNode: ${_nextBN}.`);
+        }
+      } else if (_cbScript != null || _bitNodeOptions != null) {
+        // If _nextBN was not provided, the other parameters must also be nullish.
+        throw helpers.errorMessage(ctx, `When nextBN is nullish, other parameters must be nullish.`);
+      }
+      const cbScript = _cbScript
+        ? resolveScriptFilePath(helpers.string(ctx, "cbScript", _cbScript), ctx.workerScript.name)
+        : false;
+      if (cbScript === null) {
+        throw helpers.errorMessage(ctx, `Could not resolve file path. callbackScript is null.`);
+      }
+      const bitNodeOptions = helpers.validateBitNodeOptions(ctx, _bitNodeOptions);
 
       const wd = GetServer(SpecialServers.WorldDaemon);
       if (!(wd instanceof Server)) {
@@ -1147,7 +1162,7 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
         if (!Player.bladeburner) {
           return false;
         }
-        return Player.bladeburner.numBlackOpsComplete >= blackOpsArray.length;
+        return Player.bladeburner.numBlackOpsComplete >= numberOfBlackOperations;
       };
 
       if (!hackingRequirements() && !bladeburnerRequirements()) {
@@ -1157,19 +1172,23 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
 
       wd.backdoorInstalled = true;
       calculateAchievements();
-      enterBitNode(false, Player.bitNodeN, nextBN, helpers.validateBitNodeOptions(ctx, _bitNodeOptions));
+      if (nextBN === null) {
+        Router.toPage(Page.BitVerse, { flume: false, quick: false });
+        return;
+      }
+      enterBitNode(false, Player.bitNodeN, nextBN, bitNodeOptions);
       if (cbScript) {
         setTimeout(() => runAfterReset(cbScript), 500);
       }
     },
-    getCurrentWork: (ctx) => () => {
+    getCurrentWork: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       if (!Player.currentWork) return null;
       return Player.currentWork.APICopy();
     },
-    getSaveData: (ctx) => async () => {
+    getSaveData: async (ctx) => {
       helpers.checkSingularityAccess(ctx);
-      const saveData = await saveObject.getSaveData();
+      const saveData = await getSaveData();
       if (typeof saveData === "string") {
         // saveData is the base64-encoded json save string. A base64-encoded string only uses ASCII characters, so it's
         // fine to use new TextEncoder().encode() to encode it to a Uint8Array.
@@ -1178,14 +1197,21 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       // saveData is the compressed json save string.
       return saveData;
     },
-    exportGame: (ctx) => () => {
+    exportGame: (ctx) => {
       helpers.checkSingularityAccess(ctx);
-      onExport();
-      return saveObject.exportGame();
+      return exportGame();
     },
-    exportGameBonus: (ctx) => () => {
+    exportGameBonus: (ctx) => {
+      deprecationWarning("ns.singularity.exportGameBonus", "Use ns.singularity.hasExportGameBonus instead.");
+      return singularityAPI.hasExportGameBonus(ctx);
+    },
+    hasExportGameBonus: (ctx) => {
       helpers.checkSingularityAccess(ctx);
       return canGetBonus();
+    },
+    getUnlockedAchievements: (ctx) => {
+      helpers.checkSingularityAccess(ctx);
+      return Object.values(Player.achievements).map((a) => a.ID);
     },
   };
 

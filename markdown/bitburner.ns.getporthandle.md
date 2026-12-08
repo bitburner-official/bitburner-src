@@ -4,6 +4,11 @@
 
 ## NS.getPortHandle() method
 
+> Warning: This API is now obsolete.
+> 
+> Use [Port.getHandle](./bitburner.port.gethandle.md) instead
+> 
+
 Get all data on a port.
 
 **Signature:**
@@ -14,9 +19,39 @@ getPortHandle(portNumber: number): NetscriptPort;
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  portNumber | number | Port number. Must be a positive integer. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+portNumber
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+Port number. Must be a positive integer.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 
@@ -28,5 +63,7 @@ RAM cost: 0 GB
 
 Get a handle to a Netscript Port.
 
-WARNING: Port Handles only work in NetscriptJS (Netscript 2.0). They will not work in Netscript 1.0.
+All methods of the port handle can be used while the ns instance is "busy" (they avoid the concurrency check), or even when it is dead.
+
+Ports are shared across all hosts and contents are reset on game restart.
 

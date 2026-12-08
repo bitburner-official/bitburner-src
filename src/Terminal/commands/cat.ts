@@ -7,7 +7,7 @@ import { hasScriptExtension } from "../../Paths/ScriptFilePath";
 import { hasTextExtension } from "../../Paths/TextFilePath";
 import { isMember } from "../../utils/EnumHelper";
 
-export function cat(args: (string | number | boolean)[], server: BaseServer): void {
+export function cat(args: (string | number | boolean)[], server: BaseServer): undefined {
   if (args.length !== 1) return Terminal.error("Incorrect usage of cat command. Usage: cat [file]");
 
   const relative_filename = args[0] + "";
@@ -17,20 +17,27 @@ export function cat(args: (string | number | boolean)[], server: BaseServer): vo
   if (hasScriptExtension(path) || hasTextExtension(path)) {
     const file = server.getContentFile(path);
     if (!file) return Terminal.error(`No file at path ${path}`);
-    return dialogBoxCreate(`${file.filename}\n\n${file.content}`);
+    dialogBoxCreate(`${file.filename}\n\n${file.content}`);
+    return;
   }
   if (!path.endsWith(".msg") && !path.endsWith(".lit")) {
     return Terminal.error(
-      "Invalid file extension. Filename must end with .msg, .lit, a script extension (.js, .jsx, .ts, .tsx, .script) or a text extension (.txt, .json)",
+      "Invalid file extension. Filename must end with .msg, .lit, a script extension (.js, .jsx, .ts, .tsx) or a text extension (.txt, .json, .css)",
     );
   }
 
   // Message
   if (isMember("MessageFilename", path)) {
-    if (server.messages.includes(path)) return showMessage(path);
+    if (server.messages.includes(path)) {
+      showMessage(path);
+      return;
+    }
   }
   if (isMember("LiteratureName", path)) {
-    if (server.messages.includes(path)) return showLiterature(path);
+    if (server.messages.includes(path)) {
+      showLiterature(path);
+      return;
+    }
   }
   Terminal.error(`No file at path ${path}`);
 }

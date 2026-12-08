@@ -1,18 +1,19 @@
 import { Terminal } from "../../../Terminal";
-import { ScriptEditorRouteOptions, Page } from "../../../ui/Router";
-import { Router } from "../../../ui/GameRoot";
-import { BaseServer } from "../../../Server/BaseServer";
+import { Page, Router } from "../../../ui/Router";
+import type { BaseServer } from "../../../Server/BaseServer";
 import { type ScriptFilePath, hasScriptExtension, isLegacyScript } from "../../../Paths/ScriptFilePath";
-import { TextFilePath, hasTextExtension } from "../../../Paths/TextFilePath";
+import { type TextFilePath, hasTextExtension } from "../../../Paths/TextFilePath";
 import { getGlobbedFileMap } from "../../../Paths/GlobbedFiles";
 import { sendDeprecationNotice } from "./deprecation";
 import { getFileType, getFileTypeFeature } from "../../../utils/ScriptTransformer";
+import { hasContractExtension } from "../../../Paths/ContractFilePath";
 
-// 2.3: Globbing implementation was removed from this file. Globbing will be reintroduced as broader functionality and integrated here.
+import { hasCacheExtension } from "../../../Paths/CacheFilePath";
 
 interface EditorParameters {
   args: (string | number | boolean)[];
   server: BaseServer;
+  vim: boolean;
 }
 
 function getScriptTemplate(path: string): string {
@@ -32,12 +33,10 @@ export async function main(ns) {
   }
 }
 
-export function commonEditor(
-  command: string,
-  { args, server }: EditorParameters,
-  options?: ScriptEditorRouteOptions,
-): void {
-  if (args.length < 1) return Terminal.error(`Incorrect usage of ${command} command. Usage: ${command} [scriptname]`);
+export function commonEditor(command: string, { args, server, vim }: EditorParameters, allowZeroFiles = false): void {
+  if (args.length < 1 && !allowZeroFiles) {
+    return Terminal.error(`Incorrect usage of ${command} command. Usage: ${command} [scriptname]`);
+  }
   const files = new Map<ScriptFilePath | TextFilePath, string>();
   let hasLegacyScript = false;
   for (const arg of args) {
@@ -45,7 +44,12 @@ export function commonEditor(
 
     // Glob of existing files
     if (pattern.includes("*") || pattern.includes("?")) {
-      for (const [path, file] of getGlobbedFileMap(pattern, server, Terminal.currDir)) {
+      const globbedFileMap = getGlobbedFileMap(pattern, server, Terminal.currDir);
+      if (globbedFileMap.size === 0) {
+        Terminal.error(`No files matching ${pattern}`);
+        return;
+      }
+      for (const [path, file] of globbedFileMap) {
         if (isLegacyScript(path)) {
           hasLegacyScript = true;
         }
@@ -58,7 +62,8 @@ export function commonEditor(
     const path = Terminal.getFilepath(pattern);
     if (!path) return Terminal.error(`Invalid file path ${arg}`);
     if (!hasScriptExtension(path) && !hasTextExtension(path)) {
-      return Terminal.error(`${command}: Only scripts or text files can be edited. Invalid file type: ${arg}`);
+      const hint = hasContractExtension(path) || hasCacheExtension(path) ? " (Try using 'run')" : "";
+      return Terminal.error(`${command}: Only scripts or text files can be edited. Invalid file type: ${arg}${hint}`);
     }
     if (isLegacyScript(path)) {
       hasLegacyScript = true;
@@ -69,5 +74,5 @@ export function commonEditor(
   if (hasLegacyScript) {
     sendDeprecationNotice();
   }
-  Router.toPage(Page.ScriptEditor, { files, options });
+  Router.toPage(Page.ScriptEditor, { files, options: { vim, hostname: server.hostname } });
 }

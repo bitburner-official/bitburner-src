@@ -10,18 +10,18 @@
  * This subcomponent creates all of the buttons for interacting with those special
  * properties
  */
-import React, { useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 
-import { Location } from "../Location";
+import type { Location } from "../Location";
+import { Locations } from "../Locations";
 import { CreateCorporationModal } from "../../Corporation/ui/modals/CreateCorporationModal";
-import { AugmentationName, FactionName, LocationName, ToastVariant } from "@enums";
+import { AugmentationName, CompletedProgramName, FactionName, LocationName, ToastVariant } from "@enums";
 import { Factions } from "../../Faction/Factions";
 import { joinFaction } from "../../Faction/FactionHelpers";
 
-import { Router } from "../../ui/GameRoot";
-import { Page } from "../../ui/Router";
+import { Page, Router } from "../../ui/Router";
 import { Player } from "@player";
 
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
@@ -29,45 +29,108 @@ import { SnackbarEvents } from "../../ui/React/Snackbar";
 import { N00dles } from "../../utils/helpers/N00dles";
 import { Exploit } from "../../Exploits/Exploit";
 import { applyAugmentation } from "../../Augmentation/AugmentationHelpers";
-import { CorruptableText } from "../../ui/React/CorruptableText";
+import { CorruptibleText } from "../../ui/React/CorruptibleText";
 import { HacknetNode } from "../../Hacknet/HacknetNode";
 import { HacknetServer } from "../../Hacknet/HacknetServer";
 import { GetServer } from "../../Server/AllServers";
 import { ArcadeRoot } from "../../Arcade/ui/ArcadeRoot";
 import { currentNodeMults } from "../../BitNode/BitNodeMultipliers";
 import { canAccessBitNodeFeature, knowAboutBitverse } from "../../BitNode/BitNodeUtils";
+import { useRerender } from "../../ui/React/hooks";
+import { PromptEvent } from "../../ui/UIEventEmitter";
+import { canAcceptStaneksGift } from "../../CotMG/Helper";
+import { getDarkscapeNavigator } from "../../DarkNet/effects/effects";
+import { hasDarknetAccess } from "../../DarkNet/utils/darknetAuthUtils";
+import { DarknetConstants } from "../../DarkNet/Constants";
+import { formatMoney } from "../../ui/formatNumber";
 
 interface SpecialLocationProps {
   loc: Location;
 }
 
+function SpecialLocationHint(bitNode: number): React.ReactElement {
+  let message;
+  switch (bitNode) {
+    case 3:
+      if (Player.bitNodeOptions.disableCorporation) {
+        message = "You disabled Corporation via BitNode advanced options.";
+      } else if (currentNodeMults.CorporationSoftcap < 0.15) {
+        message = `Corporation is disabled in BN-${Player.bitNodeN}.`;
+      }
+      break;
+    case 6:
+    case 7:
+      if (Player.bitNodeOptions.disableBladeburner) {
+        message = "You disabled Bladeburner via BitNode advanced options.";
+      } else if (currentNodeMults.BladeburnerRank === 0) {
+        message = `Bladeburner is disabled in BN-${Player.bitNodeN}.`;
+      }
+      break;
+  }
+  if (!message && knowAboutBitverse()) {
+    message = `You should check out ${
+      bitNode !== 6 ? `BN-${bitNode}` : `BN-6 or BN-7`
+    } to uncover more details about this place.`;
+  }
+  if (!message) {
+    return <></>;
+  }
+  return (
+    <>
+      <br />
+      <br />
+      <Typography>{message}</Typography>
+    </>
+  );
+}
+
 export function SpecialLocation(props: SpecialLocationProps): React.ReactElement {
-  const setRerender = useState(false)[1];
+  const rerender = useRerender();
+
+  // Apply for Bladeburner division
+  const joinBladeburnerDivision = useCallback(() => {
+    Player.startBladeburner();
+    dialogBoxCreate("You have been accepted into the Bladeburner division!");
+    rerender();
+  }, [rerender]);
 
   /** Click handler for Bladeburner button at Sector-12 NSA */
   function handleBladeburner(): void {
     if (Player.bladeburner) {
       // Enter Bladeburner division
       Router.toPage(Page.Bladeburner);
-    } else if (
-      Player.skills.strength >= 100 &&
-      Player.skills.defense >= 100 &&
-      Player.skills.dexterity >= 100 &&
-      Player.skills.agility >= 100
-    ) {
-      // Apply for Bladeburner division
-      Player.startBladeburner();
-      dialogBoxCreate("You have been accepted into the Bladeburner division!");
-      setRerender((old) => !old);
-
-      const worldHeader = document.getElementById("world-menu-header");
-      if (worldHeader instanceof HTMLElement) {
-        worldHeader.click();
-        worldHeader.click();
-      }
-    } else {
-      dialogBoxCreate("Rejected! Please apply again when you have 100 of each combat stat (str, def, dex, agi)");
+      return;
     }
+    if (
+      Player.skills.strength < 100 ||
+      Player.skills.defense < 100 ||
+      Player.skills.dexterity < 100 ||
+      Player.skills.agility < 100
+    ) {
+      dialogBoxCreate("Rejected! Please apply again when you have 100 of each combat stat (str, def, dex, agi)");
+      return;
+    }
+    if (
+      Player.activeSourceFileLvl(7) >= 3 &&
+      canAcceptStaneksGift().success &&
+      !Player.hasAugmentation(AugmentationName.StaneksGift1)
+    ) {
+      PromptEvent.emit({
+        txt:
+          `After joining the Bladeburner division, you will immediately receive "${AugmentationName.BladesSimulacrum}"\n` +
+          `augmentation and won't be able to accept Stanek's Gift. If you want to accept Stanek's Gift,\n` +
+          `you must do that before joining the Bladeburner division.\n\n` +
+          "Do you really want to join the Bladeburner division now?",
+        resolve: (value: string | boolean) => {
+          if (value !== true) {
+            return;
+          }
+          joinBladeburnerDivision();
+        },
+      });
+      return;
+    }
+    joinBladeburnerDivision();
   }
 
   /** Click handler for Secret lab button at New Tokyo VitaLife */
@@ -77,7 +140,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
 
   function renderBladeburner(): React.ReactElement {
     if (!Player.canAccessBladeburner() || currentNodeMults.BladeburnerRank === 0) {
-      return <></>;
+      return SpecialLocationHint(6);
     }
     const text = Player.bladeburner ? "Enter Bladeburner Headquarters" : "Apply to Bladeburner Division";
     return (
@@ -133,12 +196,13 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
 
   function CreateCorporation(): React.ReactElement {
     const [open, setOpen] = useState(false);
-    if (!Player.canAccessCorporation()) {
+    if (!Player.canAccessCorporation() || currentNodeMults.CorporationSoftcap < 0.15) {
       return (
         <>
           <Typography>
             <i>A businessman is yelling at a clerk. You should come back later.</i>
           </Typography>
+          {SpecialLocationHint(3)}
         </>
       );
     }
@@ -154,7 +218,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
 
   function renderGrafting(): React.ReactElement {
     if (!Player.canAccessGrafting()) {
-      return <></>;
+      return SpecialLocationHint(10);
     }
     return (
       <Button onClick={handleGrafting} sx={{ my: 5 }}>
@@ -215,9 +279,9 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
         <>
           <Typography>
             <i>
-              Allison "Mother" Stanek: ..can ...you hear them too ...? Come now, don't be shy and let me get a closer
+              Allison "Mother" Stanek: ...can ...you hear them too...? Come now, don't be shy and let me get a closer
               look at you. Yes wonderful, I see my creation has taken root without consequence or much ill effect it
-              seems. Curious, Just how much of a machine's soul do you house in that body?
+              seems. Curious, just how much of a machine's soul do you house in that body?
             </i>
           </Typography>
           <br />
@@ -266,8 +330,10 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
             <br />
             <br />A symbol is carved in the altar.
           </Typography>
+
           <br />
           {symbol}
+          {SpecialLocationHint(13)}
         </>
       );
     }
@@ -302,11 +368,74 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
     );
   }
 
-  function renderGlitch(): React.ReactElement {
+  function RenderGlitch(): React.ReactElement {
+    // If the user stays here for ~25 seconds, silently warp them to The Void.
+    useEffect(() => {
+      let delay = 0;
+      // This is a sum of 25 exponential random variables, which is equivalent
+      // to one Erlang-distributed random variable with mean 25sec and stddev 5sec.
+      for (let i = 0; i < 25; ++i) {
+        delay += -1000 * Math.log(1 - Math.random());
+      }
+      const id = setTimeout(() => Router.toPage(Page.Location, { location: Locations[LocationName.Void] }), delay);
+      return () => clearTimeout(id);
+    });
+
     return (
       <>
         <Typography>
-          <CorruptableText content={"An eerie aura surrounds this area. You feel you should leave."} spoiler={false} />
+          <CorruptibleText content={"An eerie aura surrounds this area. You feel you should leave."} spoiler={false} />
+        </Typography>
+      </>
+    );
+  }
+
+  function renderShadowedWalkway(): React.ReactElement {
+    function handleDarknetNavigator(): void {
+      if (Player.money < DarknetConstants.DarkscapeNavigatorDiscountedPrice) {
+        dialogBoxCreate(`You don't have enough money to buy ${CompletedProgramName.darkscape}`);
+        return;
+      }
+      Player.loseMoney(DarknetConstants.DarkscapeNavigatorDiscountedPrice, "other");
+      getDarkscapeNavigator();
+      dialogBoxCreate(
+        `You bought ${CompletedProgramName.darkscape} for ${formatMoney(
+          DarknetConstants.DarkscapeNavigatorDiscountedPrice,
+        )}.`,
+      );
+      rerender();
+    }
+    const canBuyDarknetNavigator =
+      Player.money >= DarknetConstants.DarkscapeNavigatorDiscountedPrice && !hasDarknetAccess();
+    return (
+      <>
+        <Typography>
+          <br />
+          <br />
+          The city is dark and quiet. It stretches out below this decrepit walkway, a seemingly endless expanse of
+          decaying concrete and rusted metal.
+          <br />
+          <br />
+          Nearby, an ancient automat sits askew, its screen flickering with static, still covered with ads for the
+          compact disks it sells for credits.
+          <br />
+          <br />
+          On it, a faded sign reads:
+          <br />
+          <br />
+          <i>
+            Resistance, change, & freedom: powered by privacy. Darkscape Navigator is the only way to escape the
+            oppression of the Great Firewall.
+          </i>
+          <br />
+          <br />
+          <br />
+          <Button onClick={handleDarknetNavigator} disabled={!canBuyDarknetNavigator}>
+            Buy {CompletedProgramName.darkscape}{" "}
+            {hasDarknetAccess()
+              ? " - Purchased"
+              : `(${formatMoney(DarknetConstants.DarkscapeNavigatorDiscountedPrice)})`}
+          </Button>
         </Typography>
       </>
     );
@@ -317,7 +446,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
       return renderGrafting();
     }
     case LocationName.Sector12CityHall: {
-      return (currentNodeMults.CorporationSoftcap < 0.15 && <></>) || <CreateCorporation />;
+      return <CreateCorporation />;
     }
     case LocationName.Sector12NSA: {
       return renderBladeburner();
@@ -329,7 +458,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
       return renderCotMG();
     }
     case LocationName.IshimaGlitch: {
-      return renderGlitch();
+      return <RenderGlitch />;
     }
     case LocationName.NewTokyoArcade: {
       return <ArcadeRoot />;
@@ -344,6 +473,20 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
           <Button onClick={() => Router.toPage(Page.Go)}>IPvGO Subnet Takeover</Button>
         </>
       );
+    }
+    case LocationName.ChongqingShadowedWalkway: {
+      return renderShadowedWalkway();
+    }
+    case LocationName.Void: {
+      // Reserved for special content such as easter eggs.
+      // Player.giveAchievement() may render a toast while React is rendering this component. This causes a state update
+      // during rendering, which triggers the following React warning: "Cannot update during an existing state
+      // transition (such as within `render`). Render methods should be a pure function of props and state."
+      // Therefore, we defer the call until after the current render completes.
+      setTimeout(() => {
+        Player.giveAchievement("THE_VOID");
+      }, 0);
+      return <></>;
     }
     default:
       console.error(`Location ${props.loc.name} doesn't have any special properties`);

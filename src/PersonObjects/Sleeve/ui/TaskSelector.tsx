@@ -4,33 +4,35 @@ import React from "react";
 import { MenuItem, Select, SelectChangeEvent } from "@mui/material";
 
 import { Player } from "@player";
-import { BladeburnerActionType, BladeburnerContractName, CityName, FactionName, LocationName } from "@enums";
+import {
+  BladeburnerActionType,
+  BladeburnerContractName,
+  BladeburnerGeneralActionName,
+  CityName,
+  FactionName,
+  LocationName,
+  SpecialBladeburnerActionTypeForSleeve,
+  UniversityClassType,
+} from "@enums";
 import { Crimes } from "../../../Crime/Crimes";
 import { Factions } from "../../../Faction/Factions";
 import { getEnumHelper } from "../../../utils/EnumHelper";
 import { SleeveWorkType } from "../Work/Work";
 import { getRecordKeys } from "../../../Types/Record";
 
-const universitySelectorOptions: string[] = [
-  "Computer Science",
-  "Data Structures",
-  "Networks",
-  "Algorithms",
-  "Management",
-  "Leadership",
-];
+const universitySelectorOptions = Object.values(UniversityClassType);
 
 const gymSelectorOptions: string[] = ["Train Strength", "Train Defense", "Train Dexterity", "Train Agility"];
 
 const bladeburnerSelectorOptions: string[] = [
-  "Training",
-  "Field Analysis",
-  "Recruitment",
-  "Diplomacy",
-  "Hyperbolic Regeneration Chamber",
-  "Infiltrate Synthoids",
-  "Support main sleeve",
-  "Take on contracts",
+  BladeburnerGeneralActionName.Training,
+  BladeburnerGeneralActionName.FieldAnalysis,
+  BladeburnerGeneralActionName.Recruitment,
+  BladeburnerGeneralActionName.Diplomacy,
+  BladeburnerGeneralActionName.HyperbolicRegen,
+  SpecialBladeburnerActionTypeForSleeve.InfiltrateSynthoids,
+  SpecialBladeburnerActionTypeForSleeve.SupportMainSleeve,
+  SpecialBladeburnerActionTypeForSleeve.TakeOnContracts,
 ];
 
 interface IProps {
@@ -108,7 +110,7 @@ function possibleContracts(sleeve: Sleeve): BladeburnerContractName[] | ["------
       contracts = contracts.filter((x) => x != w.actionId.name);
     }
   }
-  return contracts;
+  return contracts.length !== 0 ? contracts : ["------"];
 }
 
 const tasks: {
@@ -198,10 +200,16 @@ const tasks: {
     return { first: gymSelectorOptions, second: () => gyms };
   },
   "Perform Bladeburner Actions": (sleeve: Sleeve): ITaskDetails => {
+    const contracts = possibleContracts(sleeve);
+    const isContractsUnavailable = contracts.length === 1 && contracts[0] === "------";
+    const availableOptions = isContractsUnavailable
+      ? bladeburnerSelectorOptions.filter((opt) => opt !== SpecialBladeburnerActionTypeForSleeve.TakeOnContracts)
+      : bladeburnerSelectorOptions;
+
     return {
-      first: bladeburnerSelectorOptions,
+      first: availableOptions,
       second: (s1: string) => {
-        if (s1 === "Take on contracts") {
+        if (s1 === SpecialBladeburnerActionTypeForSleeve.TakeOnContracts) {
           return possibleContracts(sleeve);
         } else {
           return ["------"];

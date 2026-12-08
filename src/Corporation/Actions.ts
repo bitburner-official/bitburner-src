@@ -1,5 +1,5 @@
 import { Player } from "@player";
-import { CorpResearchName, CorpSmartSupplyOption } from "@nsdefs";
+import type { CorpResearchName, CorpSmartSupplyOption, Result } from "@nsdefs";
 
 import { MaterialInfo } from "./MaterialInfo";
 import { Corporation } from "./Corporation";
@@ -10,7 +10,7 @@ import { OfficeSpace } from "./OfficeSpace";
 import { Material } from "./Material";
 import { Product } from "./Product";
 import { Warehouse } from "./Warehouse";
-import { CreatingCorporationCheckResult, FactionName, IndustryType } from "@enums";
+import { CreatingCorporationCheckResultEnum, FactionName, IndustryType } from "@enums";
 import { ResearchMap } from "./ResearchMap";
 import { isRelevantMaterial } from "./ui/Helpers";
 import { CityName } from "@enums";
@@ -24,22 +24,23 @@ import {
   costOfCreatingCorporation,
   canCreateCorporation,
   convertCreatingCorporationCheckResultToMessage,
+  evaluateCorpFormula,
 } from "./helpers";
-import { PositiveInteger, Result } from "../types";
+import type { PositiveInteger } from "../types";
 import { Factions } from "../Faction/Factions";
 import { throwIfReachable } from "../utils/helpers/throwIfReachable";
-import { formatMoney } from "../ui/formatNumber";
+import { formatMoney, formatNumber } from "../ui/formatNumber";
 
 export function createCorporation(corporationName: string, selfFund: boolean, restart: boolean): Result {
   const checkResult = canCreateCorporation(selfFund, restart);
   switch (checkResult) {
-    case CreatingCorporationCheckResult.Success:
+    case CreatingCorporationCheckResultEnum.Success:
       break;
-    case CreatingCorporationCheckResult.NoSf3OrDisabled:
-    case CreatingCorporationCheckResult.CorporationExists:
+    case CreatingCorporationCheckResultEnum.NoSf3OrDisabled:
+    case CreatingCorporationCheckResultEnum.CorporationExists:
       return { success: false, message: convertCreatingCorporationCheckResultToMessage(checkResult) };
-    case CreatingCorporationCheckResult.UseSeedMoneyOutsideBN3:
-    case CreatingCorporationCheckResult.DisabledBySoftCap:
+    case CreatingCorporationCheckResultEnum.UseSeedMoneyOutsideBN3:
+    case CreatingCorporationCheckResultEnum.DisabledBySoftCap:
       // In order to maintain backward compatibility, we have to throw an error in these cases.
       throw new Error(convertCreatingCorporationCheckResultToMessage(checkResult));
     default:
@@ -88,7 +89,7 @@ export function createDivision(corporation: Corporation, industry: IndustryType,
       new Division({
         corp: corporation,
         name: name,
-        type: industry,
+        industry: industry,
       }),
     );
     corporation.numberOfOfficesAndWarehouses += 2;
@@ -209,9 +210,7 @@ export function acceptInvestmentOffer(corporation: Corporation): void {
 
 export function convertPriceString(price: string): string {
   /**
-   * This is a common error. We should check it to get a "user-friendly" error message. If we pass an empty string to
-   * eval(), it will return undefined, and the "is-it-a-valid-number" following check will throw an unhelpful error
-   * message.
+   * This is a common error. We check it here to provide a user-friendly error message before parsing.
    */
   if (price === "") {
     throw new Error("Price cannot be an empty string.");
@@ -228,15 +227,8 @@ export function convertPriceString(price: string): string {
 
   // Replace MP with test numbers.
   for (const testNumber of [-1.2e123, -123456, 123456, 1.2e123]) {
-    const temp = sanitizedPrice.replace(/MP/g, testNumber.toString());
-    let evaluatedTemp: unknown;
     try {
-      evaluatedTemp = eval?.(temp);
-      if (typeof evaluatedTemp !== "number" || !Number.isFinite(evaluatedTemp)) {
-        throw new Error(
-          `Evaluated value is not a valid number: ${evaluatedTemp}. Price: ${price}. sanitizedPrice: ${sanitizedPrice}. testNumber: ${testNumber}.`,
-        );
-      }
+      evaluateCorpFormula(sanitizedPrice, { MP: testNumber });
     } catch (error) {
       throw new Error(`Invalid value or expression for sell price field: ${error}`, { cause: error });
     }
@@ -248,9 +240,7 @@ export function convertPriceString(price: string): string {
 
 export function convertAmountString(amount: string): string {
   /**
-   * This is a common error. We should check it to get a "user-friendly" error message. If we pass an empty string to
-   * eval(), it will return undefined, and the "is-it-a-valid-number" following check will throw an unhelpful error
-   * message.
+   * This is a common error. We check it here to provide a user-friendly error message before parsing.
    */
   if (amount === "") {
     throw new Error("Amount cannot be an empty string.");
@@ -266,17 +256,8 @@ export function convertAmountString(amount: string): string {
   const sanitizedAmount = amount.replace(/[^\d+\-*/().eEMAXPRODINV]/g, "");
 
   for (const testNumber of [-1.2e123, -123456, 123456, 1.2e123]) {
-    let temp = sanitizedAmount.replace(/MAX/g, testNumber.toString());
-    temp = temp.replace(/PROD/g, testNumber.toString());
-    temp = temp.replace(/INV/g, testNumber.toString());
-    let evaluatedTemp: unknown;
     try {
-      evaluatedTemp = eval?.(temp);
-      if (typeof evaluatedTemp !== "number" || !Number.isFinite(evaluatedTemp)) {
-        throw new Error(
-          `Evaluated value is not a valid number: ${evaluatedTemp}. Amount: ${amount}. sanitizedAmount: ${sanitizedAmount}. testNumber: ${testNumber}.`,
-        );
-      }
+      evaluateCorpFormula(sanitizedAmount, { MAX: testNumber, PROD: testNumber, INV: testNumber });
     } catch (error) {
       throw new Error(`Invalid value or expression for sell quantity field: ${error}`, { cause: error });
     }
@@ -319,7 +300,7 @@ export function setSmartSupplyOption(warehouse: Warehouse, material: Material, u
 
 export function buyMaterial(division: Division, material: Material, amt: number): void {
   if (!isRelevantMaterial(material.name, division)) {
-    throw new Error(`${material.name} is not a relevant material for industry ${division.type}`);
+    throw new Error(`${material.name} is not a relevant material for industry ${division.industry}`);
   }
   if (!Number.isFinite(amt) || amt < 0) {
     throw new Error(
@@ -337,7 +318,7 @@ export function bulkPurchase(
   amt: number,
 ): void {
   if (!isRelevantMaterial(material.name, division)) {
-    throw new Error(`${material.name} is not a relevant material for industry ${division.type}`);
+    throw new Error(`${material.name} is not a relevant material for industry ${division.industry}`);
   }
   const matSize = MaterialInfo[material.name].size;
   const maxAmount = (warehouse.size - warehouse.sizeUsed) / matSize;
@@ -434,15 +415,15 @@ export function purchaseWarehouse(corp: Corporation, division: Division, city: C
   ++corp.numberOfOfficesAndWarehouses;
 }
 
-export function upgradeWarehouseCost(warehouse: Warehouse, amt: number): number {
+export function upgradeWarehouseCost(level: number, amt: number): number {
   return Array.from(Array(amt).keys()).reduce(
-    (acc, index) => acc + corpConstants.warehouseSizeUpgradeCostBase * Math.pow(1.07, warehouse.level + 1 + index),
+    (acc, index) => acc + corpConstants.warehouseSizeUpgradeCostBase * Math.pow(1.07, level + 1 + index),
     0,
   );
 }
 
 export function upgradeWarehouse(corp: Corporation, division: Division, warehouse: Warehouse, amt = 1): void {
-  const sizeUpgradeCost = upgradeWarehouseCost(warehouse, amt);
+  const sizeUpgradeCost = upgradeWarehouseCost(warehouse.level, amt);
   if (corp.funds < sizeUpgradeCost) return;
   warehouse.level += amt;
   warehouse.updateSize(corp, division);
@@ -501,11 +482,14 @@ export function makeProduct(
 export function research(researchingDivision: Division, researchName: CorpResearchName): void {
   const corp = Player.corporation;
   if (!corp) return;
-  const researchTree = IndustryResearchTrees[researchingDivision.type];
-  if (researchTree === undefined) throw new Error(`No research tree for industry '${researchingDivision.type}'`);
+  const researchTree = IndustryResearchTrees[researchingDivision.industry];
+  if (researchTree === undefined) throw new Error(`No research tree for industry '${researchingDivision.industry}'`);
   const research = ResearchMap[researchName];
   const researchNode = researchTree.findNode(researchName);
-  const researchPreReq = researchNode?.parent?.researchName;
+  if (!researchNode) {
+    return;
+  }
+  const researchPreReq = researchNode.parent?.researchName;
   //Check to see if the research request has any pre-reqs that need to be researched first.
   if (researchPreReq) {
     if (!researchingDivision.researched?.has(researchPreReq)) {
@@ -524,7 +508,7 @@ export function research(researchingDivision: Division, researchName: CorpResear
   researchTree.research(researchName);
   // All divisions of the same type as the researching division get the new research.
   for (const division of corp.divisions.values()) {
-    if (division.type !== researchingDivision.type) continue;
+    if (division.industry !== researchingDivision.industry) continue;
     division.researched.add(researchName);
     // Handle researches that need to have their effects manually applied here.
     // Warehouse size needs to be updated here because it is not recalculated during normal processing.
@@ -564,22 +548,20 @@ Attempted export amount: ${amount}`);
   // Perform sanitization and tests
   let sanitizedAmt = amount.replace(/\s+/g, "").toUpperCase();
   sanitizedAmt = sanitizedAmt.replace(/[^-()\d/*+.MAXEPRODINV]/g, "");
-  for (const testReplacement of ["(1.23)", "(-1.23)"]) {
-    const replaced = sanitizedAmt.replace(/(MAX|IPROD|EPROD|IINV|EINV)/g, testReplacement);
-    let evaluated: unknown;
+  for (const testReplacement of [1.23, -1.23]) {
     try {
-      evaluated = eval?.(replaced);
-      if (typeof evaluated !== "number" || !Number.isFinite(evaluated)) {
-        throw new Error(`Evaluated value is not a valid number: ${evaluated}`);
-      }
+      evaluateCorpFormula(sanitizedAmt, {
+        MAX: testReplacement,
+        IPROD: testReplacement,
+        EPROD: testReplacement,
+        IINV: testReplacement,
+        EINV: testReplacement,
+      });
     } catch (error) {
       throw new Error(
         `Error while trying to set the exported amount of ${material.name}.
-Error occurred while testing keyword replacement with ${testReplacement}.
 Your input: ${amount}
 Sanitized input: ${sanitizedAmt}
-Input after replacement: ${replaced}
-Evaluated value: ${evaluated}
 Error encountered: ${error}`,
       );
     }
@@ -632,16 +614,24 @@ export function bribe(
   fundsForBribing: number,
   factionName: FactionName,
 ): Result<{ reputationGain: number }> {
-  if (corporation.valuation < corpConstants.bribeThreshold) {
-    return {
-      success: false,
-      message: `The corporation valuation is below the threshold. Threshold: ${corpConstants.bribeThreshold}.`,
-    };
-  }
   if (!Number.isFinite(fundsForBribing) || fundsForBribing <= 0 || corporation.funds < fundsForBribing) {
     return {
       success: false,
-      message: "Invalid amount of cash for bribing",
+      message: "Invalid amount of cash for bribing.",
+    };
+  }
+  if (corporation.valuation < corpConstants.bribeThreshold) {
+    return {
+      success: false,
+      message: `The corporation valuation is below the threshold. Threshold: ${formatNumber(
+        corpConstants.bribeThreshold,
+      )}.`,
+    };
+  }
+  if (!Player.factions.includes(factionName)) {
+    return {
+      success: false,
+      message: `You are not a member of ${factionName}.`,
     };
   }
   const faction = Factions[factionName];

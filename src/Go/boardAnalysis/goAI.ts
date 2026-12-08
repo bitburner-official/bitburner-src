@@ -21,20 +21,29 @@ import { findAnyMatchedPatterns } from "./patternMatching";
 import { WHRNG } from "../../Casino/RNG";
 import { Go, GoEvents } from "../Go";
 import { exceptionAlert } from "../../utils/helpers/exceptionAlert";
+import { sleep } from "../../utils/Utility";
 
 type PlayerPromise = {
   nextTurn: Promise<Play>;
   resolver: ((play?: Play) => void) | null;
 };
 
-const gameOver = { type: GoPlayType.gameOver, x: null, y: null } as const;
+const gameOver: Play = { type: GoPlayType.gameOver, x: null, y: null } as const;
 const playerPromises: Record<GoColor.black | GoColor.white, PlayerPromise> = {
   [GoColor.black]: { nextTurn: Promise.resolve(gameOver), resolver: null },
   [GoColor.white]: { nextTurn: Promise.resolve(gameOver), resolver: null },
 };
+// The promises aren't in a fully working state until we do this.
+// It is OK to reset the AI multiple times in a row.
+resetAI();
 
 export function getNextTurn(color: GoColor.black | GoColor.white): Promise<Play> {
   return playerPromises[color].nextTurn;
+}
+
+export function resetGoPromises(): void {
+  resetAI();
+  handleNextTurn().catch((error) => exceptionAlert(error, true));
 }
 
 /**
@@ -48,7 +57,7 @@ export function getNextTurn(color: GoColor.black | GoColor.white): Promise<Play>
  * handling and dispatches common events.
  * @returns the nextTurn promise for the player who just moved
  */
-export function handleNextTurn(boardState: BoardState, useOfflineCycles = true): Promise<Play> {
+export function handleNextTurn(boardState: BoardState = Go.currentGame, useOfflineCycles = true): Promise<Play> {
   const previousColor = boardState.previousPlayer;
   if (previousColor === null) {
     // The game is over. We shouldn't get here in most circumstances,
@@ -101,7 +110,7 @@ export function handleNextTurn(boardState: BoardState, useOfflineCycles = true):
           console.error(`Invalid AI move attempted: ${play.x}, ${play.y}. This should not happen.`);
         }
         // Recursively update promises for the next turn. This can't create an
-        // infinite loop because the recursion is happenning asynchronously from a
+        // infinite loop because the recursion is happening asynchronously from a
         // delayed promise.
         return handleNextTurn(boardState, useOfflineCycles);
       })
@@ -130,7 +139,9 @@ export function resetAI(endOfGame = false): void {
       playerPromise.resolver(gameOver);
       playerPromise.resolver = null;
     }
-    if (!endOfGame && !playerPromise.resolver) {
+    if (endOfGame) {
+      playerPromise.nextTurn = Promise.resolve(gameOver);
+    } else {
       createPromise(playerPromise);
     }
   }
@@ -148,10 +159,10 @@ function createPromise(promiseObj: PlayerPromise): void {
   Basic GO AIs, each with some personality and weaknesses
 
   The AIs are aware of chains of connected pieces, their liberties, and their eyes.
-  They know how to lok for moves that capture or threaten capture, moves that create eyes, and moves that take
+  They know how to look for moves that capture or threaten capture, moves that create eyes, and moves that take
      away liberties from their opponent, as well as some pattern matching on strong move ideas.
 
-  They do not know about larger jump moves, nor about frameworks on the board. Also, they each have a tendancy to
+  They do not know about larger jump moves, nor about frameworks on the board. Also, they each have a tendency to
      over-focus on a different type of move, giving each AI a different playstyle and weakness to exploit.
  */
 
@@ -265,7 +276,7 @@ async function getNetburnersPriorityMove(moves: MoveOptions, rng: number): Promi
 }
 
 /**
- * Slum snakes prioritize defending their pieces and building chains that snake around as much of the bord as possible.
+ * Slum snakes prioritize defending their pieces and building chains that snake around as much of the board as possible.
  */
 async function getSlumSnakesPriorityMove(moves: MoveOptions, rng: number): Promise<PointState | null> {
   if (await moves.defendCapture()) {
@@ -403,7 +414,9 @@ async function getIlluminatiPriorityMove(moves: MoveOptions, rng: number): Promi
     return moves.corner()?.point ?? null;
   }
 
-  const hasMoves = [moves.eyeMove(), moves.eyeBlock(), moves.growth(), moves.defend, surround].filter((m) => m).length;
+  const hasMoves = [moves.eyeMove(), moves.eyeBlock(), moves.growth(), moves.defend(), surround].filter(
+    (m) => m,
+  ).length;
   const usePattern = rng > 0.25 || !hasMoves;
 
   if ((await moves.pattern()) && usePattern) {
@@ -433,7 +446,7 @@ function getCornerMove(board: Board) {
   if (isCornerAvailableForMove(board, cornerMax, cornerMax, boardEdge, boardEdge)) {
     return board[cornerMax][cornerMax];
   }
-  if (isCornerAvailableForMove(board, 0, cornerMax, cornerMax, boardEdge)) {
+  if (isCornerAvailableForMove(board, 0, cornerMax, 2, boardEdge)) {
     return board[2][cornerMax];
   }
   if (isCornerAvailableForMove(board, 0, 0, 2, 2)) {
@@ -850,15 +863,11 @@ function getMoveOptions(boardState: BoardState, player: GoColor, rng: number, sm
 /**
  * Gets the starting score for white.
  */
-export function getKomi(opponent: GoOpponent) {
-  return opponentDetails[opponent].komi;
-}
-
-/**
- * Allows time to pass
- */
-export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export function getKomi(state: BoardState): number {
+  if (state.komiOverride !== null) {
+    return state.komiOverride;
+  }
+  return opponentDetails[state.ai].komi;
 }
 
 /**

@@ -1,10 +1,19 @@
-import React, { useState } from "react";
-import { Button, Link, TextField, Tooltip, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { Button, TextField, Tooltip, Typography } from "@mui/material";
 import { GameOptionsPage } from "./GameOptionsPage";
-import { isValidConnectionHostname, isValidConnectionPort, Settings } from "../../Settings/Settings";
-import { ConnectionBauble } from "./ConnectionBauble";
-import { isRemoteFileApiConnectionLive, newRemoteFileApiConnection } from "../../RemoteFileAPI/RemoteFileAPI";
+import { Settings } from "../../Settings/Settings";
+import { isValidConnectionHostname, isValidRFAConnectionPortSetting } from "../../Settings/SettingsUtils";
+import { RemoteFileApiConnectionStatus } from "./RemoteFileApiConnectionStatus";
+import {
+  canCreateNewRemoteFileApiConnection,
+  closeRemoteFileApiConnection,
+  isRemoteFileApiConnectionLive,
+  newRemoteFileApiConnection,
+} from "../../RemoteFileAPI/RemoteFileAPI";
 import { OptionSwitch } from "../../ui/React/OptionSwitch";
+import { DocumentationLink } from "../../ui/React/DocumentationLink";
+import { RemoteFileApiConnectionEvents, RemoteFileApiConnectionSettingEvents } from "../../RemoteFileAPI/Remote";
+import { useRerender } from "../../ui/React/hooks";
 
 export const RemoteAPIPage = (): React.ReactElement => {
   const [remoteFileApiHostname, setRemoteFileApiHostname] = useState(Settings.RemoteFileApiAddress);
@@ -12,10 +21,25 @@ export const RemoteAPIPage = (): React.ReactElement => {
     isValidConnectionHostname(Settings.RemoteFileApiAddress).message ?? "",
   );
   const [remoteFileApiPort, setRemoteFileApiPort] = useState(Settings.RemoteFileApiPort.toString());
-  const [portError, setPortError] = useState(isValidConnectionPort(Settings.RemoteFileApiPort).message ?? "");
+  const [portError, setPortError] = useState(isValidRFAConnectionPortSetting(Settings.RemoteFileApiPort).message ?? "");
+  const [remoteFileApiReconnectionDelay, setRemoteFileApiReconnectionDelay] = useState(
+    Settings.RemoteFileApiReconnectionDelay.toString(),
+  );
+  const [reconnectionDelayError, setReconnectionDelayError] = useState("");
+
+  const rerender = useRerender();
+
+  useEffect(
+    () =>
+      RemoteFileApiConnectionEvents.subscribe(() => {
+        rerender();
+      }),
+    [rerender],
+  );
 
   const isValidHostname = hostnameError === "";
   const isValidPort = portError === "";
+  const isValidReconnectionDelay = reconnectionDelayError === "";
 
   function handleRemoteFileApiHostnameChange(event: React.ChangeEvent<HTMLInputElement>): void {
     const newValue = event.target.value.trim();
@@ -26,20 +50,40 @@ export const RemoteAPIPage = (): React.ReactElement => {
       return;
     }
     Settings.RemoteFileApiAddress = newValue;
+    RemoteFileApiConnectionSettingEvents.emit();
     setHostnameError("");
   }
 
   function handleRemoteFileApiPortChange(event: React.ChangeEvent<HTMLInputElement>): void {
     const newValue = event.target.value.trim();
     setRemoteFileApiPort(newValue);
-    const port = Number.parseInt(newValue);
-    const result = isValidConnectionPort(port);
+    const port = Number(newValue);
+    const result = isValidRFAConnectionPortSetting(port);
     if (!result.success) {
       setPortError(result.message);
       return;
     }
     Settings.RemoteFileApiPort = port;
+    RemoteFileApiConnectionSettingEvents.emit();
     setPortError("");
+  }
+
+  function handleRemoteFileApiReconnectionDelayChange(event: React.ChangeEvent<HTMLInputElement>): void {
+    const newValue = event.target.value.trim();
+    setRemoteFileApiReconnectionDelay(newValue);
+    const reconnectionDelay = Number(newValue);
+    if (!Number.isFinite(reconnectionDelay) || reconnectionDelay < 0) {
+      setReconnectionDelayError("Invalid reconnection delay");
+      return;
+    }
+    Settings.RemoteFileApiReconnectionDelay = reconnectionDelay;
+    RemoteFileApiConnectionSettingEvents.emit();
+    setReconnectionDelayError("");
+  }
+
+  function handleOnSubmitEvent(event: React.KeyboardEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    if (canCreateNewRemoteFileApiConnection() && !isRemoteFileApiConnectionLive()) newRemoteFileApiConnection();
   }
 
   return (
@@ -49,14 +93,9 @@ export const RemoteAPIPage = (): React.ReactElement => {
         text editor and then upload files to the home server.
       </Typography>
       <Typography>
-        <Link
-          href="https://github.com/bitburner-official/bitburner-src/blob/dev/src/Documentation/doc/programming/remote_api.md"
-          target="_blank"
-        >
-          Documentation
-        </Link>
+        <DocumentationLink page="programming/remote_api.md">Documentation</DocumentationLink>
       </Typography>
-      <ConnectionBauble isConnected={isRemoteFileApiConnectionLive} />
+      <RemoteFileApiConnectionStatus showIcon={false} />
       <Tooltip
         title={
           <Typography>
@@ -73,10 +112,11 @@ export const RemoteAPIPage = (): React.ReactElement => {
           <TextField
             error={!isValidHostname}
             InputProps={{
-              startAdornment: <Typography>Hostname:&nbsp;</Typography>,
+              startAdornment: <Typography style={{ minWidth: "200px" }}>Hostname:&nbsp;</Typography>,
             }}
             value={remoteFileApiHostname}
             onChange={handleRemoteFileApiHostnameChange}
+            onKeyDown={(e) => e.key == "Enter" && handleOnSubmitEvent(e)}
             placeholder="localhost"
             size={"medium"}
           />
@@ -97,24 +137,71 @@ export const RemoteAPIPage = (): React.ReactElement => {
           <TextField
             error={!isValidPort}
             InputProps={{
-              startAdornment: <Typography color={isValidPort ? "success" : "error"}>Port:&nbsp;</Typography>,
+              startAdornment: (
+                <Typography color={isValidPort ? "success" : "error"} style={{ minWidth: "200px" }}>
+                  Port:&nbsp;
+                </Typography>
+              ),
             }}
             value={remoteFileApiPort}
             onChange={handleRemoteFileApiPortChange}
+            onKeyDown={(e) => e.key == "Enter" && handleOnSubmitEvent(e)}
             placeholder="12525"
             size={"medium"}
           />
           {portError && <Typography color={Settings.theme.error}>{portError}</Typography>}
         </div>
       </Tooltip>
+      <Tooltip
+        title={
+          <Typography>
+            If a connection attempt fails or the current connection is closed unexpectedly, Bitburner will automatically
+            reconnect after this delay.
+            <br />
+            Note that Bitburner will NOT automatically reconnect if you intentionally disconnect.
+            <br />
+            The value must be in seconds. Set it to 0 to disable the feature.
+          </Typography>
+        }
+      >
+        <div>
+          <TextField
+            error={!isValidReconnectionDelay}
+            InputProps={{
+              startAdornment: (
+                <Typography color={isValidReconnectionDelay ? "success" : "error"} style={{ minWidth: "200px" }}>
+                  Reconnection delay:&nbsp;
+                </Typography>
+              ),
+            }}
+            value={remoteFileApiReconnectionDelay}
+            onChange={handleRemoteFileApiReconnectionDelayChange}
+            placeholder="0"
+            size={"medium"}
+          />
+          {reconnectionDelayError && <Typography color={Settings.theme.error}>{reconnectionDelayError}</Typography>}
+        </div>
+      </Tooltip>
       <OptionSwitch
         checked={Settings.UseWssForRemoteFileApi}
-        onChange={(newValue) => (Settings.UseWssForRemoteFileApi = newValue)}
+        onChange={(newValue) => {
+          Settings.UseWssForRemoteFileApi = newValue;
+          RemoteFileApiConnectionSettingEvents.emit();
+        }}
         text="Use wss"
         tooltip={<>Use wss instead of ws when connecting to RFA clients.</>}
       />
-      <Button disabled={!isValidHostname || !isValidPort} onClick={newRemoteFileApiConnection}>
-        Connect
+      <Button
+        disabled={!isRemoteFileApiConnectionLive() && !canCreateNewRemoteFileApiConnection()}
+        onClick={() => {
+          if (!isRemoteFileApiConnectionLive()) {
+            newRemoteFileApiConnection();
+          } else {
+            closeRemoteFileApiConnection();
+          }
+        }}
+      >
+        {!isRemoteFileApiConnectionLive() ? "Connect" : "Disconnect"}
       </Button>
     </GameOptionsPage>
   );

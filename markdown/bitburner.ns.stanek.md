@@ -4,7 +4,7 @@
 
 ## NS.stanek property
 
-Namespace for stanek functions. Contains spoilers.
+Namespace for [Stanek](./bitburner.stanek.md) functions. This namespace contains spoilers.
 
 **Signature:**
 
@@ -14,5 +14,5 @@ readonly stanek: Stanek;
 
 ## Remarks
 
-RAM cost: 0 GB
+This API is locked until you have access to a certain Source-File upgrade, which can be obtained later in the game. It will be very obvious when and how you can obtain this upgrade.
 

@@ -4,9 +4,10 @@
  * Constants for specific mechanics or features will NOT be here.
  */
 export const CONSTANTS = {
-  VersionString: "2.7.1dev",
+  VersionString: "3.1.0",
   isDevBranch: true,
-  VersionNumber: 41,
+  isInTestEnvironment: globalThis.process?.env?.JEST_WORKER_ID !== undefined,
+  VersionNumber: 52,
 
   /** Max level for any skill, assuming no multipliers. Determined by max numerical value in javascript for experience
    * and the skill level formula in Player.js. Note that all this means it that when experience hits MAX_INT, then
@@ -28,6 +29,7 @@ export const CONSTANTS = {
 
   // Faction and Company favor-related things
   BaseFavorToDonate: 150,
+  // If we change this constant, we must update the "RepDonation" value in src/Documentation/data/MathNotation.json
   DonateMoneyToRepDivisor: 1e6,
 
   // NeuroFlux Governor Augmentation cost multiplier
@@ -102,23 +104,23 @@ export const CONSTANTS = {
   EntropyEffect: 0.98,
 
   // Number of blood, plasma, or platelet donations the developer has verified. Boosts NFG.
-  Donations: 179,
+  Donations: 262,
 
   // Only use this if a backdoor is installed in the company's server
   CompanyRequiredReputationMultiplier: 0.75,
 
-  // Also update Documentation/doc/changelog.md when appropriate (when doing a release)
+  DiscordURL: "https://discord.gg/TFc3hKD",
+
+  // Also update Documentation/doc/en/changelog.md when appropriate (when doing a release)
   LatestUpdate: `
-## v2.7.1 dev branch: Last updated 8 December 2024
+## v3.1.0 Dev: Last updated 30 Nov 2026
 
-### MAJOR ADDITIONS
-### UI
-### DOCUMENTATION
+### BREAKING CHANGES
+
+- None yet
+
 ### MISC
-### SPOILER CHANGES
-### CODEBASE/REFACTOR
 
-- No changes since 2.7.0 release.
-
+- Nerfed noodle bar
 `,
 } as const;

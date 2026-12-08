@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 
-import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -10,12 +9,22 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { Money } from "../../ui/React/Money";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
-import { StockMarket as SM } from "../../StockMarket/StockMarket";
+import { canAccessStockMarket, StockMarket as SM } from "../../StockMarket/StockMarket";
 import { Stock } from "../../StockMarket/Stock";
+import { AutoExpandAccordion } from "../../ui/AutoExpand/AutoExpandAccordion";
 
 export function StockMarketDev(): React.ReactElement {
   const [stockPrice, setStockPrice] = useState(0);
   const [stockSymbol, setStockSymbol] = useState("");
+  if (!canAccessStockMarket()) {
+    return (
+      <AutoExpandAccordion cacheKey="DEVMENU_StockMarketDev" unmountOnExit={true} disabled={true}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Stock Market</Typography>
+        </AccordionSummary>
+      </AutoExpandAccordion>
+    );
+  }
 
   function setStockPriceField(event: React.ChangeEvent<HTMLInputElement>): void {
     setStockPrice(parseFloat(event.target.value));
@@ -57,7 +66,7 @@ export function StockMarketDev(): React.ReactElement {
   }
 
   function viewStockCaps(): void {
-    const stocks: JSX.Element[] = [];
+    const stocks: React.JSX.Element[] = [];
     processStocks((stock: Stock) => {
       stocks.push(
         <tr key={stock.symbol}>
@@ -81,7 +90,7 @@ export function StockMarketDev(): React.ReactElement {
     );
   }
   return (
-    <Accordion TransitionProps={{ unmountOnExit: true }}>
+    <AutoExpandAccordion cacheKey="DEVMENU_StockMarketDev" unmountOnExit={true}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>Stock Market</Typography>
       </AccordionSummary>
@@ -116,6 +125,6 @@ export function StockMarketDev(): React.ReactElement {
           </tbody>
         </table>
       </AccordionDetails>
-    </Accordion>
+    </AutoExpandAccordion>
   );
 }

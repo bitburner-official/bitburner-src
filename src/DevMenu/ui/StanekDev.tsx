@@ -3,15 +3,25 @@ import React from "react";
 import { staneksGift } from "../../CotMG/Helper";
 import { Player } from "@player";
 
-import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import Typography from "@mui/material/Typography";
 import { Adjuster } from "./Adjuster";
+import { AutoExpandAccordion } from "../../ui/AutoExpand/AutoExpandAccordion";
+import { AugmentationName } from "../../Enums";
 
 export function StanekDev(): React.ReactElement {
+  if (!Player.augmentations.some((aug) => aug.name === AugmentationName.StaneksGift1)) {
+    return (
+      <AutoExpandAccordion cacheKey="DEVMENU_StanekDev" unmountOnExit={true} disabled={true}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Stanek's Gift</Typography>
+        </AccordionSummary>
+      </AutoExpandAccordion>
+    );
+  }
   function addCycles(): void {
     staneksGift.storedCycles = 1e6;
   }
@@ -49,7 +59,7 @@ export function StanekDev(): React.ReactElement {
   }
 
   return (
-    <Accordion TransitionProps={{ unmountOnExit: true }}>
+    <AutoExpandAccordion cacheKey="DEVMENU_StanekDev" unmountOnExit={true}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>Stanek's Gift</Typography>
       </AccordionSummary>
@@ -83,6 +93,6 @@ export function StanekDev(): React.ReactElement {
           </tbody>
         </table>
       </AccordionDetails>
-    </Accordion>
+    </AutoExpandAccordion>
   );
 }

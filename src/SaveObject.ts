@@ -16,19 +16,26 @@ import { SnackbarEvents } from "./ui/React/Snackbar";
 import * as ExportBonus from "./ExportBonus";
 
 import { dialogBoxCreate } from "./ui/React/DialogBox";
-import { constructorsForReviver, Generic_toJSON, Generic_fromJSON, type IReviverValue } from "./utils/JSONReviver";
 import { save } from "./db";
 import { ToastVariant } from "@enums";
 import { pushGameSaved, pushImportResult } from "./Electron";
 import { getGoSave, loadGo } from "./Go/SaveLoad";
 import { SaveData } from "./types";
 import { SaveDataError, canUseBinaryFormat, decodeSaveData, encodeJsonSaveString } from "./utils/SaveDataUtils";
-import { isBinaryFormat } from "../electron/saveDataBinaryFormat";
+import { decodeBase64BytesToBytes, isBinaryFormat, isSteamCloudFormat } from "../electron/saveDataBinaryFormat";
 import { downloadContentAsFile } from "./utils/FileUtils";
 import { handleGetSaveDataInfoError } from "./utils/ErrorHandler";
 import { isObject, assertObject } from "./utils/TypeAssertion";
 import { evaluateVersionCompatibility } from "./utils/SaveDataMigrationUtils";
-import { Reviver } from "./utils/GenericReviver";
+import { makeSerializable, Replacer, Reviver } from "./utils/GenericReviver";
+import { populateDarknet } from "./DarkNet/controllers/NetworkGenerator";
+import { getDarkNetSave, loadDarkNet } from "./DarkNet/effects/SaveLoad";
+import { giveExportBonus } from "./ExportBonus";
+import { loadInfiltrations } from "./Infiltration/SaveLoadInfiltration";
+import { InfiltrationState } from "./Infiltration/formulas/game";
+import { hasDarknetAccess } from "./DarkNet/utils/darknetAuthUtils";
+import { loadSettings } from "./Settings/SettingsUtils";
+import { getBitNodeLevel } from "./BitNode/BitNodeUtils";
 
 /* SaveObject.js
  *  Defines the object used to save/load games
@@ -65,6 +72,7 @@ export interface ImportPlayerData {
   bitNodeLevel: number;
   sourceFiles: number;
   exploits: number;
+  syncSteamAchievements: boolean;
 }
 
 export type BitburnerSaveObjectType = {
@@ -81,6 +89,15 @@ export type BitburnerSaveObjectType = {
   LastExportBonus?: string;
   StaneksGiftSave: string;
   GoSave: unknown; // "loadGo" function can process unknown data
+  DarknetSave: unknown;
+  InfiltrationsSave: unknown;
+};
+
+type ParsedSaveData = {
+  data: {
+    PlayerSave: string;
+    SettingsSave: unknown;
+  };
 };
 
 /**
@@ -98,7 +115,7 @@ export type BitburnerSaveObjectType = {
  * - "Optional 2": "loadGame" only loads these properties if they exist. The respective loaders require string values.
  * If saveObject has these properties, we check if their values are strings.
  */
-function assertBitburnerSaveObjectType(saveObject: unknown): asserts saveObject is BitburnerSaveObjectType {
+export function assertBitburnerSaveObjectType(saveObject: unknown): asserts saveObject is BitburnerSaveObjectType {
   assertObject(saveObject);
 
   const mandatoryKeysOfSaveObj = [
@@ -136,6 +153,281 @@ function assertBitburnerSaveObjectType(saveObject: unknown): asserts saveObject 
   }
 }
 
+function assertParsedSaveData(parsedSaveData: unknown): asserts parsedSaveData is ParsedSaveData {
+  if (
+    !isObject(parsedSaveData) ||
+    parsedSaveData.ctor !== "BitburnerSaveObject" ||
+    !isObject(parsedSaveData.data) ||
+    typeof parsedSaveData.data.PlayerSave !== "string"
+  ) {
+    console.error("parsedSaveData:", parsedSaveData);
+    throw new Error("The parsed save data is not valid.");
+  }
+}
+
+export async function getSaveData(forceExcludeRunningScripts = false): Promise<SaveData> {
+  const save = new BitburnerSaveObject();
+  save.PlayerSave = JSON.stringify(Player, Replacer);
+
+  // For the servers save, overwrite the ExcludeRunningScripts setting if forced
+  const originalExcludeSetting = Settings.ExcludeRunningScriptsFromSave;
+  if (forceExcludeRunningScripts) Settings.ExcludeRunningScriptsFromSave = true;
+  save.AllServersSave = saveAllServers();
+  Settings.ExcludeRunningScriptsFromSave = originalExcludeSetting;
+
+  save.CompaniesSave = JSON.stringify(getCompaniesSave(), Replacer);
+  save.FactionsSave = JSON.stringify(getFactionsSave(), Replacer);
+  save.AliasesSave = JSON.stringify(Object.fromEntries(Aliases.entries()), Replacer);
+  save.GlobalAliasesSave = JSON.stringify(Object.fromEntries(GlobalAliases.entries()), Replacer);
+  save.StockMarketSave = JSON.stringify(StockMarket, Replacer);
+  save.SettingsSave = JSON.stringify(Settings, Replacer);
+  save.VersionSave = JSON.stringify(CONSTANTS.VersionNumber, Replacer);
+  save.LastExportBonus = JSON.stringify(ExportBonus.LastExportBonus, Replacer);
+  save.StaneksGiftSave = JSON.stringify(staneksGift, Replacer);
+  save.GoSave = JSON.stringify(getGoSave(), Replacer);
+  save.DarknetSave = JSON.stringify(getDarkNetSave(), Replacer);
+  save.InfiltrationsSave = JSON.stringify(InfiltrationState, Replacer);
+
+  if (Player.gang) save.AllGangsSave = JSON.stringify(AllGangs, Replacer);
+
+  return await encodeJsonSaveString(JSON.stringify(save, Replacer));
+}
+
+export async function saveGame(emitToastEvent = true): Promise<void> {
+  const savedOn = new Date().getTime();
+  Player.lastSave = savedOn;
+  let saveData;
+  try {
+    saveData = await getSaveData();
+  } catch (error) {
+    handleGetSaveDataInfoError(error);
+    return;
+  }
+  try {
+    await save(saveData);
+  } catch (error) {
+    console.error(error);
+    dialogBoxCreate(`Cannot save game: ${error}`);
+    return;
+  }
+  const electronGameData: ElectronGameData = {
+    playerIdentifier: Player.identifier,
+    fileName: getSaveFileName(),
+    save: saveData,
+    savedOn,
+  };
+  pushGameSaved(electronGameData);
+
+  if (emitToastEvent) {
+    SnackbarEvents.emit("Game Saved!", ToastVariant.INFO, 2000);
+  }
+}
+
+export function getSaveFileName(): string {
+  // Save file name is based on current timestamp and BitNode
+  const epochTime = Math.round(Date.now() / 1000);
+  const bn = Player.bitNodeN;
+  /**
+   * - Binary format: save file uses .json.gz extension. Save data is the compressed json save string.
+   * - Base64 format: save file uses .json extension. Save data is the base64-encoded json save string.
+   */
+  const extension = canUseBinaryFormat() ? "json.gz" : "json";
+  return `bitburnerSave_${epochTime}_BN${bn}x${getBitNodeLevel()}.${extension}`;
+}
+
+export async function exportGame(): Promise<void> {
+  // Give the export bonus before exporting the save data
+  giveExportBonus();
+  let saveData;
+  try {
+    saveData = await getSaveData();
+  } catch (error) {
+    handleGetSaveDataInfoError(error);
+    return;
+  }
+  const filename = getSaveFileName();
+  downloadContentAsFile(saveData, filename);
+}
+
+export async function importGame(
+  saveData: SaveData,
+  overrideSettings?: {
+    SyncSteamAchievements: boolean;
+  },
+): Promise<void> {
+  if (!saveData || saveData.length === 0) {
+    dialogBoxCreate("Invalid save data");
+    return;
+  }
+  // Modify settings in save data if needed (i.e., toggle SyncSteamAchievements before importing).
+  if (overrideSettings) {
+    let parsedSaveData;
+    try {
+      parsedSaveData = await getParsedSaveData(saveData);
+      // Validate SettingsSave
+      if (parsedSaveData.data.SettingsSave && typeof parsedSaveData.data.SettingsSave === "string") {
+        // Parse settings from data.SettingsSave
+        const settings: unknown = JSON.parse(parsedSaveData.data.SettingsSave, Reviver);
+        assertObject(settings);
+        // Modify setting
+        settings.SyncSteamAchievements = overrideSettings.SyncSteamAchievements;
+        // Save modified data back to saveData
+        parsedSaveData.data.SettingsSave = JSON.stringify(settings, Replacer);
+        // This does *not* use Replacer, because parsedSaveData is in
+        // IReviverValue form already (it was never properly Revived).
+        saveData = await encodeJsonSaveString(JSON.stringify(parsedSaveData));
+      }
+    } catch (error) {
+      console.error(error);
+      dialogBoxCreate(`Cannot override settings: ${error}`);
+      return;
+    }
+  }
+  try {
+    await save(saveData);
+    /**
+     * Notify Electron code that the player imported a save file. "restoreIfNewerExists" will be disabled for a brief
+     * period of time.
+     */
+    pushImportResult(true);
+  } catch (error) {
+    console.error(error);
+    dialogBoxCreate(`Cannot import save data: ${error}`);
+    return;
+  }
+  setTimeout(() => location.reload(), 0);
+}
+
+export async function getSaveDataFromFile(files: FileList | null): Promise<SaveData> {
+  if (files === null) {
+    throw new Error("No file selected");
+  }
+  const file = files[0];
+  if (!file) {
+    throw new Error("Invalid file selected");
+  }
+
+  const rawData = new Uint8Array(await file.arrayBuffer());
+  if (isBinaryFormat(rawData)) {
+    return rawData;
+  }
+  if (isSteamCloudFormat(rawData)) {
+    return decodeBase64BytesToBytes(rawData);
+  }
+  return new TextDecoder().decode(rawData);
+}
+
+export async function getParsedSaveData(saveData: SaveData): Promise<ParsedSaveData> {
+  if (!saveData || saveData.length === 0) {
+    throw new Error("Invalid save data");
+  }
+
+  if (typeof saveData === "string" && saveData.startsWith(`{"ctor"`)) {
+    throw new Error(
+      "The save data is invalid. You must import the original save file. If it's a .gz file, don't decompress it.",
+    );
+  }
+
+  let decodedSaveData;
+  try {
+    decodedSaveData = await decodeSaveData(saveData);
+  } catch (error) {
+    console.error(error);
+    // Rethrow immediately if the error is SaveDataError; otherwise, handle it below.
+    if (error instanceof SaveDataError) {
+      throw error;
+    }
+  }
+
+  if (!decodedSaveData || decodedSaveData === "") {
+    console.error("decodedSaveData:", decodedSaveData);
+    console.error("saveData:", saveData);
+    throw new Error("The save data cannot be decoded.");
+  }
+
+  let parsedSaveData: unknown;
+  try {
+    // This intentionally does not use a Reviver.
+    parsedSaveData = JSON.parse(decodedSaveData);
+  } catch (error) {
+    console.error("decodedSaveData:", decodedSaveData);
+    throw new Error("The decoded save data is not valid.");
+  }
+
+  assertParsedSaveData(parsedSaveData);
+
+  return parsedSaveData;
+}
+
+export async function getImportDataFromSaveData(saveData: SaveData): Promise<ImportData> {
+  const parsedSaveData = await getParsedSaveData(saveData);
+
+  const data: ImportData = {
+    saveData: saveData,
+  };
+
+  const importedPlayer = loadPlayer(parsedSaveData.data.PlayerSave);
+
+  let syncSteamAchievements = true;
+  // Parse data.SettingsSave to get syncSteamAchievements.
+  if (parsedSaveData.data.SettingsSave && typeof parsedSaveData.data.SettingsSave === "string") {
+    try {
+      const settings: unknown = JSON.parse(parsedSaveData.data.SettingsSave, Reviver);
+      assertObject(settings);
+      if (typeof settings.SyncSteamAchievements === "boolean") {
+        syncSteamAchievements = settings.SyncSteamAchievements;
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  const playerData: ImportPlayerData = {
+    identifier: importedPlayer.identifier,
+    lastSave: importedPlayer.lastSave,
+    totalPlaytime: importedPlayer.totalPlaytime,
+
+    money: importedPlayer.money,
+    skills: importedPlayer.skills,
+
+    augmentations: importedPlayer.augmentations?.reduce<number>((total, current) => (total += current.level), 0) ?? 0,
+    factions: importedPlayer.factions?.length ?? 0,
+    achievements: importedPlayer.achievements?.length ?? 0,
+
+    bitNode: importedPlayer.bitNodeN,
+    bitNodeLevel: getBitNodeLevel(importedPlayer.bitNodeN, importedPlayer.activeSourceFileLvl(importedPlayer.bitNodeN)),
+    sourceFiles: [...importedPlayer.sourceFiles].reduce<number>((total, [__bn, lvl]) => (total += lvl), 0),
+    exploits: importedPlayer.exploits.length,
+
+    syncSteamAchievements,
+  };
+
+  data.playerData = playerData;
+  return data;
+}
+
+/**
+ * We sometimes need the raw data in the loaded save object for debugging and showing useful error messages. This object
+ * contains only what we need.
+ */
+export const loadedSaveObjectMiniDump = {
+  // VersionSave is always a string. It has 3 formats/possible values:
+  // - Empty string: Pre-v0.20.0.
+  // - '"x.y.z"': v0.20.0 to the last v0 version. Notice how I use both single quotes and double quotes. The double
+  // quotes are part of the string value. For example, with v0.20.0, the string value is "0.20.0" (8 chars, not 6 chars).
+  // - x: Starting from v1, we used the version number instead of the version string.
+  //
+  // The history of this property in the save data is complicated. In v0, we used the version string in src\Constants.ts,
+  // then we switched to the version number in v1. In v0, the version string has 2 formats:
+  // - x.y: Very early versions (v0.1 to roughly v0.17) used this format.
+  // - x.y.z: Starting from roughly v0.17, we used this format. Note that in some commits, we mistakenly used the x.y
+  // format.
+  //
+  // However, the save data only contains VersionSave starting from v0.20.0, so if we load a pre-v0.20.0 save file, this
+  // property will be an empty string.
+  VersionSave: undefined as string | undefined,
+};
+
 class BitburnerSaveObject implements BitburnerSaveObjectType {
   PlayerSave = "";
   AllServersSave = "";
@@ -150,200 +442,35 @@ class BitburnerSaveObject implements BitburnerSaveObjectType {
   LastExportBonus = "0";
   StaneksGiftSave = "";
   GoSave = "";
+  DarknetSave = "";
+  InfiltrationsSave = "";
 
-  async getSaveData(forceExcludeRunningScripts = false): Promise<SaveData> {
-    this.PlayerSave = JSON.stringify(Player);
-
-    // For the servers save, overwrite the ExcludeRunningScripts setting if forced
-    const originalExcludeSetting = Settings.ExcludeRunningScriptsFromSave;
-    if (forceExcludeRunningScripts) Settings.ExcludeRunningScriptsFromSave = true;
-    this.AllServersSave = saveAllServers();
-    Settings.ExcludeRunningScriptsFromSave = originalExcludeSetting;
-
-    this.CompaniesSave = JSON.stringify(getCompaniesSave());
-    this.FactionsSave = JSON.stringify(getFactionsSave());
-    this.AliasesSave = JSON.stringify(Object.fromEntries(Aliases.entries()));
-    this.GlobalAliasesSave = JSON.stringify(Object.fromEntries(GlobalAliases.entries()));
-    this.StockMarketSave = JSON.stringify(StockMarket);
-    this.SettingsSave = JSON.stringify(Settings);
-    this.VersionSave = JSON.stringify(CONSTANTS.VersionNumber);
-    this.LastExportBonus = JSON.stringify(ExportBonus.LastExportBonus);
-    this.StaneksGiftSave = JSON.stringify(staneksGift);
-    this.GoSave = JSON.stringify(getGoSave());
-
-    if (Player.gang) this.AllGangsSave = JSON.stringify(AllGangs);
-
-    return await encodeJsonSaveString(JSON.stringify(this));
-  }
-
-  async saveGame(emitToastEvent = true): Promise<void> {
-    const savedOn = new Date().getTime();
-    Player.lastSave = savedOn;
-    let saveData;
-    try {
-      saveData = await this.getSaveData();
-    } catch (error) {
-      handleGetSaveDataInfoError(error);
-      return;
-    }
-    try {
-      await save(saveData);
-    } catch (error) {
-      console.error(error);
-      dialogBoxCreate(`Cannot save game: ${error}`);
-      return;
-    }
-    const electronGameData: ElectronGameData = {
-      playerIdentifier: Player.identifier,
-      fileName: this.getSaveFileName(),
-      save: saveData,
-      savedOn,
-    };
-    pushGameSaved(electronGameData);
-
-    if (emitToastEvent) {
-      SnackbarEvents.emit("Game Saved!", ToastVariant.INFO, 2000);
-    }
-  }
-
-  getSaveFileName(): string {
-    // Save file name is based on current timestamp and BitNode
-    const epochTime = Math.round(Date.now() / 1000);
-    const bn = Player.bitNodeN;
-    /**
-     * - Binary format: save file uses .json.gz extension. Save data is the compressed json save string.
-     * - Base64 format: save file uses .json extension. Save data is the base64-encoded json save string.
-     */
-    const extension = canUseBinaryFormat() ? "json.gz" : "json";
-    return `bitburnerSave_${epochTime}_BN${bn}x${Player.sourceFileLvl(bn) + 1}.${extension}`;
-  }
-
-  async exportGame(): Promise<void> {
-    let saveData;
-    try {
-      saveData = await this.getSaveData();
-    } catch (error) {
-      handleGetSaveDataInfoError(error);
-      return;
-    }
-    const filename = this.getSaveFileName();
-    downloadContentAsFile(saveData, filename);
-  }
-
-  async importGame(saveData: SaveData, reload = true): Promise<void> {
-    if (!saveData || saveData.length === 0) {
-      throw new Error("Invalid import string");
-    }
-    try {
-      await save(saveData);
-      /**
-       * Notify Electron code that the player imported a save file. "restoreIfNewerExists" will be disabled for a brief
-       * period of time.
-       */
-      pushImportResult(true);
-    } catch (error) {
-      console.error(error);
-      dialogBoxCreate(`Cannot import save data: ${error}`);
-      return;
-    }
-    if (reload) {
-      setTimeout(() => location.reload(), 1000);
-    }
-  }
-
-  async getSaveDataFromFile(files: FileList | null): Promise<SaveData> {
-    if (files === null) return Promise.reject(new Error("No file selected"));
-    const file = files[0];
-    if (!file) return Promise.reject(new Error("Invalid file selected"));
-
-    const rawData = new Uint8Array(await file.arrayBuffer());
-    if (isBinaryFormat(rawData)) {
-      return rawData;
-    } else {
-      return new TextDecoder().decode(rawData);
-    }
-  }
-
-  async getImportDataFromSaveData(saveData: SaveData): Promise<ImportData> {
-    if (!saveData || saveData.length === 0) throw new Error("Invalid save data");
-
-    let decodedSaveData;
-    try {
-      decodedSaveData = await decodeSaveData(saveData);
-    } catch (error) {
-      console.error(error);
-      if (error instanceof SaveDataError) {
-        return Promise.reject(error);
-      }
-    }
-
-    if (!decodedSaveData || decodedSaveData === "") {
-      console.error("decodedSaveData:", decodedSaveData);
-      return Promise.reject(new Error("Save game is invalid. The save data cannot be decoded."));
-    }
-
-    let parsedSaveData: unknown;
-    try {
-      parsedSaveData = JSON.parse(decodedSaveData);
-    } catch (error) {
-      console.error(error); // We'll handle below
-    }
-
-    if (
-      !isObject(parsedSaveData) ||
-      parsedSaveData.ctor !== "BitburnerSaveObject" ||
-      !isObject(parsedSaveData.data) ||
-      typeof parsedSaveData.data.PlayerSave !== "string"
-    ) {
-      console.error("decodedSaveData:", decodedSaveData);
-      return Promise.reject(new Error("Save game is invalid. The decoded save data is not valid."));
-    }
-
-    const data: ImportData = {
-      saveData: saveData,
-    };
-
-    const importedPlayer = loadPlayer(parsedSaveData.data.PlayerSave);
-
-    const playerData: ImportPlayerData = {
-      identifier: importedPlayer.identifier,
-      lastSave: importedPlayer.lastSave,
-      totalPlaytime: importedPlayer.totalPlaytime,
-
-      money: importedPlayer.money,
-      skills: importedPlayer.skills,
-
-      augmentations: importedPlayer.augmentations?.reduce<number>((total, current) => (total += current.level), 0) ?? 0,
-      factions: importedPlayer.factions?.length ?? 0,
-      achievements: importedPlayer.achievements?.length ?? 0,
-
-      bitNode: importedPlayer.bitNodeN,
-      bitNodeLevel: importedPlayer.sourceFileLvl(Player.bitNodeN) + 1,
-      sourceFiles: [...importedPlayer.sourceFiles].reduce<number>((total, [__bn, lvl]) => (total += lvl), 0),
-      exploits: importedPlayer.exploits.length,
-    };
-
-    data.playerData = playerData;
-    return Promise.resolve(data);
-  }
-
-  toJSON(): IReviverValue {
-    return Generic_toJSON("BitburnerSaveObject", this);
-  }
-
-  static fromJSON(value: IReviverValue): BitburnerSaveObject {
-    return Generic_fromJSON(BitburnerSaveObject, value.data);
-  }
+  static includedKeys = makeSerializable("BitburnerSaveObject", BitburnerSaveObject);
 }
 
-async function loadGame(saveData: SaveData): Promise<boolean> {
+export async function loadGame(saveData: SaveData): Promise<boolean> {
   createScamUpdateText();
   if (!saveData) {
+    console.error(
+      `Invalid save data. typeof saveData: ${typeof saveData}. saveData is an empty string: ${saveData === ""}`,
+    );
     return false;
   }
   const jsonSaveString = await decodeSaveData(saveData);
 
   const saveObj: unknown = JSON.parse(jsonSaveString, Reviver);
+
+  // Extract VersionSave ASAP for debugging and showing useful error messages later. Some checks here are redundant (
+  // e.g., the object assertion) because we will do them again later, but that's okay.
+  if (
+    saveObj != null &&
+    typeof saveObj === "object" &&
+    "VersionSave" in saveObj &&
+    typeof saveObj.VersionSave === "string"
+  ) {
+    loadedSaveObjectMiniDump.VersionSave = saveObj.VersionSave;
+  }
+
   assertBitburnerSaveObjectType(saveObj);
 
   // "Mandatory"
@@ -352,6 +479,9 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   loadCompanies(saveObj.CompaniesSave);
   loadFactions(saveObj.FactionsSave, Player);
   loadGo(saveObj.GoSave);
+  loadDarkNet(saveObj.DarknetSave);
+  loadInfiltrations(saveObj.InfiltrationsSave);
+
   try {
     loadAliases(saveObj.AliasesSave);
   } catch (e) {
@@ -364,7 +494,7 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   }
 
   // "Optional 1"
-  loadStaneksGift(saveObj.StaneksGiftSave);
+  loadStaneksGift(saveObj.StaneksGiftSave, loadedSaveObjectMiniDump.VersionSave);
   try {
     loadStockMarket(saveObj.StockMarketSave);
   } catch (e) {
@@ -376,7 +506,7 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   if (saveObj.SettingsSave) {
     try {
       // Try to set saved settings.
-      Settings.load(saveObj.SettingsSave);
+      loadSettings(saveObj.SettingsSave);
     } catch (e) {
       console.error("SettingsSave was present but an error occurred while loading:");
       console.error(e);
@@ -384,6 +514,7 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   }
   if (saveObj.LastExportBonus) {
     try {
+      // Doesn't need Reviver because it's a number.
       const lastExportBonus: unknown = JSON.parse(saveObj.LastExportBonus);
       if (typeof lastExportBonus !== "number" || !Number.isFinite(lastExportBonus)) {
         throw new Error(`Invalid LastExportBonus: ${saveObj.LastExportBonus}`);
@@ -403,12 +534,13 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   }
   if (saveObj.VersionSave) {
     try {
-      const ver: unknown = JSON.parse(saveObj.VersionSave, Reviver);
+      // Doesn't need a Reviver because it's a primitive type
+      const ver: unknown = JSON.parse(saveObj.VersionSave);
       if (typeof ver !== "string" && typeof ver !== "number") {
         throw new Error(`Invalid VersionSave: ${saveObj.VersionSave}`);
       }
-      evaluateVersionCompatibility(ver);
-      if (CONSTANTS.isDevBranch) {
+      await evaluateVersionCompatibility(ver);
+      if (CONSTANTS.isDevBranch && !Settings.SuppressLoadPopups) {
         // Beta branch, always show changes
         createBetaUpdateText();
       } else if (ver !== CONSTANTS.VersionNumber) {
@@ -421,6 +553,11 @@ async function loadGame(saveData: SaveData): Promise<boolean> {
   } else {
     createNewUpdateText();
   }
+
+  if (hasDarknetAccess()) {
+    populateDarknet();
+  }
+
   return true;
 }
 
@@ -437,8 +574,8 @@ function createNewUpdateText() {
     () =>
       dialogBoxCreate(
         "New update!\n" +
-          "Please report any bugs/issues through the GitHub repository " +
-          "or the Bitburner subreddit (reddit.com/r/bitburner).\n\n" +
+          "Please report any bugs/issues through the GitHub repository (https://github.com/bitburner-official/bitburner-src/issues) " +
+          "or the #bug-report channel on Discord (https://discord.com/channels/415207508303544321/415213413745164318).\n\n" +
           CONSTANTS.LatestUpdate,
       ),
     1000,
@@ -452,15 +589,9 @@ function createBetaUpdateText() {
         "You are playing on the beta environment! This branch of the game " +
           "features the latest developments in the game. This version may be unstable.\n" +
           "Please report any bugs/issues through the github repository (https://github.com/bitburner-official/bitburner-src/issues) " +
-          "or the Bitburner subreddit (reddit.com/r/bitburner).\n\n" +
+          "or the #bug-report channel on Discord (https://discord.com/channels/415207508303544321/415213413745164318).\n\n" +
           CONSTANTS.LatestUpdate,
       ),
     1000,
   );
 }
-
-constructorsForReviver.BitburnerSaveObject = BitburnerSaveObject;
-
-export { saveObject, loadGame };
-
-const saveObject = new BitburnerSaveObject();

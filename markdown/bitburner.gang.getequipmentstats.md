@@ -9,14 +9,44 @@ Get stats of an equipment.
 **Signature:**
 
 ```typescript
-getEquipmentStats(equipName: string): EquipmentStats;
+getEquipmentStats(equipName: GangMemberUpgradeName): EquipmentStats;
 ```
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  equipName | string | Name of equipment. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+equipName
+
+
+</td><td>
+
+[GangMemberUpgradeName](./bitburner.gangmemberupgradename.md)
+
+
+</td><td>
+
+Name of equipment.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 

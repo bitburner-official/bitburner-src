@@ -9,11 +9,11 @@ Get the list of hash upgrades
 **Signature:**
 
 ```typescript
-getHashUpgrades(): string[];
+getHashUpgrades(): HacknetServerHashUpgrade[];
 ```
 **Returns:**
 
-string\[\]
+[HacknetServerHashUpgrade](./bitburner.hacknetserverhashupgrade.md)<!-- -->\[\]
 
 An array containing the available upgrades
 
@@ -23,7 +23,7 @@ RAM cost: 0 GB
 
 This function is only applicable for Hacknet Servers (the upgraded version of a Hacknet Node).
 
-Returns the list of all available hash upgrades that can be used in the spendHashes function.
+Returns the list of all available hash upgrades that can be used in the spendHashes function. You can also use the HacknetServerHashUpgrade property in [NSEnums](./bitburner.nsenums.md)<!-- -->.
 
 ## Example
 

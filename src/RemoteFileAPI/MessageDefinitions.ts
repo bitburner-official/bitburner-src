@@ -1,24 +1,60 @@
+import type { SaveData } from "../types";
 import type { BaseServer } from "../Server/BaseServer";
 
-export class RFAMessage {
-  jsonrpc = "2.0"; // Transmits version of JSON-RPC. Compliance maybe allows some funky interaction with external tools?
-  public method?: string; // Is defined when it's a request/notification, otherwise undefined
-  public result?: ResultType; // Is defined when it's a response, otherwise undefined
-  public params?: FileMetadata; // Optional parameters to method
-  public error?: string; // Only defined on error
-  public id?: number; // ID to keep track of request -> response interaction, undefined with notifications, defined with request/response
+abstract class RFAMessage {
+  jsonrpc = "2.0";
+  public id: number; // ID to keep track of request -> response interaction
 
-  constructor(obj: { method?: string; result?: ResultType; params?: FileMetadata; error?: string; id?: number } = {}) {
-    this.method = obj.method;
-    this.result = obj.result;
-    this.params = obj.params;
-    this.error = obj.error;
-    this.id = obj.id;
+  constructor(id: number) {
+    this.id = id;
   }
 }
 
-type ResultType = string | number | string[] | FileContent[] | RFAServerData[];
-type FileMetadata = FileData | FileContent | FileLocation | FileServer;
+export class RFARequest extends RFAMessage {
+  public method: string;
+  public params: FileDescription;
+
+  constructor(obj: { id: number; method: string; params: FileDescription }) {
+    super(obj.id);
+    this.method = obj.method;
+    this.params = obj.params;
+  }
+}
+
+export abstract class RFAResponse extends RFAMessage {}
+
+export class RFASuccessResponse extends RFAResponse {
+  public result: ResultType;
+
+  constructor(obj: { id: number; result: ResultType }) {
+    super(obj.id);
+    this.result = obj.result;
+  }
+}
+
+export class RFAErrorResponse extends RFAResponse {
+  public error: string;
+
+  constructor(obj: { id: number; error: string }) {
+    super(obj.id);
+    this.error = obj.error;
+  }
+}
+
+type ResultType =
+  | string
+  | number
+  | string[]
+  | FileContent[]
+  | RFAServerData[]
+  | {
+      identifier: string;
+      binary: boolean;
+      save: SaveData;
+    }
+  | FileMetadata
+  | FileMetadata[];
+type FileDescription = FileData | FileContent | FileLocation | FileServer;
 
 export interface FileData {
   filename: string;
@@ -38,6 +74,14 @@ export interface FileLocation {
 
 export interface FileServer {
   server: string;
+}
+
+export interface FileMetadata {
+  filename: string;
+  size: number;
+  atime: number;
+  mtime: number;
+  btime: number;
 }
 
 export type RFAServerData = Pick<BaseServer, "hostname" | "hasAdminRights" | "purchasedByPlayer">;

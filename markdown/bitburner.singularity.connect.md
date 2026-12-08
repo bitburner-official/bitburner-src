@@ -9,14 +9,44 @@ Connect to a server.
 **Signature:**
 
 ```typescript
-connect(hostname: string): boolean;
+connect(host: string): boolean;
 ```
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  hostname | string |  |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+host
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+Hostname/IP of the target server.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 
@@ -28,5 +58,7 @@ True if the connect command was successful, false otherwise.
 
 RAM cost: 2 GB \* 16/4/1
 
-Run the connect HOSTNAME command in the terminal. Can only connect to neighbors.
+Run the "connect HOSTNAME/IP" command in the terminal.
+
+Can only connect to neighbor servers, servers with an installed backdoor, and your owned servers ([purchasedByPlayer](./bitburner.server.purchasedbyplayer.md) is true).
 

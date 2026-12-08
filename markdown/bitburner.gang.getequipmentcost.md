@@ -9,14 +9,44 @@ Get cost of equipment.
 **Signature:**
 
 ```typescript
-getEquipmentCost(equipName: string): number;
+getEquipmentCost(equipName: GangMemberUpgradeName): number;
 ```
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  equipName | string | Name of equipment. |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+equipName
+
+
+</td><td>
+
+[GangMemberUpgradeName](./bitburner.gangmemberupgradename.md)
+
+
+</td><td>
+
+Name of equipment.
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 
@@ -29,4 +59,6 @@ Cost to purchase the specified Equipment/Augmentation (number). Infinity for inv
 RAM cost: 2 GB
 
 Get the amount of money it takes to purchase a piece of Equipment or an Augmentation. If an invalid Equipment/Augmentation is specified, this function will return Infinity.
+
+This function already takes equipmentCostMult from [GangGenInfo](./bitburner.ganggeninfo.md) into account.
 

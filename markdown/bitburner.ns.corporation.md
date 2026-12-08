@@ -4,7 +4,7 @@
 
 ## NS.corporation property
 
-Namespace for corporation functions. Contains spoilers.
+Namespace for [corporation](./bitburner.corporation.md) functions. This namespace contains spoilers.
 
 **Signature:**
 
@@ -14,5 +14,5 @@ readonly corporation: Corporation;
 
 ## Remarks
 
-RAM cost: 0 GB
+This API is locked until you have access to a certain Source-File upgrade, which can be obtained later in the game. It will be very obvious when and how you can obtain this upgrade.
 

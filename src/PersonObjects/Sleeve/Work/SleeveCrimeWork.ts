@@ -1,19 +1,19 @@
 import { Player } from "@player";
-import { Generic_fromJSON, Generic_toJSON, IReviverValue, constructorsForReviver } from "../../../utils/JSONReviver";
+import { Generic_fromJSON, type IReviverValue } from "../../../utils/JSONReviver";
+import { makeSerializable } from "../../../utils/GenericReviver";
 import { Sleeve } from "../Sleeve";
-import { applySleeveGains, SleeveWorkClass, SleeveWorkType } from "./Work";
+import { applySleeveGains, SleeveBaseWork, SleeveWorkType } from "./Work";
 import { CrimeType } from "@enums";
 import { Crimes } from "../../../Crime/Crimes";
 import { Crime } from "../../../Crime/Crime";
 import { scaleWorkStats, WorkStats } from "../../../Work/WorkStats";
 import { CONSTANTS } from "../../../Constants";
 import { calculateCrimeWorkStats } from "../../../Work/Formulas";
-import { findCrime } from "../../../Crime/CrimeHelpers";
 
-export const isSleeveCrimeWork = (w: SleeveWorkClass | null): w is SleeveCrimeWork =>
+export const isSleeveCrimeWork = (w: SleeveBaseWork | null): w is SleeveCrimeWork =>
   w !== null && w.type === SleeveWorkType.CRIME;
 
-export class SleeveCrimeWork extends SleeveWorkClass {
+export class SleeveCrimeWork extends SleeveBaseWork {
   type: SleeveWorkType.CRIME = SleeveWorkType.CRIME;
   crimeType: CrimeType;
   tasksCompleted = 0;
@@ -50,6 +50,7 @@ export class SleeveCrimeWork extends SleeveWorkClass {
       applySleeveGains(sleeve, gains, success ? 1 : 0.25);
       this.tasksCompleted++;
       this.cyclesWorked -= this.cyclesNeeded();
+      this.resolveNextCompletion();
     }
   }
 
@@ -60,20 +61,18 @@ export class SleeveCrimeWork extends SleeveWorkClass {
       tasksCompleted: this.tasksCompleted,
       cyclesWorked: this.cyclesWorked,
       cyclesNeeded: this.cyclesNeeded(),
+      nextCompletion: this.nextCompletion,
     };
   }
 
-  /** Serialize the current object to a JSON save state. */
-  toJSON(): IReviverValue {
-    return Generic_toJSON("SleeveCrimeWork", this);
-  }
-
-  /** Initializes a RecoveryWork object from a JSON save state. */
-  static fromJSON(value: IReviverValue): SleeveCrimeWork {
-    const crimeWork = Generic_fromJSON(SleeveCrimeWork, value.data);
-    crimeWork.crimeType = findCrime(crimeWork.crimeType)?.type ?? CrimeType.shoplift;
+  /** Custom load handling */
+  static jsonReviver(value: IReviverValue): SleeveCrimeWork {
+    const crimeWork = Generic_fromJSON(SleeveCrimeWork, value.data, SleeveCrimeWork.includedKeys);
+    if (!(crimeWork.crimeType in Crimes)) {
+      crimeWork.crimeType = CrimeType.shoplift;
+    }
     return crimeWork;
   }
-}
 
-constructorsForReviver.SleeveCrimeWork = SleeveCrimeWork;
+  static includedKeys = makeSerializable("SleeveCrimeWork", SleeveCrimeWork);
+}

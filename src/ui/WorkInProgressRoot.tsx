@@ -26,8 +26,7 @@ import { isCreateProgramWork } from "../Work/CreateProgramWork";
 import { isGraftingWork } from "../Work/GraftingWork";
 import { isFactionWork } from "../Work/FactionWork";
 import { isCompanyWork } from "../Work/CompanyWork";
-import { Router } from "./GameRoot";
-import { Page } from "./Router";
+import { Page, Router } from "./Router";
 import { formatExp, formatPercent } from "./formatNumber";
 
 const CYCLES_PER_SEC = 1000 / CONSTANTS.MilliPerCycle;
@@ -194,7 +193,15 @@ export function WorkInProgressRoot(): React.ReactElement {
   };
 
   if (Player.currentWork === null) {
-    setTimeout(() => Router.toPage(Page.Terminal));
+    setTimeout(() => {
+      /**
+       * We must check again before routing to the Terminal page. The player might have started an action right before
+       * the callback of setTimeout is called.
+       */
+      if (Player.currentWork === null) {
+        Router.toPage(Page.Terminal);
+      }
+    });
     return <></>;
   }
 
@@ -211,7 +218,6 @@ export function WorkInProgressRoot(): React.ReactElement {
         },
         unfocus: () => {
           Router.toPage(Page.City);
-          Player.stopFocusing();
         },
       },
       title: `You are attempting ${crime.workName}`,
@@ -254,11 +260,10 @@ export function WorkInProgressRoot(): React.ReactElement {
       buttons: {
         cancel: () => {
           Player.finishWork(true);
-          Router.toPage(Page.City);
+          Router.toPage(Page.Location, { location: Locations[classWork.location] });
         },
         unfocus: () => {
-          Router.toPage(Page.City);
-          Player.stopFocusing();
+          Router.toPage(Page.Location, { location: Locations[classWork.location] });
         },
       },
       title: (
@@ -295,7 +300,6 @@ export function WorkInProgressRoot(): React.ReactElement {
         },
         unfocus: () => {
           Router.toPage(Page.Terminal);
-          Player.stopFocusing();
         },
       },
       title: (
@@ -326,7 +330,6 @@ export function WorkInProgressRoot(): React.ReactElement {
         },
         unfocus: () => {
           Router.toPage(Page.Terminal);
-          Player.stopFocusing();
         },
       },
       title: (
@@ -380,7 +383,6 @@ export function WorkInProgressRoot(): React.ReactElement {
         },
         unfocus: () => {
           Router.toPage(Page.Faction, { faction });
-          Player.stopFocusing();
         },
       },
       title: (
@@ -428,11 +430,10 @@ export function WorkInProgressRoot(): React.ReactElement {
       buttons: {
         cancel: () => {
           Player.finishWork(true);
-          Router.toPage(Page.Job, { location: Locations[comp.name] });
+          Router.toPage(Page.Job);
         },
         unfocus: () => {
-          Player.stopFocusing();
-          Router.toPage(Page.Job, { location: Locations[comp.name] });
+          Router.toPage(Page.Job);
         },
       },
       title: (

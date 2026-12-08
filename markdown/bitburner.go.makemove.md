@@ -4,9 +4,7 @@
 
 ## Go.makeMove() method
 
-Make a move on the IPvGO subnet game board, and await the opponent's response. x:0 y:0 represents the bottom-left corner of the board in the UI.
-
-playAsWhite is optional, and attempts to make a move as the white player. Only can be used when playing against "No AI".
+Make a move on the IPvGO subnet game board, and await the opponent's response. {<!-- -->"x":0,"y":0<!-- -->} represents the bottom-left corner of the board in the UI.
 
 **Signature:**
 
@@ -14,7 +12,7 @@ playAsWhite is optional, and attempts to make a move as the white player. Only c
 makeMove(
     x: number,
     y: number,
-    playAsWhite = false,
+    playAsWhite?: boolean,
   ): Promise<{
     type: "move" | "pass" | "gameOver";
     x: number | null;
@@ -24,11 +22,71 @@ makeMove(
 
 ## Parameters
 
-|  Parameter | Type | Description |
-|  --- | --- | --- |
-|  x | number |  |
-|  y | number |  |
-|  playAsWhite | (not declared) | _(Optional)_ |
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+x
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+x coordinate of move to make
+
+
+</td></tr>
+<tr><td>
+
+y
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+y coordinate of move to make
+
+
+</td></tr>
+<tr><td>
+
+playAsWhite
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+_(Optional)_ optional. If true, attempts to play as white and then wait for black's move. Can only be used when playing as white when the opponent is set to "No AI"
+
+
+</td></tr>
+</tbody></table>
 
 **Returns:**
 

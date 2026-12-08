@@ -5,8 +5,7 @@ import { Check, Lock, Create } from "@mui/icons-material";
 
 import { Player } from "@player";
 import { CompletedProgramName } from "@enums";
-import { Router } from "../../ui/GameRoot";
-import { Page } from "../../ui/Router";
+import { Page, Router } from "../../ui/Router";
 import { Settings } from "../../Settings/Settings";
 
 import { Programs } from "../Programs";
@@ -110,8 +109,6 @@ export function ProgramsRoot(): React.ReactElement {
                           Player.finishWork(true);
                         }
                         Player.startWork(new CreateProgramWork({ singularity: false, programName: program.name }));
-                        Player.startFocusing();
-                        Router.toPage(Page.Work);
                       }}
                     >
                       Create program

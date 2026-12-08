@@ -1,18 +1,20 @@
-import type { Gang as IGang, EquipmentStats, GangOtherInfoObject } from "@nsdefs";
+import type { Gang as IGang, EquipmentStats, GangOtherInfoObject, GangTaskName } from "@nsdefs";
 import type { Gang } from "../Gang/Gang";
 import type { GangMember } from "../Gang/GangMember";
 import type { GangMemberTask } from "../Gang/GangMemberTask";
-import type { InternalAPI, NetscriptContext } from "../Netscript/APIWrapper";
+import { type InternalAPI, type NetscriptContext, setRemovedFunctions } from "../Netscript/APIWrapper";
 
 import { GangPromise, RecruitmentResult } from "../Gang/Gang";
 import { Player } from "@player";
-import { FactionName } from "@enums";
-import { GangConstants } from "../Gang/data/Constants";
+import { FactionName, GangTaskNameEnum } from "@enums";
 import { AllGangs } from "../Gang/AllGangs";
 import { GangMemberTasks } from "../Gang/GangMemberTasks";
 import { GangMemberUpgrades } from "../Gang/GangMemberUpgrades";
 import { helpers } from "../Netscript/NetscriptHelpers";
 import { getEnumHelper } from "../utils/EnumHelper";
+import { CONSTANTS } from "../Constants";
+import { canCreateGang } from "../Gang/helpers";
+import { getRecordKeys } from "../Types/Record";
 
 export function NetscriptGang(): InternalAPI<IGang> {
   /** Functions as an API check and also returns the gang object */
@@ -27,34 +29,36 @@ export function NetscriptGang(): InternalAPI<IGang> {
     throw helpers.errorMessage(ctx, `Invalid gang member: '${name}'`);
   };
 
-  const getGangTask = function (ctx: NetscriptContext, name: string): GangMemberTask {
-    const task = GangMemberTasks[name];
+  const getGangMemberTask = function (ctx: NetscriptContext, taskName: GangTaskName): GangMemberTask {
+    const task = GangMemberTasks[taskName];
     if (!task) {
-      throw helpers.errorMessage(ctx, `Invalid task: '${name}'`);
+      throw helpers.errorMessage(ctx, `Invalid task: '${taskName}'`);
     }
 
     return task;
   };
 
-  return {
-    createGang: (ctx) => (_faction) => {
+  const gangFunctions: InternalAPI<IGang> = {
+    createGang: (ctx, _faction) => {
       const faction = getEnumHelper("FactionName").nsGetMember(ctx, _faction);
-      if (!Player.canAccessGang() || !GangConstants.Names.includes(faction)) return false;
-      if (Player.gang) return false;
-      if (!Player.factions.includes(faction)) return false;
+      const checkResult = canCreateGang(faction);
+      if (!checkResult.success) {
+        helpers.log(ctx, () => checkResult.message);
+        return false;
+      }
 
       const isHacking = faction === FactionName.NiteSec || faction === FactionName.TheBlackHand;
       Player.startGang(faction, isHacking);
       return true;
     },
-    inGang: () => () => {
+    inGang: () => {
       return Player.gang ? true : false;
     },
-    getMemberNames: (ctx) => () => {
+    getMemberNames: (ctx) => {
       const gang = getGang(ctx);
       return gang.members.map((member) => member.name);
     },
-    renameMember: (ctx) => (_memberName, _newName) => {
+    renameMember: (ctx, _memberName, _newName) => {
       const gang = getGang(ctx);
       const memberName = helpers.string(ctx, "memberName", _memberName);
       const newName = helpers.string(ctx, "newName", _newName);
@@ -80,7 +84,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
       helpers.log(ctx, () => `Renamed member from memberName: ${memberName} to newName: ${newName}`);
       return true;
     },
-    getGangInformation: (ctx) => () => {
+    getGangInformation: (ctx) => {
       const gang = getGang(ctx);
       return {
         faction: gang.facName,
@@ -96,9 +100,10 @@ export function NetscriptGang(): InternalAPI<IGang> {
         wantedLevel: gang.wanted,
         wantedLevelGainRate: gang.wantedGainRate,
         wantedPenalty: gang.getWantedPenalty(),
+        equipmentCostMult: 1 / gang.getDiscount(),
       };
     },
-    getOtherGangInformation: (ctx) => () => {
+    getAllGangInformation: (ctx) => {
       getGang(ctx);
       const cpy: Record<string, GangOtherInfoObject> = {};
       for (const gang of Object.keys(AllGangs)) {
@@ -107,7 +112,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
       return cpy;
     },
-    getMemberInformation: (ctx) => (_memberName) => {
+    getMemberInformation: (ctx, _memberName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
       const gang = getGang(ctx);
       const member = getGangMember(ctx, memberName);
@@ -156,21 +161,22 @@ export function NetscriptGang(): InternalAPI<IGang> {
         respectGain: member.calculateRespectGain(gang),
         wantedLevelGain: member.calculateWantedLevelGain(gang),
         moneyGain: member.calculateMoneyGain(gang),
+        expGain: member.calculateExpGain(),
       };
     },
-    canRecruitMember: (ctx) => () => {
+    canRecruitMember: (ctx) => {
       const gang = getGang(ctx);
       return gang.canRecruitMember() === RecruitmentResult.Success;
     },
-    getRecruitsAvailable: (ctx) => () => {
+    getRecruitsAvailable: (ctx) => {
       const gang = getGang(ctx);
       return gang.getRecruitsAvailable();
     },
-    respectForNextRecruit: (ctx) => () => {
+    respectForNextRecruit: (ctx) => {
       const gang = getGang(ctx);
       return gang.respectForNextRecruit();
     },
-    recruitMember: (ctx) => (_memberName) => {
+    recruitMember: (ctx, _memberName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
       const gang = getGang(ctx);
       const result = gang.recruitMember(memberName);
@@ -181,15 +187,15 @@ export function NetscriptGang(): InternalAPI<IGang> {
       ctx.workerScript.log("gang.recruitMember", () => `Successfully recruited gang member '${memberName}'`);
       return true;
     },
-    getTaskNames: (ctx) => () => {
+    getTaskNames: (ctx) => {
       const gang = getGang(ctx);
       const tasks = gang.getAllTaskNames();
-      tasks.unshift("Unassigned");
+      tasks.unshift(GangTaskNameEnum.Unassigned);
       return tasks;
     },
-    setMemberTask: (ctx) => (_memberName, _taskName) => {
+    setMemberTask: (ctx, _memberName, _taskName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
-      const taskName = helpers.string(ctx, "taskName", _taskName);
+      const taskName = getEnumHelper("GangTaskNameEnum").nsGetMember(ctx, _taskName, "taskName");
       const gang = getGang(ctx);
       const member = getGangMember(ctx, memberName);
       if (!gang.getAllTaskNames().includes(taskName)) {
@@ -198,7 +204,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
           () =>
             `Failed to assign Gang Member '${memberName}' to Invalid task '${taskName}'. '${memberName}' is now Unassigned`,
         );
-        return member.assignToTask("Unassigned");
+        return member.assignToTask(GangTaskNameEnum.Unassigned);
       }
       const success = member.assignToTask(taskName);
       if (success) {
@@ -215,34 +221,34 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
       return success;
     },
-    getTaskStats: (ctx) => (_taskName) => {
-      const taskName = helpers.string(ctx, "taskName", _taskName);
+    getTaskStats: (ctx, _taskName) => {
+      const taskName = getEnumHelper("GangTaskNameEnum").nsGetMember(ctx, _taskName, "taskName");
       getGang(ctx);
-      const task = getGangTask(ctx, taskName);
+      const task = getGangMemberTask(ctx, taskName);
       const copy = Object.assign({}, task);
       copy.territory = Object.assign({}, task.territory);
       return copy;
     },
-    getEquipmentNames: (ctx) => () => {
+    getEquipmentNames: (ctx) => {
       getGang(ctx);
-      return Object.keys(GangMemberUpgrades);
+      return getRecordKeys(GangMemberUpgrades);
     },
-    getEquipmentCost: (ctx) => (_equipName) => {
-      const equipName = helpers.string(ctx, "equipName", _equipName);
+    getEquipmentCost: (ctx, _equipName) => {
+      const equipName = getEnumHelper("GangMemberUpgradeNameEnum").nsGetMember(ctx, _equipName, "equipName");
       const gang = getGang(ctx);
       const upg = GangMemberUpgrades[equipName];
       if (upg === null) return Infinity;
       return gang.getUpgradeCost(upg);
     },
-    getEquipmentType: (ctx) => (_equipName) => {
-      const equipName = helpers.string(ctx, "equipName", _equipName);
+    getEquipmentType: (ctx, _equipName) => {
+      const equipName = getEnumHelper("GangMemberUpgradeNameEnum").nsGetMember(ctx, _equipName, "equipName");
       getGang(ctx);
       const upg = GangMemberUpgrades[equipName];
       if (upg == null) return "";
       return upg.getType();
     },
-    getEquipmentStats: (ctx) => (_equipName) => {
-      const equipName = helpers.string(ctx, "equipName", _equipName);
+    getEquipmentStats: (ctx, _equipName) => {
+      const equipName = getEnumHelper("GangMemberUpgradeNameEnum").nsGetMember(ctx, _equipName, "equipName");
       getGang(ctx);
       const equipment = GangMemberUpgrades[equipName];
       if (!equipment) {
@@ -251,13 +257,16 @@ export function NetscriptGang(): InternalAPI<IGang> {
       const typecheck: EquipmentStats = equipment.mults;
       return Object.assign({}, typecheck);
     },
-    purchaseEquipment: (ctx) => (_memberName, _equipName) => {
+    purchaseEquipment: (ctx, _memberName, _equipName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
-      const equipName = helpers.string(ctx, "equipName", _equipName);
+      const equipName = getEnumHelper("GangMemberUpgradeNameEnum").nsGetMember(ctx, _equipName, "equipName");
       getGang(ctx);
       const member = getGangMember(ctx, memberName);
       const equipment = GangMemberUpgrades[equipName];
-      if (!equipment) return false;
+      if (!equipment) {
+        ctx.workerScript.log("gang.purchaseEquipment", () => `'${equipName}' is not a valid equipment`);
+        return false;
+      }
       const res = member.buyUpgrade(equipment);
       if (res) {
         ctx.workerScript.log(
@@ -273,14 +282,14 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
       return res;
     },
-    ascendMember: (ctx) => (_memberName) => {
+    ascendMember: (ctx, _memberName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
       const gang = getGang(ctx);
       const member = getGangMember(ctx, memberName);
       if (!member.canAscend()) return;
       return gang.ascendMember(member, ctx.workerScript);
     },
-    getAscensionResult: (ctx) => (_memberName) => {
+    getAscensionResult: (ctx, _memberName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
       getGang(ctx);
       const member = getGangMember(ctx, memberName);
@@ -290,7 +299,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
         ...member.getAscensionResults(),
       };
     },
-    getInstallResult: (ctx) => (_memberName) => {
+    getInstallResult: (ctx, _memberName) => {
       const memberName = helpers.string(ctx, "memberName", _memberName);
       getGang(ctx);
       const member = getGangMember(ctx, memberName);
@@ -306,7 +315,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
         cha: member.calculateAscensionMult(postInstall.cha) / preInstall.cha,
       };
     },
-    setTerritoryWarfare: (ctx) => (_engage) => {
+    setTerritoryWarfare: (ctx, _engage) => {
       const engage = !!_engage;
       const gang = getGang(ctx);
       if (engage) {
@@ -317,7 +326,7 @@ export function NetscriptGang(): InternalAPI<IGang> {
         ctx.workerScript.log("gang.setTerritoryWarfare", () => "Disengaging in Gang Territory Warfare");
       }
     },
-    getChanceToWinClash: (ctx) => (_otherGang) => {
+    getChanceToWinClash: (ctx, _otherGang) => {
       const otherGang = helpers.string(ctx, "otherGang", _otherGang);
       const gang = getGang(ctx);
       if (AllGangs[otherGang] == null) {
@@ -329,14 +338,20 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
       return playerPower / (otherPower + playerPower);
     },
-    getBonusTime: (ctx) => () => {
+    getBonusTime: (ctx) => {
       const gang = getGang(ctx);
-      return Math.round(gang.storedCycles / 5) * 1000;
+      return gang.storedCycles * CONSTANTS.MilliPerCycle;
     },
-    nextUpdate: (ctx) => () => {
+    nextUpdate: (ctx) => {
       getGang(ctx);
       if (!GangPromise.promise) GangPromise.promise = new Promise<number>((res) => (GangPromise.resolve = res));
       return GangPromise.promise;
     },
   };
+
+  // Removed functions
+  setRemovedFunctions(gangFunctions, {
+    getOtherGangInformation: { version: "3.0.0", replacement: "gang.getAllGangInformation" },
+  });
+  return gangFunctions;
 }

@@ -25,7 +25,6 @@ import { isSleeveClassWork } from "../Work/SleeveClassWork";
 import { isSleeveFactionWork } from "../Work/SleeveFactionWork";
 import { isSleeveCompanyWork } from "../Work/SleeveCompanyWork";
 import { isSleeveCrimeWork } from "../Work/SleeveCrimeWork";
-import { canAccessBitNodeFeature } from "../../../BitNode/BitNodeUtils";
 import { getKeyFromReactElements } from "../../../utils/StringHelperFunctions";
 
 const CYCLES_PER_SEC = 1000 / CONSTANTS.MilliPerCycle;
@@ -78,7 +77,7 @@ export function StatsElement(props: IProps): React.ReactElement {
           color={Settings.theme.cha}
           data={{ level: props.sleeve.skills.charisma, exp: props.sleeve.exp.charisma }}
         />
-        {canAccessBitNodeFeature(5) && (
+        {props.sleeve.skills.intelligence > 0 && (
           <StatsRow
             name="Intelligence"
             color={Settings.theme.int}
@@ -113,7 +112,7 @@ export function StatsElement(props: IProps): React.ReactElement {
 export function EarningsElement(props: IProps): React.ReactElement {
   const { classes } = useStyles();
 
-  let data: [string, string | JSX.Element][] = [];
+  let data: [string, string | React.JSX.Element][] = [];
   if (isSleeveCrimeWork(props.sleeve.currentWork)) {
     const gains = props.sleeve.currentWork.getExp(props.sleeve);
     data = [
@@ -170,26 +169,22 @@ export function EarningsElement(props: IProps): React.ReactElement {
   }
 
   return (
-    <Table sx={{ display: "table", mb: 1, width: "100%", lineHeight: 0 }}>
-      <TableBody>
-        <TableRow>
-          <TableCell classes={{ root: classes.cellNone }}>
-            <Typography variant="h6">
-              Earnings {props.sleeve.storedCycles > 50 ? "(Boosted by bonus time)" : ""}
-            </Typography>
-          </TableCell>
-        </TableRow>
-        {data.map(([a, b]) => (
-          <TableRow key={getKeyFromReactElements(a, b)}>
-            <TableCell classes={{ root: classes.cellNone }}>
-              <Typography>{a}</Typography>
-            </TableCell>
-            <TableCell align="right" classes={{ root: classes.cellNone }}>
-              <Typography>{b}</Typography>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <Typography variant="h6">Earnings {props.sleeve.storedCycles > 50 ? "(boosted by bonus time)" : ""}</Typography>
+      <Table sx={{ display: "table", mb: 1, width: "100%", lineHeight: 0 }}>
+        <TableBody>
+          {data.map(([a, b]) => (
+            <TableRow key={getKeyFromReactElements(a, b)}>
+              <TableCell classes={{ root: classes.cellNone }}>
+                <Typography>{a}</Typography>
+              </TableCell>
+              <TableCell align="right" classes={{ root: classes.cellNone }}>
+                <Typography>{b}</Typography>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </>
   );
 }

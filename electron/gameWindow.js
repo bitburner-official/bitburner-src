@@ -1,14 +1,13 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-const { app, shell, BrowserWindow } = require("electron");
-const log = require("electron-log");
+const { app, dialog, shell, BrowserWindow } = require("electron");
 const utils = require("./utils");
 const achievements = require("./achievements");
 const menu = require("./menu");
-const api = require("./api-server");
 const path = require("path");
 const { windowTracker } = require("./windowTracker");
+const storage = require("./storage");
 
-const debug = process.argv.includes("--debug");
+const openDevtools = process.argv.includes("--dev");
 
 async function createWindow(killall) {
   const setStopProcessHandler = global.app_handlers.stopProcess;
@@ -20,12 +19,13 @@ async function createWindow(killall) {
   }
 
   const tracker = windowTracker("main");
+
   const window = new BrowserWindow({
     icon,
     show: false,
-    backgroundThrottling: false,
     backgroundColor: "#000000",
     title: "Bitburner",
+    autoHideMenuBar: storage.isMenuHideEnabled(),
     x: tracker.state.x,
     y: tracker.state.y,
     width: tracker.state.width,
@@ -33,6 +33,7 @@ async function createWindow(killall) {
     minWidth: 600,
     minHeight: 400,
     webPreferences: {
+      backgroundThrottling: false,
       nativeWindowOpen: true,
       preload: path.join(__dirname, "preload.js"),
     },
@@ -42,13 +43,13 @@ async function createWindow(killall) {
   if (tracker.state.isMaximized) window.maximize();
 
   window.removeMenu();
-  noScripts = killall ? { query: { noScripts: killall } } : {};
+  const noScripts = killall ? { query: { noScripts: killall } } : {};
   window.loadFile("index.html", noScripts);
   window.once("ready-to-show", () => {
     utils.setZoomFactor(window, utils.getZoomFactor());
   });
   window.show();
-  if (debug) window.webContents.openDevTools();
+  if (openDevtools) window.webContents.openDevTools();
 
   window.webContents.setWindowOpenHandler(({ url }) => {
     // File protocol is allowed because it will use the file protocol intercept from main.js
@@ -59,20 +60,33 @@ async function createWindow(killall) {
     return { action: "deny" };
   });
 
-  window.webContents.backgroundThrottling = false;
+  let isWindowClosing = false;
+  window.on("close", () => {
+    isWindowClosing = true;
+  });
+  window.webContents.on("will-prevent-unload", (event) => {
+    if (isWindowClosing) {
+      event.preventDefault();
+      return;
+    }
+    const choice = dialog.showMessageBoxSync(window, {
+      type: "question",
+      buttons: ["Leave", "Cancel"],
+      title: "Confirm to leave",
+      message: "Do you want to leave this site?\n\nChanges you made may not be saved.",
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (choice === 0) {
+      event.preventDefault();
+    }
+  });
 
-  achievements.enableAchievementsInterval(window);
+  achievements.enableSyncingAchievements();
   utils.attachUnresponsiveAppHandler(window);
 
-  try {
-    await api.initialize(window);
-  } catch (error) {
-    log.error(error);
-    utils.showErrorBox("Error starting http server", error);
-  }
-
   menu.refreshMenu(window);
-  setStopProcessHandler(app, window);
+  setStopProcessHandler(window);
 
   return window;
 }

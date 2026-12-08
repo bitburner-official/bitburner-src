@@ -28,26 +28,22 @@ import {
   CompanyName,
   FactionName,
   type MessageFilename,
+  PositionType,
+  OrderType,
+  BladeburnerActionType,
+  SpecialBladeburnerActionTypeForSleeve,
+  GangTaskNameEnum,
+  GangMemberUpgradeNameEnum,
+  HashUpgradeEnum,
 } from "@enums";
-import { PromptEvent } from "./ui/React/PromptManager";
-import { GetServer, DeleteServer, AddToAllServers, createUniqueRandomIp } from "./Server/AllServers";
+import { PromptEvent } from "./ui/UIEventEmitter";
+import { GetServer } from "./Server/AllServers";
 import {
-  getServerOnNetwork,
   numCycleForGrowth,
   numCycleForGrowthCorrected,
   processSingleServerGrowth,
-  safelyCreateUniqueServer,
   getWeakenEffect,
 } from "./Server/ServerHelpers";
-import {
-  getPurchasedServerUpgradeCost,
-  getPurchaseServerCost,
-  getPurchaseServerLimit,
-  getPurchaseServerMaxRam,
-  renamePurchasedServer,
-  upgradePurchasedServer,
-} from "./Server/ServerPurchases";
-import { Server } from "./Server/Server";
 import { influenceStockThroughServerGrow } from "./StockMarket/PlayerInfluencing";
 import { runScriptFromScript } from "./NetscriptWorker";
 import { killWorkerScript, killWorkerScriptByPid } from "./Netscript/killWorkerScript";
@@ -62,7 +58,6 @@ import {
   formatRam,
   formatSecurity,
   formatThreads,
-  formatNumber,
 } from "./ui/formatNumber";
 import { convertTimeMsToTimeElapsedString } from "./utils/StringHelperFunctions";
 import { roundToTwo } from "./utils/helpers/roundToTwo";
@@ -81,8 +76,9 @@ import { NetscriptCorporation } from "./NetscriptFunctions/Corporation";
 import { NetscriptFormulas } from "./NetscriptFunctions/Formulas";
 import { NetscriptStockMarket } from "./NetscriptFunctions/StockMarket";
 import { NetscriptGrafting } from "./NetscriptFunctions/Grafting";
-import { NS, RecentScript, ProcessInfo, NSEnums } from "@nsdefs";
+import type { NS, RecentScript, ProcessInfo, NSEnums, Server as NSInterfaceServer } from "@nsdefs";
 import { NetscriptSingularity } from "./NetscriptFunctions/Singularity";
+import { NetscriptCloud } from "./NetscriptFunctions/Cloud";
 
 import { dialogBoxCreate } from "./ui/React/DialogBox";
 import { SnackbarEvents } from "./ui/React/Snackbar";
@@ -97,21 +93,32 @@ import { ScriptDeath } from "./Netscript/ScriptDeath";
 import { getBitNodeMultipliers } from "./BitNode/BitNode";
 import { assert, assertArray, assertString, assertObject } from "./utils/TypeAssertion";
 import { escapeRegExp } from "lodash";
-import numeral from "numeral";
-import { clearPort, peekPort, portHandle, readPort, tryWritePort, writePort, nextPortWrite } from "./NetscriptPort";
 import { FilePath, resolveFilePath } from "./Paths/FilePath";
 import { hasScriptExtension } from "./Paths/ScriptFilePath";
 import { hasTextExtension } from "./Paths/TextFilePath";
 import { ContentFilePath } from "./Paths/ContentFile";
 import { hasContractExtension } from "./Paths/ContractFilePath";
-import { getRamCost } from "./Netscript/RamCostGenerator";
+import { getRamCost, RamCostConstants } from "./Netscript/RamCostGenerator";
 import { getEnumHelper } from "./utils/EnumHelper";
-import { setDeprecatedProperties, deprecationWarning } from "./utils/DeprecationHelper";
 import { ServerConstants } from "./Server/data/Constants";
 import { assertFunctionWithNSContext } from "./Netscript/TypeAssertion";
-import { Router } from "./ui/GameRoot";
-import { Page } from "./ui/Router";
-import { canAccessBitNodeFeature, validBitNodes } from "./BitNode/BitNodeUtils";
+import { Page, Router } from "./ui/Router";
+import { getDarknetPropertiesForDeprecationSupport, NetscriptDarknet } from "./NetscriptFunctions/Darknet";
+import { canAccessBitNodeFeature } from "./BitNode/BitNodeUtils";
+import { validBitNodes } from "./BitNode/Constants";
+import { isIPAddress } from "./Types/strings";
+import { compile } from "./NetscriptJSEvaluator";
+import { Script } from "./Script/Script";
+import { NetscriptFormat } from "./NetscriptFunctions/Format";
+import { checkDarknetServer } from "./DarkNet/effects/offlineServerHandling";
+import { DarknetServer } from "./Server/DarknetServer";
+import { FragmentTypeEnum } from "./CotMG/FragmentType";
+import { exampleDarknetServerData, ResponseCodeEnum } from "./DarkNet/Enums";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Literatures } from "./Literature/Literatures";
+import { Messages } from "./Message/MessageHelpers";
+import { deprecationWarning, setDeprecatedProperties } from "./utils/DeprecationHelper";
+import { NetscriptPort } from "./NetscriptFunctions/Port";
 
 export const enums: NSEnums = {
   CityName,
@@ -126,6 +133,16 @@ export const enums: NSEnums = {
   CompanyName,
   FactionName,
   CodingContractName,
+  PositionType,
+  OrderType,
+  BladeburnerActionType,
+  SpecialBladeburnerActionTypeForSleeve,
+  FragmentType: FragmentTypeEnum,
+  DarknetResponseCode: ResponseCodeEnum,
+  ProgramName: CompletedProgramName,
+  GangTaskName: GangTaskNameEnum,
+  GangMemberUpgradeName: GangMemberUpgradeNameEnum,
+  HacknetServerHashUpgrade: HashUpgradeEnum,
 };
 for (const val of Object.values(enums)) Object.freeze(val);
 Object.freeze(enums);
@@ -134,8 +151,10 @@ export type NSFull = Readonly<Omit<NS & INetscriptExtra, "pid" | "args" | "enums
 
 export const ns: InternalAPI<NSFull> = {
   singularity: NetscriptSingularity(),
+  format: NetscriptFormat(),
   gang: NetscriptGang(),
   go: NetscriptGo(),
+  dnet: NetscriptDarknet(),
   bladeburner: NetscriptBladeburner(),
   codingcontract: NetscriptCodingContract(),
   sleeve: NetscriptSleeve(),
@@ -147,48 +166,52 @@ export const ns: InternalAPI<NSFull> = {
   stock: NetscriptStockMarket(),
   grafting: NetscriptGrafting(),
   hacknet: NetscriptHacknet(),
-  sprintf:
-    (ctx) =>
-    (_format, ...args) => {
-      const format = helpers.string(ctx, "format", _format);
-      return sprintf(format, ...(args as unknown[]));
-    },
-  vsprintf: (ctx) => (_format, _args) => {
+  cloud: NetscriptCloud(),
+  port: NetscriptPort(),
+
+  sprintf: (ctx, _format, ...args) => {
+    const format = helpers.string(ctx, "format", _format);
+    return sprintf(format, ...args);
+  },
+  vsprintf: (ctx, _format, _args) => {
     const format = helpers.string(ctx, "format", _format);
     if (!Array.isArray(_args)) {
       throw helpers.errorMessage(ctx, `args must be an array.`);
     }
     return vsprintf(format, _args);
   },
-  scan: (ctx) => (_hostname) => {
-    const hostname = _hostname ? helpers.string(ctx, "hostname", _hostname) : ctx.workerScript.hostname;
-    const server = helpers.getServer(ctx, hostname);
+  scan: (ctx, _host, _returnOpts) => {
+    const returnOpts = helpers.hostReturnOptions(_returnOpts);
+    const [server, host] = helpers.getServer(ctx, _host);
     const out: string[] = [];
-    for (let i = 0; i < server.serversOnNetwork.length; i++) {
-      const s = getServerOnNetwork(server, i);
-      if (s === null) continue;
-      const entry = s.hostname;
+    if (!server) {
+      return out;
+    }
+    for (const neighborHostname of server.serversOnNetwork) {
+      const neighborServer = GetServer(neighborHostname);
+      if (neighborServer === null) {
+        throw helpers.errorMessage(
+          ctx,
+          `${neighborHostname} is on the network of ${server.hostname}, but we cannot find its data`,
+        );
+      }
+      if (neighborServer instanceof DarknetServer) continue;
+      const entry = helpers.returnServerID(neighborServer, returnOpts);
       if (entry === null) continue;
       out.push(entry);
     }
-    helpers.log(ctx, () => `returned ${server.serversOnNetwork.length} connections for ${server.hostname}`);
+    helpers.log(ctx, () => `returned ${out.length} connections for ${host}`);
     return out;
   },
-  hasTorRouter: () => () => Player.hasTorRouter(),
-  hack: (ctx) => (_hostname, opts?) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    return helpers.hack(ctx, hostname, false, opts);
+  hasTorRouter: () => Player.hasTorRouter(),
+  hack: (ctx, _host?, opts?) => {
+    return helpers.hack(ctx, _host, false, opts);
   },
-  hackAnalyzeThreads: (ctx) => (_hostname, _hackAmount) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
+  hackAnalyzeThreads: (ctx, _host, _hackAmount) => {
     const hackAmount = helpers.number(ctx, "hackAmount", _hackAmount);
 
     // Check argument validity
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return -1;
-    }
+    const server = helpers.getNormalServer(ctx, _host);
     if (isNaN(hackAmount)) {
       throw helpers.errorMessage(
         ctx,
@@ -210,26 +233,15 @@ export const ns: InternalAPI<NSFull> = {
 
     return hackAmount / (server.moneyAvailable * percentHacked);
   },
-  hackAnalyze: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 0;
-    }
+  hackAnalyze: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
 
     return calculatePercentMoneyHacked(server, Player);
   },
-  hackAnalyzeSecurity: (ctx) => (_threads, _hostname?) => {
+  hackAnalyzeSecurity: (ctx, _threads, _host?) => {
     let threads = helpers.number(ctx, "threads", _threads);
-    if (_hostname) {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const server = helpers.getServer(ctx, hostname);
-      if (!(server instanceof Server)) {
-        helpers.log(ctx, () => "Cannot be executed on this server.");
-        return 0;
-      }
+    if (_host) {
+      const server = helpers.getNormalServer(ctx, _host);
 
       const percentHacked = calculatePercentMoneyHacked(server, Player);
 
@@ -241,41 +253,27 @@ export const ns: InternalAPI<NSFull> = {
 
     return ServerConstants.ServerFortifyAmount * threads;
   },
-  hackAnalyzeChance: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 0;
-    }
+  hackAnalyzeChance: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
 
     return calculateHackingChance(server, Player);
   },
-  sleep:
-    (ctx) =>
-    (_time = 0) => {
-      const time = helpers.number(ctx, "time", _time);
-      helpers.log(ctx, () => `Sleeping for ${convertTimeMsToTimeElapsedString(time, true)}.`);
-      return helpers.netscriptDelay(ctx, time).then(function () {
-        return Promise.resolve(true);
-      });
-    },
-  asleep:
-    (ctx) =>
-    (_time = 0) => {
-      const time = helpers.number(ctx, "time", _time);
-      helpers.log(ctx, () => `Sleeping for ${convertTimeMsToTimeElapsedString(time, true)}.`);
-      return new Promise((resolve) => setTimeout(() => resolve(true), time));
-    },
-  grow: (ctx) => (_hostname, opts?) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
+  sleep: (ctx, _time = 0) => {
+    const time = helpers.number(ctx, "time", _time);
+    helpers.log(ctx, () => `Sleeping for ${convertTimeMsToTimeElapsedString(time, true)}.`);
+    return helpers.netscriptDelay(ctx, time).then(function () {
+      return Promise.resolve(true);
+    });
+  },
+  asleep: (ctx, _time = 0) => {
+    const time = helpers.number(ctx, "time", _time);
+    helpers.log(ctx, () => `Sleeping for ${convertTimeMsToTimeElapsedString(time, true)}.`);
+    return new Promise((resolve) => setTimeout(() => resolve(true), time));
+  },
+  grow: (ctx, _host, opts?) => {
     const { threads, stock, additionalMsec } = helpers.validateHGWOptions(ctx, opts);
 
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      throw helpers.errorMessage(ctx, "Cannot be executed on this server.");
-    }
+    const server = helpers.getNormalServer(ctx, _host);
 
     // No root access or skill level too low
     const canHack = netscriptCanGrow(server);
@@ -293,12 +291,12 @@ export const ns: InternalAPI<NSFull> = {
         )} (t=${formatThreads(threads)}).`,
     );
     return helpers.netscriptDelay(ctx, growTime * 1000).then(function () {
-      const host = GetServer(ctx.workerScript.hostname);
-      if (host === null) {
+      const scripthost = GetServer(ctx.workerScript.hostname);
+      if (scripthost === null) {
         throw helpers.errorMessage(ctx, `Cannot find host of WorkerScript. Hostname: ${ctx.workerScript.hostname}.`);
       }
       const moneyBefore = server.moneyAvailable;
-      const growth = processSingleServerGrowth(server, threads, host.cpuCores);
+      const growth = processSingleServerGrowth(server, threads, scripthost.cpuCores);
       const moneyAfter = server.moneyAvailable;
       ctx.workerScript.scriptRef.recordGrow(server.hostname, threads);
       const expGain = calculateHackingExpGain(server, Player) * threads;
@@ -317,61 +315,37 @@ export const ns: InternalAPI<NSFull> = {
       return Promise.resolve(server.moneyMax === 0 ? 0 : growth);
     });
   },
-  growthAnalyze:
-    (ctx) =>
-    (_host, _multiplier, _cores = 1) => {
-      const host = helpers.string(ctx, "hostname", _host);
-      const mult = helpers.number(ctx, "multiplier", _multiplier);
+  growthAnalyze: (ctx, _host, _multiplier, _cores = 1) => {
+    const mult = helpers.number(ctx, "multiplier", _multiplier);
+    const cores = helpers.positiveInteger(ctx, "cores", _cores);
+
+    // Check argument validity
+    const server = helpers.getNormalServer(ctx, _host);
+    if (!Number.isFinite(mult) || mult < 1) {
+      throw helpers.errorMessage(ctx, `Invalid argument: multiplier must be finite and >= 1, is ${mult}.`);
+    }
+
+    return numCycleForGrowth(server, mult, cores);
+  },
+  growthAnalyzeSecurity: (ctx, _threads, _host?, _cores = 1) => {
+    let threads = helpers.number(ctx, "threads", _threads);
+    if (_host) {
       const cores = helpers.number(ctx, "cores", _cores);
+      const server = helpers.getNormalServer(ctx, _host);
 
-      // Check argument validity
-      const server = helpers.getServer(ctx, host);
-      if (!(server instanceof Server)) {
-        // Todo 2.3: Make this throw instead of returning 0?
-        helpers.log(ctx, () => `${host} is not a hackable server. Returning 0.`);
-        return 0;
-      }
-      if (mult < 1 || !isFinite(mult)) {
-        throw helpers.errorMessage(ctx, `Invalid argument: multiplier must be finite and >= 1, is ${mult}.`);
-      }
-      // TODO 2.3: Add assertion function for positive integer, there are a lot of places everywhere that can use this
-      if (!Number.isInteger(cores) || cores < 1) {
-        throw helpers.errorMessage(ctx, `Cores should be a positive integer. Cores provided: ${cores}`);
-      }
+      const maxThreadsNeeded = Math.ceil(
+        numCycleForGrowthCorrected(server, server.moneyMax, server.moneyAvailable, cores),
+      );
 
-      return numCycleForGrowth(server, mult, cores);
-    },
-  growthAnalyzeSecurity:
-    (ctx) =>
-    (_threads, _hostname?, _cores = 1) => {
-      let threads = helpers.number(ctx, "threads", _threads);
-      if (_hostname) {
-        const cores = helpers.number(ctx, "cores", _cores);
-        const hostname = helpers.string(ctx, "hostname", _hostname);
-        const server = helpers.getServer(ctx, hostname);
+      threads = Math.min(threads, maxThreadsNeeded);
+    }
 
-        if (!(server instanceof Server)) {
-          helpers.log(ctx, () => "Cannot be executed on this server.");
-          return 0;
-        }
-
-        const maxThreadsNeeded = Math.ceil(
-          numCycleForGrowthCorrected(server, server.moneyMax, server.moneyAvailable, cores),
-        );
-
-        threads = Math.min(threads, maxThreadsNeeded);
-      }
-
-      return 2 * ServerConstants.ServerFortifyAmount * threads;
-    },
-  weaken: (ctx) => async (_hostname, opts?) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
+    return 2 * ServerConstants.ServerFortifyAmount * threads;
+  },
+  weaken: async (ctx, _host?, opts?) => {
     const { threads, additionalMsec } = helpers.validateHGWOptions(ctx, opts);
 
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      throw helpers.errorMessage(ctx, "Cannot be executed on this server.");
-    }
+    const server = helpers.getNormalServer(ctx, _host);
 
     // No root access or skill level too low
     const canHack = netscriptCanWeaken(server);
@@ -389,11 +363,11 @@ export const ns: InternalAPI<NSFull> = {
         )} (t=${formatThreads(threads)})`,
     );
     return helpers.netscriptDelay(ctx, weakenTime * 1000).then(function () {
-      const host = GetServer(ctx.workerScript.hostname);
-      if (host === null) {
+      const scripthost = GetServer(ctx.workerScript.hostname);
+      if (scripthost === null) {
         throw helpers.errorMessage(ctx, `Cannot find host of WorkerScript. Hostname: ${ctx.workerScript.hostname}.`);
       }
-      const weakenAmt = getWeakenEffect(threads, host.cpuCores);
+      const weakenAmt = getWeakenEffect(threads, scripthost.cpuCores);
       const securityBeforeWeaken = server.hackDifficulty;
       server.weaken(weakenAmt);
       const securityAfterWeaken = server.hackDifficulty;
@@ -413,96 +387,79 @@ export const ns: InternalAPI<NSFull> = {
       return Promise.resolve(securityReduction);
     });
   },
-  weakenAnalyze:
-    (ctx) =>
-    (_threads, _cores = 1) => {
-      const threads = helpers.number(ctx, "threads", _threads);
-      const cores = helpers.number(ctx, "cores", _cores);
-      return getWeakenEffect(threads, cores);
-    },
-  share: (ctx) => () => {
+  weakenAnalyze: (ctx, _threads, _cores = 1) => {
+    const threads = helpers.number(ctx, "threads", _threads);
+    const cores = helpers.number(ctx, "cores", _cores);
+    return getWeakenEffect(threads, cores);
+  },
+  share: (ctx) => {
     const threads = ctx.workerScript.scriptRef.threads;
     const hostname = ctx.workerScript.hostname;
     helpers.log(ctx, () => `Sharing ${threads} threads on ${hostname}.`);
-    const end = startSharing(threads, helpers.getServer(ctx, hostname).cpuCores);
+    const end = startSharing(threads, ctx.workerScript.getServer().cpuCores);
     return helpers.netscriptDelay(ctx, ShareBonusTime).finally(function () {
       helpers.log(ctx, () => `Finished sharing ${threads} threads on ${hostname}.`);
       end();
     });
   },
-  getSharePower: () => () => {
+  getSharePower: () => {
     return calculateCurrentShareBonus();
   },
-  print:
-    (ctx) =>
-    (...args) => {
-      if (args.length === 0) {
-        throw helpers.errorMessage(ctx, "Takes at least 1 argument.");
+  print: (ctx, ...args) => {
+    if (args.length === 0) {
+      throw helpers.errorMessage(ctx, "Takes at least 1 argument.");
+    }
+    ctx.workerScript.print(helpers.argsToString(args));
+  },
+  printf: (ctx, _format, ...args) => {
+    const format = helpers.string(ctx, "format", _format);
+    if (typeof format !== "string") {
+      throw helpers.errorMessage(ctx, "First argument must be string for the format.");
+    }
+    ctx.workerScript.print(vsprintf(format, args));
+  },
+  tprint: (ctx, ...args) => {
+    if (args.length === 0) {
+      throw helpers.errorMessage(ctx, "Takes at least 1 argument.");
+    }
+    const str = helpers.argsToString(args);
+    const color = helpers.getTextColor(str);
+    switch (color) {
+      case "error":
+      case "success":
+      case "warn":
+      case "info": {
+        Terminal[color](`${ctx.workerScript.name}: ${str}`);
+        break;
       }
-      ctx.workerScript.print(helpers.argsToString(args));
-    },
-  printf:
-    (ctx) =>
-    (_format, ...args) => {
-      const format = helpers.string(ctx, "format", _format);
-      if (typeof format !== "string") {
-        throw helpers.errorMessage(ctx, "First argument must be string for the format.");
+      case "primary": {
+        Terminal.print(`${ctx.workerScript.name}: ${str}`);
+        break;
       }
-      ctx.workerScript.print(vsprintf(format, args));
-    },
-  tprint:
-    (ctx) =>
-    (...args) => {
-      if (args.length === 0) {
-        throw helpers.errorMessage(ctx, "Takes at least 1 argument.");
+    }
+  },
+  tprintf: (ctx, _format, ...args) => {
+    const format = helpers.string(ctx, "format", _format);
+    const str = vsprintf(format, args);
+    const color = helpers.getTextColor(str);
+    switch (color) {
+      case "error":
+      case "success":
+      case "warn":
+      case "info": {
+        Terminal[color](`${str}`);
+        break;
       }
-      const str = helpers.argsToString(args);
-      if (str.startsWith("ERROR") || str.startsWith("FAIL")) {
-        Terminal.error(`${ctx.workerScript.name}: ${str}`);
-        return;
+      case "primary": {
+        Terminal.print(`${str}`);
+        break;
       }
-      if (str.startsWith("SUCCESS")) {
-        Terminal.success(`${ctx.workerScript.name}: ${str}`);
-        return;
-      }
-      if (str.startsWith("WARN")) {
-        Terminal.warn(`${ctx.workerScript.name}: ${str}`);
-        return;
-      }
-      if (str.startsWith("INFO")) {
-        Terminal.info(`${ctx.workerScript.name}: ${str}`);
-        return;
-      }
-      Terminal.print(`${ctx.workerScript.name}: ${str}`);
-    },
-  tprintf:
-    (ctx) =>
-    (_format, ...args) => {
-      const format = helpers.string(ctx, "format", _format);
-      const str = vsprintf(format, args);
-
-      if (str.startsWith("ERROR") || str.startsWith("FAIL")) {
-        Terminal.error(`${str}`);
-        return;
-      }
-      if (str.startsWith("SUCCESS")) {
-        Terminal.success(`${str}`);
-        return;
-      }
-      if (str.startsWith("WARN")) {
-        Terminal.warn(`${str}`);
-        return;
-      }
-      if (str.startsWith("INFO")) {
-        Terminal.info(`${str}`);
-        return;
-      }
-      Terminal.print(`${str}`);
-    },
-  clearLog: (ctx) => () => {
+    }
+  },
+  clearLog: (ctx) => {
     ctx.workerScript.scriptRef.clearLog();
   },
-  disableLog: (ctx) => (_fn) => {
+  disableLog: (ctx, _fn) => {
     const fn = helpers.string(ctx, "fn", _fn);
     if (possibleLogs[fn] === undefined) {
       throw helpers.errorMessage(ctx, `Invalid argument: ${fn}.`);
@@ -518,7 +475,7 @@ export const ns: InternalAPI<NSFull> = {
       }
     }
   },
-  enableLog: (ctx) => (_fn) => {
+  enableLog: (ctx, _fn) => {
     const fn = helpers.string(ctx, "fn", _fn);
     if (possibleLogs[fn] === undefined) {
       throw helpers.errorMessage(ctx, `Invalid argument: ${fn}.`);
@@ -538,86 +495,46 @@ export const ns: InternalAPI<NSFull> = {
       helpers.log(ctx, () => `Enabled logging for ${fn}`);
     }
   },
-  isLogEnabled: (ctx) => (_fn) => {
+  isLogEnabled: (ctx, _fn) => {
     const fn = helpers.string(ctx, "fn", _fn);
     if (possibleLogs[fn] === undefined) {
       throw helpers.errorMessage(ctx, `Invalid argument: ${fn}.`);
     }
     return ctx.workerScript.shouldLog(fn);
   },
-  getScriptLogs:
-    (ctx) =>
-    (scriptID, hostname, ...scriptArgs) => {
-      const ident = helpers.scriptIdentifier(ctx, scriptID, hostname, scriptArgs);
-      const runningScriptObj = helpers.getRunningScript(ctx, ident);
-      if (runningScriptObj == null) {
-        helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
-        return [] as string[];
-      }
-
-      return runningScriptObj.logs.map((x) => String(x));
-    },
-  tail:
-    (ctx) =>
-    (scriptID, hostname, ...scriptArgs) => {
-      deprecationWarning("ns.tail", "Use ns.ui.openTail instead.");
-      ns.ui.openTail(ctx)(scriptID, hostname, ...scriptArgs);
-    },
-  moveTail:
-    (ctx) =>
-    (_x, _y, _pid = ctx.workerScript.scriptRef.pid) => {
-      deprecationWarning("ns.moveTail", "Use ns.ui.moveTail instead.");
-      ns.ui.moveTail(ctx)(_x, _y, _pid);
-    },
-  resizeTail:
-    (ctx) =>
-    (_w, _h, _pid = ctx.workerScript.scriptRef.pid) => {
-      deprecationWarning("ns.resizeTail", "Use ns.ui.resizeTail instead.");
-      ns.ui.resizeTail(ctx)(_w, _h, _pid);
-    },
-  closeTail:
-    (ctx) =>
-    (_pid = ctx.workerScript.scriptRef.pid) => {
-      deprecationWarning("ns.closeTail", "Use ns.ui.closeTail instead.");
-      ns.ui.closeTail(ctx)(_pid);
-    },
-  setTitle:
-    (ctx) =>
-    (title, _pid = ctx.workerScript.scriptRef.pid) => {
-      deprecationWarning("ns.setTitle", "Use ns.ui.setTailTitle instead.");
-      ns.ui.setTailTitle(ctx)(title, _pid);
-    },
-  nuke: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
+  getScriptLogs: (ctx, scriptID, host, ...scriptArgs) => {
+    const ident = helpers.scriptIdentifier(ctx, scriptID, host, scriptArgs);
+    const runningScriptObj = helpers.getRunningScript(ctx, ident);
+    if (runningScriptObj == null) {
+      helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
+      return [] as string[];
     }
+
+    return runningScriptObj.logs.map((x) => String(x));
+  },
+  nuke: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (server.hasAdminRights) {
       helpers.log(ctx, () => `Already have root access to '${server.hostname}'.`);
       return true;
     }
     if (!Player.hasProgram(CompletedProgramName.nuke)) {
-      throw helpers.errorMessage(ctx, "You do not have the NUKE.exe virus!");
+      helpers.log(ctx, () => "You do not have the NUKE.exe virus!");
+      return false;
     }
     if (server.openPortCount < server.numOpenPortsRequired) {
-      throw helpers.errorMessage(ctx, "Not enough ports opened to use NUKE.exe virus.");
+      helpers.log(ctx, () => "Not enough ports opened to use NUKE.exe virus.");
+      return false;
     }
     server.hasAdminRights = true;
     helpers.log(ctx, () => `Executed NUKE.exe virus on '${server.hostname}' to gain root access.`);
     return true;
   },
-  brutessh: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
-    }
+  brutessh: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (!Player.hasProgram(CompletedProgramName.bruteSsh)) {
-      throw helpers.errorMessage(ctx, "You do not have the BruteSSH.exe program!");
+      helpers.log(ctx, () => "You do not have the BruteSSH.exe program!");
+      return false;
     }
     if (!server.sshPortOpen) {
       helpers.log(ctx, () => `Executed BruteSSH.exe on '${server.hostname}' to open SSH port (22).`);
@@ -628,15 +545,11 @@ export const ns: InternalAPI<NSFull> = {
     }
     return true;
   },
-  ftpcrack: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
-    }
+  ftpcrack: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (!Player.hasProgram(CompletedProgramName.ftpCrack)) {
-      throw helpers.errorMessage(ctx, "You do not have the FTPCrack.exe program!");
+      helpers.log(ctx, () => "You do not have the FTPCrack.exe program!");
+      return false;
     }
     if (!server.ftpPortOpen) {
       helpers.log(ctx, () => `Executed FTPCrack.exe on '${server.hostname}' to open FTP port (21).`);
@@ -647,15 +560,11 @@ export const ns: InternalAPI<NSFull> = {
     }
     return true;
   },
-  relaysmtp: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
-    }
+  relaysmtp: (ctx, _host) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (!Player.hasProgram(CompletedProgramName.relaySmtp)) {
-      throw helpers.errorMessage(ctx, "You do not have the relaySMTP.exe program!");
+      helpers.log(ctx, () => "You do not have the relaySMTP.exe program!");
+      return false;
     }
     if (!server.smtpPortOpen) {
       helpers.log(ctx, () => `Executed relaySMTP.exe on '${server.hostname}' to open SMTP port (25).`);
@@ -666,15 +575,11 @@ export const ns: InternalAPI<NSFull> = {
     }
     return true;
   },
-  httpworm: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
-    }
+  httpworm: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (!Player.hasProgram(CompletedProgramName.httpWorm)) {
-      throw helpers.errorMessage(ctx, "You do not have the HTTPWorm.exe program!");
+      helpers.log(ctx, () => "You do not have the HTTPWorm.exe program!");
+      return false;
     }
     if (!server.httpPortOpen) {
       helpers.log(ctx, () => `Executed HTTPWorm.exe on '${server.hostname}' to open HTTP port (80).`);
@@ -685,15 +590,11 @@ export const ns: InternalAPI<NSFull> = {
     }
     return true;
   },
-  sqlinject: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return false;
-    }
+  sqlinject: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (!Player.hasProgram(CompletedProgramName.sqlInject)) {
-      throw helpers.errorMessage(ctx, "You do not have the SQLInject.exe program!");
+      helpers.log(ctx, () => "You do not have the SQLInject.exe program!");
+      return false;
     }
     if (!server.sqlPortOpen) {
       helpers.log(ctx, () => `Executed SQLInject.exe on '${server.hostname}' to open SQL port (1433).`);
@@ -704,149 +605,155 @@ export const ns: InternalAPI<NSFull> = {
     }
     return true;
   },
-  run:
-    (ctx) =>
-    (_scriptname, _thread_or_opt = 1, ..._args) => {
-      const path = helpers.scriptPath(ctx, "scriptname", _scriptname);
-      const runOpts = helpers.runOptions(ctx, _thread_or_opt);
-      const args = helpers.scriptArgs(ctx, _args);
-      const scriptServer = ctx.workerScript.getServer();
+  run: (ctx, _scriptname, _thread_or_opt = 1, ..._args) => {
+    const path = helpers.scriptPath(ctx, "scriptname", _scriptname, true);
+    const runOpts = helpers.runOptions(ctx, _thread_or_opt);
+    const args = helpers.scriptArgs(ctx, _args);
+    const scriptServer = ctx.workerScript.getServer();
 
-      return runScriptFromScript("run", scriptServer, path, args, ctx.workerScript, runOpts);
-    },
-  exec:
-    (ctx) =>
-    (_scriptname, _hostname, _thread_or_opt = 1, ..._args) => {
-      const path = helpers.scriptPath(ctx, "scriptname", _scriptname);
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const runOpts = helpers.runOptions(ctx, _thread_or_opt);
-      const args = helpers.scriptArgs(ctx, _args);
-      const server = helpers.getServer(ctx, hostname);
-      return runScriptFromScript("exec", server, path, args, ctx.workerScript, runOpts);
-    },
-  spawn:
-    (ctx) =>
-    (_scriptname, _thread_or_opt = 1, ..._args) => {
-      const path = helpers.scriptPath(ctx, "scriptname", _scriptname);
-      const runOpts = helpers.spawnOptions(ctx, _thread_or_opt);
-      const args = helpers.scriptArgs(ctx, _args);
-      const spawnCb = () => {
-        if (Router.page() === Page.BitVerse) {
-          helpers.log(ctx, () => `Script execution is canceled because you are in Bitverse.`);
-          return;
-        }
-        const scriptServer = GetServer(ctx.workerScript.hostname);
-        if (scriptServer == null) {
-          throw helpers.errorMessage(ctx, `Cannot find server ${ctx.workerScript.hostname}`);
-        }
-
-        return runScriptFromScript("spawn", scriptServer, path, args, ctx.workerScript, runOpts);
-      };
-
-      if (runOpts.spawnDelay !== 0) {
-        setTimeout(spawnCb, runOpts.spawnDelay);
-        helpers.log(ctx, () => `Will execute '${path}' in ${runOpts.spawnDelay} milliseconds`);
+    return runScriptFromScript("run", scriptServer, path, args, ctx.workerScript, runOpts);
+  },
+  exec: (ctx, _scriptname, _host, _thread_or_opt = 1, ..._args) => {
+    const path = helpers.scriptPath(ctx, "scriptname", _scriptname, true);
+    const host = helpers.string(ctx, "host", _host);
+    const runOpts = helpers.runOptions(ctx, _thread_or_opt);
+    const args = helpers.scriptArgs(ctx, _args);
+    const serverCheck = checkDarknetServer(ctx, host, {
+      allowNonDarknet: true,
+      requireAdminRights: true,
+      requireSession: true,
+      requireDirectConnection: true,
+      backdoorBypasses: true,
+    });
+    if (!serverCheck.success) {
+      return 0;
+    }
+    return runScriptFromScript("exec", serverCheck.server, path, args, ctx.workerScript, runOpts);
+  },
+  spawn: (ctx, _scriptname, _thread_or_opt = 1, ..._args) => {
+    const path = helpers.scriptPath(ctx, "scriptname", _scriptname, true);
+    const runOpts = helpers.spawnOptions(ctx, _thread_or_opt);
+    const args = helpers.scriptArgs(ctx, _args);
+    const spawnCb = () => {
+      if (Router.page() === Page.BitVerse) {
+        helpers.log(ctx, () => `Script execution is canceled because you are in Bitverse.`);
+        return;
+      }
+      const scriptServer = GetServer(ctx.workerScript.hostname);
+      if (scriptServer == null) {
+        throw helpers.errorMessage(ctx, `Cannot find server ${ctx.workerScript.hostname}`);
       }
 
-      helpers.log(ctx, () => "About to exit...");
-      const killed = killWorkerScript(ctx.workerScript);
+      return runScriptFromScript("spawn", scriptServer, path, args, ctx.workerScript, runOpts);
+    };
 
-      if (runOpts.spawnDelay === 0) {
-        helpers.log(ctx, () => `Executing '${path}' immediately`);
-        spawnCb();
-      }
+    if (runOpts.spawnDelay !== 0) {
+      setTimeout(spawnCb, runOpts.spawnDelay);
+      helpers.log(ctx, () => `Will execute '${path}' in ${runOpts.spawnDelay} milliseconds`);
+    }
 
-      if (killed) {
-        // This prevents error messages about statements after the spawn()
-        // trying to be executed when the script is dead.
-        throw new ScriptDeath(ctx.workerScript);
-      }
-    },
-  self: (ctx) => () => {
+    helpers.log(ctx, () => "About to exit...");
+    killWorkerScript(ctx.workerScript);
+
+    if (runOpts.spawnDelay === 0) {
+      helpers.log(ctx, () => `Executing '${path}' immediately`);
+      spawnCb();
+    }
+    // This prevents error messages about statements after the spawn()
+    // trying to be executed when the script is dead.
+    throw new ScriptDeath(ctx.workerScript);
+  },
+  self: (ctx) => {
     const runningScript = helpers.getRunningScript(ctx, ctx.workerScript.pid);
     if (runningScript == null) throw helpers.errorMessage(ctx, "Cannot find running script. This is a bug.");
     return helpers.createPublicRunningScript(runningScript, ctx.workerScript);
   },
-  kill:
-    (ctx) =>
-    (scriptID, hostname = ctx.workerScript.hostname, ...scriptArgs) => {
-      const ident = helpers.scriptIdentifier(ctx, scriptID, hostname, scriptArgs);
-      let res;
-      const killByPid = typeof ident === "number";
-      if (killByPid) {
-        // Kill by pid
-        res = killWorkerScriptByPid(ident, ctx.workerScript);
-      } else {
-        // Kill by filename/hostname
-        if (scriptID === undefined) {
-          throw helpers.errorMessage(ctx, "Usage: kill(scriptname, server, [arg1], [arg2]...)");
-        }
-
-        const byPid = helpers.getRunningScriptsByArgs(ctx, ident.scriptname, ident.hostname, ident.args);
-        if (byPid === null) {
-          helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
-          return false;
-        }
-
-        res = true;
-        for (const pid of byPid.keys()) {
-          res &&= killWorkerScriptByPid(pid, ctx.workerScript);
-        }
+  kill: (ctx, scriptID, _host?, ...scriptArgs) => {
+    const ident = helpers.scriptIdentifier(ctx, scriptID, _host, scriptArgs);
+    let res;
+    const killByPid = typeof ident === "number";
+    if (killByPid) {
+      // Kill by pid
+      res = killWorkerScriptByPid(ident, ctx.workerScript);
+    } else {
+      // Kill by filename/host
+      if (scriptID === undefined) {
+        throw helpers.errorMessage(ctx, "Usage: kill(scriptname, server, [arg1], [arg2]...)");
       }
 
-      if (res) {
-        if (killByPid) {
-          helpers.log(ctx, () => `Killing script with PID ${ident}`);
-        } else {
-          helpers.log(ctx, () => `Killing '${scriptID}' on '${hostname}' with args: ${arrayToString(scriptArgs)}.`);
-        }
-        return true;
-      } else {
-        if (killByPid) {
-          helpers.log(ctx, () => `No script with PID ${ident}`);
-        } else {
-          helpers.log(
-            ctx,
-            () => `Internal error killing '${scriptID}' on '${hostname}' with args: ${arrayToString(scriptArgs)}`,
-          );
-        }
+      const byPid = helpers.getRunningScriptsByArgs(ctx, ident.scriptname, ident.host, ident.args);
+      if (byPid === null) {
+        helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
         return false;
       }
-    },
-  killall:
-    (ctx) =>
-    (_hostname = ctx.workerScript.hostname, _safetyGuard = true) => {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const safetyGuard = !!_safetyGuard;
-      const server = helpers.getServer(ctx, hostname);
 
-      let scriptsKilled = 0;
-
-      for (const byPid of server.runningScriptMap.values()) {
-        for (const pid of byPid.keys()) {
-          if (safetyGuard && pid == ctx.workerScript.pid) continue;
-          killWorkerScriptByPid(pid, ctx.workerScript);
-          ++scriptsKilled;
-        }
+      res = true;
+      for (const pid of byPid.keys()) {
+        res &&= killWorkerScriptByPid(pid, ctx.workerScript);
       }
-      helpers.log(ctx, () => `Killing all scripts on '${server.hostname}'.`);
+    }
 
-      return scriptsKilled > 0;
-    },
-  exit: (ctx) => () => {
+    if (res) {
+      if (killByPid) {
+        helpers.log(ctx, () => `Killing script with PID ${ident}`);
+      } else {
+        helpers.log(ctx, () => `Killing '${scriptID}' on '${ident.host}' with args: ${arrayToString(scriptArgs)}.`);
+      }
+      return true;
+    } else {
+      if (killByPid) {
+        helpers.log(ctx, () => `No script with PID ${ident}`);
+      } else {
+        helpers.log(
+          ctx,
+          () => `Internal error killing '${scriptID}' on '${ident.host}' with args: ${arrayToString(scriptArgs)}`,
+        );
+      }
+      return false;
+    }
+  },
+  killall: (ctx, _host?, _safetyGuard = true) => {
+    const safetyGuard = !!_safetyGuard;
+    const [server, host] = helpers.getServer(ctx, _host);
+    if (!server) return false;
+    let scriptsKilled = 0;
+
+    for (const byPid of server.runningScriptMap.values()) {
+      for (const pid of byPid.keys()) {
+        if (safetyGuard && pid == ctx.workerScript.pid) continue;
+        killWorkerScriptByPid(pid, ctx.workerScript);
+        ++scriptsKilled;
+      }
+    }
+    helpers.log(ctx, () => `Killing all scripts on '${host}'.`);
+
+    return scriptsKilled > 0;
+  },
+  exit: (ctx) => {
     helpers.log(ctx, () => "Exiting...");
     killWorkerScript(ctx.workerScript);
     throw new ScriptDeath(ctx.workerScript);
   },
-  scp: (ctx) => (_files, _destination, _source) => {
+  scp: (ctx, _files, _destination, _source) => {
     const destination = helpers.string(ctx, "destination", _destination);
     const source = helpers.string(ctx, "source", _source ?? ctx.workerScript.hostname);
-    const destServer = helpers.getServer(ctx, destination);
-    const sourceServer = helpers.getServer(ctx, source);
+    const destinationCheck = checkDarknetServer(ctx, destination, {
+      allowNonDarknet: true,
+      requireAdminRights: true,
+      requireSession: true,
+    });
+    if (!destinationCheck.success) {
+      return false;
+    }
+    const destServer = destinationCheck.server;
+    const [sourceServer] = helpers.getServer(ctx, source);
+    if (!sourceServer) {
+      return false;
+    }
     const files = Array.isArray(_files) ? _files : [_files];
-    const lits: FilePath[] = [];
+    const litFiles: FilePath[] = [];
     const contentFiles: ContentFilePath[] = [];
-    //First loop through filenames to find all errors before moving anything.
+    // First loop through filenames to find all errors before moving anything.
     for (const file of files) {
       const path = helpers.filePath(ctx, "files", file);
       if (hasScriptExtension(path) || hasTextExtension(path)) {
@@ -854,9 +761,12 @@ export const ns: InternalAPI<NSFull> = {
         continue;
       }
       if (!path.endsWith(".lit")) {
-        throw helpers.errorMessage(ctx, "Only works for scripts, .lit and .txt files.");
+        throw helpers.errorMessage(
+          ctx,
+          `Cannot transfer ${path}: scp only can be used with script, text, and .lit files`,
+        );
       }
-      lits.push(path);
+      litFiles.push(path);
     }
 
     let noFailures = true;
@@ -877,7 +787,7 @@ export const ns: InternalAPI<NSFull> = {
     }
 
     // --- Literature Files ---
-    for (const litFilePath of lits) {
+    for (const litFilePath of litFiles) {
       const sourceMessage = sourceServer.messages.find((message) => message === litFilePath);
       if (!sourceMessage) {
         helpers.log(ctx, () => `File '${litFilePath}' does not exist.`);
@@ -898,13 +808,16 @@ export const ns: InternalAPI<NSFull> = {
     }
     return noFailures;
   },
-  ls: (ctx) => (_hostname, _substring) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
+  ls: (ctx, _host, _substring) => {
+    const [server] = helpers.getServer(ctx, _host);
     const substring = helpers.string(ctx, "substring", _substring ?? "");
-    const server = helpers.getServer(ctx, hostname);
+    if (!server) {
+      return [];
+    }
 
     const allFilenames = [
       ...server.contracts.map((contract) => contract.fn),
+      ...(server instanceof DarknetServer ? server.caches : []),
       ...server.messages,
       ...server.programs,
       ...server.scripts.keys(),
@@ -914,43 +827,45 @@ export const ns: InternalAPI<NSFull> = {
     if (!substring) return allFilenames.sort();
     return allFilenames.filter((filename) => ("/" + filename).includes(substring)).sort();
   },
-  getRecentScripts: () => (): RecentScript[] => {
+  getRecentScripts: (): RecentScript[] => {
     return recentScripts.map((rs) => ({
       timeOfDeath: rs.timeOfDeath,
       ...helpers.createPublicRunningScript(rs.runningScript),
     }));
   },
-  ps:
-    (ctx) =>
-    (_hostname = ctx.workerScript.hostname) => {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const server = helpers.getServer(ctx, hostname);
-      const processes: ProcessInfo[] = [];
-      for (const byPid of server.runningScriptMap.values()) {
-        for (const script of byPid.values()) {
-          processes.push({
-            filename: script.filename,
-            threads: script.threads,
-            args: script.args.slice(),
-            pid: script.pid,
-            temporary: script.temporary,
-          });
-        }
+  ps: (ctx, _host?) => {
+    const [server] = helpers.getServer(ctx, _host);
+    const processes: ProcessInfo[] = [];
+    if (!server) return processes;
+    for (const byPid of server.runningScriptMap.values()) {
+      for (const script of byPid.values()) {
+        processes.push({
+          filename: script.filename,
+          threads: script.threads,
+          args: script.args.slice(),
+          pid: script.pid,
+          temporary: script.temporary,
+        });
       }
-      return processes;
-    },
-  hasRootAccess: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
+    }
+    return processes;
+  },
+  hasRootAccess: (ctx, _host?) => {
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return false;
     return server.hasAdminRights;
   },
-  getHostname: (ctx) => () => ctx.workerScript.hostname,
-  getHackingLevel: (ctx) => () => {
+  getHostname: (ctx) => ctx.workerScript.hostname,
+  getIP: (ctx) => {
+    const server = ctx.workerScript.getServer();
+    return server.ip;
+  },
+  getHackingLevel: (ctx) => {
     Player.updateSkillLevels();
     helpers.log(ctx, () => `returned ${Player.skills.hacking}`);
     return Player.skills.hacking;
   },
-  getHackingMultipliers: () => () => {
+  getHackingMultipliers: () => {
     return {
       chance: Player.mults.hacking_chance,
       speed: Player.mults.hacking_speed,
@@ -958,7 +873,7 @@ export const ns: InternalAPI<NSFull> = {
       growth: Player.mults.hacking_grow,
     };
   },
-  getHacknetMultipliers: () => () => {
+  getHacknetMultipliers: () => {
     return {
       production: Player.mults.hacknet_node_money,
       purchaseCost: Player.mults.hacknet_node_purchase_cost,
@@ -967,28 +882,39 @@ export const ns: InternalAPI<NSFull> = {
       levelCost: Player.mults.hacknet_node_level_cost,
     };
   },
-  getBitNodeMultipliers:
-    (ctx) =>
-    (_n = Player.bitNodeN, _lvl = Player.activeSourceFileLvl(Player.bitNodeN) + 1) => {
-      if (!canAccessBitNodeFeature(5)) {
-        throw helpers.errorMessage(ctx, "Requires Source-File 5 to run.");
-      }
-      // TODO v3.0: check n and lvl with helpers.number() and Number.isInteger().
-      const n = Math.round(helpers.number(ctx, "n", _n));
-      const lvl = Math.round(helpers.number(ctx, "lvl", _lvl));
-      if (!validBitNodes.includes(n)) {
-        throw new Error(`Invalid BitNode: ${n}.`);
-      }
-      if (lvl < 1) {
-        throw new Error("SF level must be greater than or equal to 1.");
-      }
+  getBitNodeMultipliers: (ctx, _n = Player.bitNodeN, _lvl = Player.activeSourceFileLvl(Player.bitNodeN) + 1) => {
+    if (!canAccessBitNodeFeature(5)) {
+      throw helpers.errorMessage(ctx, "Requires Source-File 5 to run.");
+    }
+    const n = helpers.positiveInteger(ctx, "n", _n);
+    const lvl = helpers.positiveInteger(ctx, "lvl", _lvl);
+    if (!validBitNodes.includes(n)) {
+      throw new Error(`Invalid BitNode: ${n}.`);
+    }
 
-      return Object.assign({}, getBitNodeMultipliers(n, lvl));
-    },
-  getServer: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname ?? ctx.workerScript.hostname);
-    const server = helpers.getServer(ctx, hostname);
-    return {
+    return Object.assign({}, getBitNodeMultipliers(n, lvl));
+  },
+  getServer: (ctx, _host?) => {
+    const [server, host] = helpers.getServer(ctx, _host);
+    if (!server) {
+      // If the server is offline, return a dummy object with isOnline = false.
+      const isIp = isIPAddress(host);
+      const result = {
+        sshPortOpen: false,
+        ftpPortOpen: false,
+        smtpPortOpen: false,
+        httpPortOpen: false,
+        sqlPortOpen: false,
+        organizationName: "",
+        ...exampleDarknetServerData,
+        hostname: isIp ? "" : host,
+        ip: isIp ? host : "",
+        isOnline: false,
+      };
+      setDeprecatedProperties(result, getDarknetPropertiesForDeprecationSupport(result));
+      return result satisfies NSInterfaceServer & { isOnline: boolean };
+    }
+    const result = {
       hostname: server.hostname,
       ip: server.ip,
       sshPortOpen: server.sshPortOpen,
@@ -1007,24 +933,30 @@ export const ns: InternalAPI<NSFull> = {
       baseDifficulty: server.baseDifficulty,
       hackDifficulty: server.hackDifficulty,
       minDifficulty: server.minDifficulty,
-      moneyAvailable: server.moneyAvailable,
+      moneyAvailable: server.hostname === "home" ? Player.money : server.moneyAvailable,
       moneyMax: server.moneyMax,
       numOpenPortsRequired: server.numOpenPortsRequired,
       openPortCount: server.openPortCount,
       requiredHackingSkill: server.requiredHackingSkill,
       serverGrowth: server.serverGrowth,
-    };
+    } satisfies NSInterfaceServer;
+
+    if (server instanceof DarknetServer) {
+      const resultWithAdditionalProps = {
+        ...result,
+        isOnline: true,
+      };
+      setDeprecatedProperties(resultWithAdditionalProps, getDarknetPropertiesForDeprecationSupport(server));
+      return resultWithAdditionalProps satisfies NSInterfaceServer & { isOnline: boolean };
+    }
+    // Throw if it's an isolated non-dnet server (e.g., pre-TOR darkweb, pre-TRP WD).
+    if (server.serversOnNetwork.length === 0) {
+      throw helpers.errorMessage(ctx, `Server ${host} does not exist.`);
+    }
+    return result;
   },
-  getServerMoneyAvailable: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 0;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 0;
-    }
+  getServerMoneyAvailable: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     if (server.hostname == "home") {
       // Return player's money
       helpers.log(ctx, () => `returned player's money: ${formatMoney(Player.money)}`);
@@ -1033,118 +965,67 @@ export const ns: InternalAPI<NSFull> = {
     helpers.log(ctx, () => `returned ${formatMoney(server.moneyAvailable)} for '${server.hostname}'`);
     return server.moneyAvailable;
   },
-  getServerSecurityLevel: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 1;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 1;
-    }
+  getServerSecurityLevel: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${formatSecurity(server.hackDifficulty)} for '${server.hostname}'`);
     return server.hackDifficulty;
   },
-  getServerBaseSecurityLevel: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 1;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 1;
-    }
+  getServerBaseSecurityLevel: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${formatSecurity(server.baseDifficulty)} for '${server.hostname}'`);
     return server.baseDifficulty;
   },
-  getServerMinSecurityLevel: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 1;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 1;
-    }
+  getServerMinSecurityLevel: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${formatSecurity(server.minDifficulty)} for ${server.hostname}`);
     return server.minDifficulty;
   },
-  getServerRequiredHackingLevel: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 1;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 1;
-    }
+  getServerRequiredHackingLevel: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${formatNumberNoSuffix(server.requiredHackingSkill, 0)} for '${server.hostname}'`);
     return server.requiredHackingSkill;
   },
-  getServerMaxMoney: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 0;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 0;
-    }
+  getServerMaxMoney: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${formatMoney(server.moneyMax)} for '${server.hostname}'`);
     return server.moneyMax;
   },
-  getServerGrowth: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 1;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 1;
-    }
+  getServerGrowth: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${server.serverGrowth} for '${server.hostname}'`);
     return server.serverGrowth;
   },
-  getServerNumPortsRequired: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => "Cannot be executed on this server.");
-      return 5;
-    }
-    if (helpers.failOnHacknetServer(ctx, server)) {
-      return 5;
-    }
+  getServerNumPortsRequired: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
     helpers.log(ctx, () => `returned ${server.numOpenPortsRequired} for '${server.hostname}'`);
     return server.numOpenPortsRequired;
   },
-  getServerMaxRam: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
+  getServerMaxRam: (ctx, _host?) => {
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return 0;
     helpers.log(ctx, () => `returned ${formatRam(server.maxRam)}`);
     return server.maxRam;
   },
-  getServerUsedRam: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
+  getServerUsedRam: (ctx, _host?) => {
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return 0;
     helpers.log(ctx, () => `returned ${formatRam(server.ramUsed)}`);
     return server.ramUsed;
   },
-  serverExists: (ctx) => (_hostname) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = GetServer(hostname);
-    return server !== null && (server.serversOnNetwork.length > 0 || server.hostname === "home");
+  dnsLookup: (ctx, _host?) => {
+    const [server, host] = helpers.getServer(ctx, _host);
+    if (!server) return "";
+    return isIPAddress(host) ? server.hostname : server.ip;
   },
-  fileExists: (ctx) => (_filename, _hostname) => {
+  serverExists: (ctx, _host) => {
+    const host = helpers.string(ctx, "host", _host);
+    const server = GetServer(host);
+    return server !== null && (server.serversOnNetwork.length > 0 || server instanceof DarknetServer);
+  },
+  fileExists: (ctx, _filename, _host?) => {
     const filename = helpers.string(ctx, "filename", _filename);
-    const hostname = helpers.string(ctx, "hostname", _hostname ?? ctx.workerScript.hostname);
-    const server = helpers.getServer(ctx, hostname);
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return false;
     const path = resolveFilePath(filename, ctx.workerScript.name);
     if (!path) return false;
     if (hasScriptExtension(path)) return server.scripts.has(path);
@@ -1155,213 +1036,21 @@ export const ns: InternalAPI<NSFull> = {
     const lowerPath = path.toLowerCase();
     return server.programs.map((programName) => programName.toLowerCase()).includes(lowerPath);
   },
-  isRunning:
-    (ctx) =>
-    (fn, hostname, ...scriptArgs) => {
-      const ident = helpers.scriptIdentifier(ctx, fn, hostname, scriptArgs);
-      return helpers.getRunningScript(ctx, ident) !== null;
-    },
-  getPurchasedServerLimit: () => () => {
-    return getPurchaseServerLimit();
+  isRunning: (ctx, fn, host?, ...scriptArgs) => {
+    const ident = helpers.scriptIdentifier(ctx, fn, host, scriptArgs);
+    return helpers.getRunningScript(ctx, ident) !== null;
   },
-  getPurchasedServerMaxRam: () => () => {
-    return getPurchaseServerMaxRam();
+  writePort: (ctx, _portNumber, data) => {
+    deprecationWarning("ns.writePort", "Use ns.port.write instead.");
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- This API intentionally returns any.
+    return ns.port.write(ctx, _portNumber, data);
   },
-  getPurchasedServerCost: (ctx) => (_ram) => {
-    const ram = helpers.number(ctx, "ram", _ram);
-
-    const cost = getPurchaseServerCost(ram);
-    if (cost === Infinity) {
-      if (ram > getPurchaseServerMaxRam()) {
-        helpers.log(ctx, () => `Invalid argument: ram='${ram}' must not be greater than getPurchaseServerMaxRam`);
-      } else {
-        helpers.log(ctx, () => `Invalid argument: ram='${ram}' must be a positive power of 2`);
-      }
-      return Infinity;
-    }
-
-    return cost;
-  },
-  purchaseServer: (ctx) => (_name, _ram) => {
-    const name = helpers.string(ctx, "name", _name);
-    const ram = helpers.number(ctx, "ram", _ram);
-    let hostnameStr = String(name);
-    hostnameStr = hostnameStr.replace(/\s+/g, "");
-    if (hostnameStr == "") {
-      helpers.log(ctx, () => `Invalid argument: hostname='${hostnameStr}'`);
-      return "";
-    }
-    if (hostnameStr.startsWith("hacknet-node-") || hostnameStr.startsWith("hacknet-server-")) {
-      helpers.log(ctx, () => `Invalid argument: hostname='${hostnameStr}' is a reserved hostname.`);
-      return "";
-    }
-
-    if (Player.purchasedServers.length >= getPurchaseServerLimit()) {
-      helpers.log(
-        ctx,
-        () =>
-          `You have reached the maximum limit of ${getPurchaseServerLimit()} servers. You cannot purchase any more.`,
-      );
-      return "";
-    }
-
-    const cost = getPurchaseServerCost(ram);
-    if (cost === Infinity) {
-      if (ram > getPurchaseServerMaxRam()) {
-        helpers.log(ctx, () => `Invalid argument: ram='${ram}' must not be greater than getPurchaseServerMaxRam`);
-      } else {
-        helpers.log(ctx, () => `Invalid argument: ram='${ram}' must be a positive power of 2`);
-      }
-
-      return "";
-    }
-
-    if (Player.money < cost) {
-      helpers.log(ctx, () => `Not enough money to purchase server. Need ${formatMoney(cost)}`);
-      return "";
-    }
-    const newServ = safelyCreateUniqueServer({
-      ip: createUniqueRandomIp(),
-      hostname: hostnameStr,
-      organizationName: "",
-      isConnectedTo: false,
-      adminRights: true,
-      purchasedByPlayer: true,
-      maxRam: ram,
-    });
-    AddToAllServers(newServ);
-
-    Player.purchasedServers.push(newServ.hostname);
-    const homeComputer = Player.getHomeComputer();
-    homeComputer.serversOnNetwork.push(newServ.hostname);
-    newServ.serversOnNetwork.push(homeComputer.hostname);
-    Player.loseMoney(cost, "servers");
-    helpers.log(ctx, () => `Purchased new server with hostname '${newServ.hostname}' for ${formatMoney(cost)}`);
-    return newServ.hostname;
-  },
-
-  getPurchasedServerUpgradeCost: (ctx) => (_hostname, _ram) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const ram = helpers.number(ctx, "ram", _ram);
-    try {
-      return getPurchasedServerUpgradeCost(hostname, ram);
-    } catch (err) {
-      helpers.log(ctx, () => String(err));
-      return -1;
-    }
-  },
-
-  upgradePurchasedServer: (ctx) => (_hostname, _ram) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const ram = helpers.number(ctx, "ram", _ram);
-    try {
-      upgradePurchasedServer(hostname, ram);
-      return true;
-    } catch (err) {
-      helpers.log(ctx, () => String(err));
-      return false;
-    }
-  },
-
-  renamePurchasedServer: (ctx) => (_hostname, _newName) => {
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const newName = helpers.string(ctx, "newName", _newName);
-    try {
-      renamePurchasedServer(hostname, newName);
-      return true;
-    } catch (err) {
-      helpers.log(ctx, () => String(err));
-      return false;
-    }
-  },
-
-  deleteServer: (ctx) => (_name) => {
-    const name = helpers.string(ctx, "name", _name);
-    let hostnameStr = String(name);
-    hostnameStr = hostnameStr.replace(/\s\s+/g, "");
-    const server = GetServer(hostnameStr);
-    if (!(server instanceof Server)) {
-      helpers.log(ctx, () => `Invalid argument: hostname='${hostnameStr}'`);
-      return false;
-    }
-
-    if (!server.purchasedByPlayer || server.hostname === "home") {
-      helpers.log(ctx, () => "Cannot delete non-purchased server.");
-      return false;
-    }
-
-    const hostname = server.hostname;
-
-    // Can't delete server you're currently connected to
-    if (server.isConnectedTo) {
-      helpers.log(ctx, () => "You are currently connected to the server you are trying to delete.");
-      return false;
-    }
-
-    // A server cannot delete itself
-    if (hostname === ctx.workerScript.hostname) {
-      helpers.log(ctx, () => "Cannot delete the server this script is running on.");
-      return false;
-    }
-
-    // Delete all scripts running on server
-    if (server.runningScriptMap.size > 0) {
-      helpers.log(ctx, () => `Cannot delete server '${hostname}' because it still has scripts running.`);
-      return false;
-    }
-
-    // Delete from player's purchasedServers array
-    let found = false;
-    for (let i = 0; i < Player.purchasedServers.length; ++i) {
-      if (hostname == Player.purchasedServers[i]) {
-        found = true;
-        Player.purchasedServers.splice(i, 1);
-        break;
-      }
-    }
-
-    if (!found) {
-      helpers.log(
-        ctx,
-        () => `Could not identify server ${hostname} as a purchased server. This is a bug. Report to dev.`,
-      );
-      return false;
-    }
-
-    // Delete from all servers
-    DeleteServer(hostname);
-
-    // Delete from home computer
-    found = false;
-    const homeComputer = Player.getHomeComputer();
-    for (let i = 0; i < homeComputer.serversOnNetwork.length; ++i) {
-      if (hostname == homeComputer.serversOnNetwork[i]) {
-        homeComputer.serversOnNetwork.splice(i, 1);
-        helpers.log(ctx, () => `Deleted server '${hostnameStr}`);
-        return true;
-      }
-    }
-    // Wasn't found on home computer
-    helpers.log(ctx, () => `Could not find server ${hostname} as a purchased server. This is a bug. Report to dev.`);
-    return false;
-  },
-  getPurchasedServers: () => (): string[] => {
-    const res: string[] = [];
-    Player.purchasedServers.forEach(function (hostname) {
-      res.push(hostname);
-    });
-    return res;
-  },
-  writePort: (ctx) => (_portNumber, data) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return writePort(portNumber, data);
-  },
-  write: (ctx) => (_filename, _data, _mode) => {
+  write: (ctx, _filename, _data, _mode) => {
     const filepath = helpers.filePath(ctx, "filename", _filename);
     const data = helpers.string(ctx, "data", _data ?? "");
     const mode = helpers.string(ctx, "mode", _mode ?? "a");
 
-    const server = helpers.getServer(ctx, ctx.workerScript.hostname);
+    const server = ctx.workerScript.getServer();
 
     if (hasScriptExtension(filepath)) {
       if (mode === "w") {
@@ -1384,29 +1073,58 @@ export const ns: InternalAPI<NSFull> = {
     const existingText = existingTextFile?.text ?? "";
     server.writeToTextFile(filepath, mode === "w" ? data : existingText + data);
   },
-  tryWritePort: (ctx) => (_portNumber, data) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return tryWritePort(portNumber, data);
+  tryWritePort: (ctx, _portNumber, data) => {
+    deprecationWarning("ns.tryWritePort", "Use ns.port.tryWrite instead.");
+    return ns.port.tryWrite(ctx, _portNumber, data);
   },
-  nextPortWrite: (ctx) => (_portNumber) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return nextPortWrite(portNumber);
+  nextPortWrite: (ctx, _portNumber) => {
+    deprecationWarning("ns.nextPortWrite", "Use ns.port.nextWrite instead.");
+    return ns.port.nextWrite(ctx, _portNumber);
   },
-  readPort: (ctx) => (_portNumber) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return readPort(portNumber);
+  readPort: (ctx, _portNumber) => {
+    deprecationWarning("ns.readPort", "Use ns.port.read instead.");
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- This API intentionally returns any.
+    return ns.port.read(ctx, _portNumber);
   },
-  read: (ctx) => (_filename) => {
+  read: (ctx, _filename) => {
     const path = helpers.filePath(ctx, "filename", _filename);
-    if (!hasScriptExtension(path) && !hasTextExtension(path)) return "";
     const server = ctx.workerScript.getServer();
+    const isLiterature = path.endsWith(".lit");
+    const isMessage = path.endsWith(".msg");
+    if (isLiterature || isMessage) {
+      if (!server.messages.includes(path as LiteratureName | MessageFilename)) {
+        helpers.log(ctx, () => `${path} does not exist on ${server.hostname}.`);
+        return "";
+      }
+      return isLiterature
+        ? renderToStaticMarkup(Literatures[path as LiteratureName].text)
+        : Messages[path as MessageFilename].msg;
+    }
+
+    if (!hasScriptExtension(path) && !hasTextExtension(path)) {
+      helpers.log(ctx, () => `${path} does not exist on ${server.hostname}.`);
+      return "";
+    }
     return server.getContentFile(path)?.content ?? "";
   },
-  peek: (ctx) => (_portNumber) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return peekPort(portNumber);
+  getFileMetadata: (ctx, _filename, _host?) => {
+    const path = helpers.filePath(ctx, "filename", _filename);
+    if (!hasScriptExtension(path) && !hasTextExtension(path)) {
+      throw new Error(`Invalid path: ${_filename}. It must be a text file or a script.`);
+    }
+    const [server] = helpers.getServer(ctx, _host);
+    const contentFile = server?.getContentFile(path);
+    if (!contentFile) {
+      return null;
+    }
+    return contentFile.metadata.plain();
   },
-  clear: (ctx) => (_file) => {
+  peek: (ctx, _portNumber) => {
+    deprecationWarning("ns.peek", "Use ns.port.peek instead.");
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- This API intentionally returns any.
+    return ns.port.peek(ctx, _portNumber);
+  },
+  clear: (ctx, _file) => {
     const path = helpers.filePath(ctx, "file", _file);
     if (!hasScriptExtension(path) && !hasTextExtension(path)) {
       throw helpers.errorMessage(ctx, `Invalid file path or extension: ${_file}`);
@@ -1417,18 +1135,18 @@ export const ns: InternalAPI<NSFull> = {
     // The content setter handles invalidating script modules where applicable.
     file.content = "";
   },
-  clearPort: (ctx) => (_portNumber) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return clearPort(portNumber);
+  clearPort: (ctx, _portNumber) => {
+    deprecationWarning("ns.clearPort", "Use ns.port.clear instead.");
+    return ns.port.clear(ctx, _portNumber);
   },
-  getPortHandle: (ctx) => (_portNumber) => {
-    const portNumber = helpers.portNumber(ctx, _portNumber);
-    return portHandle(portNumber);
+  getPortHandle: (ctx, _portNumber) => {
+    deprecationWarning("ns.getPortHandle", "Use ns.port.getHandle instead.");
+    return ns.port.getHandle(ctx, _portNumber);
   },
-  rm: (ctx) => (_fn, _hostname) => {
+  rm: (ctx, _fn, _host?) => {
     const filepath = helpers.filePath(ctx, "fn", _fn);
-    const hostname = helpers.string(ctx, "hostname", _hostname ?? ctx.workerScript.hostname);
-    const s = helpers.getServer(ctx, hostname);
+    const [s] = helpers.getServer(ctx, _host);
+    if (!s) return false;
     if (!filepath) {
       helpers.log(ctx, () => `Error while parsing filepath ${filepath}`);
       return false;
@@ -1441,16 +1159,16 @@ export const ns: InternalAPI<NSFull> = {
 
     return status.res;
   },
-  scriptRunning: (ctx) => (_scriptname, _hostname) => {
+  scriptRunning: (ctx, _scriptname, _host?) => {
     const scriptname = helpers.scriptPath(ctx, "scriptname", _scriptname);
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return false;
     return server.isRunning(scriptname);
   },
-  scriptKill: (ctx) => (_scriptname, _hostname) => {
+  scriptKill: (ctx, _scriptname, _host?) => {
     const path = helpers.scriptPath(ctx, "scriptname", _scriptname);
-    const hostname = helpers.string(ctx, "hostname", _hostname);
-    const server = helpers.getServer(ctx, hostname);
+    const [server] = helpers.getServer(ctx, _host);
+    if (!server) return false;
     let suc = false;
 
     const pattern = matchScriptPathExact(escapeRegExp(path));
@@ -1463,33 +1181,31 @@ export const ns: InternalAPI<NSFull> = {
     }
     return suc;
   },
-  getScriptName: (ctx) => () => ctx.workerScript.name,
-  getScriptRam: (ctx) => (_scriptname, _hostname) => {
+  getScriptName: (ctx) => ctx.workerScript.name,
+  getScriptRam: (ctx, _scriptname, _host?) => {
     const path = helpers.scriptPath(ctx, "scriptname", _scriptname);
-    const hostname = helpers.string(ctx, "hostname", _hostname ?? ctx.workerScript.hostname);
-    const server = helpers.getServer(ctx, hostname);
+    const [server, host] = helpers.getServer(ctx, _host);
+    if (!server) return 0;
     const script = server.scripts.get(path);
     if (!script) return 0;
     const ramUsage = script.getRamUsage(server.scripts);
     if (!ramUsage) {
-      helpers.log(ctx, () => `Could not calculate ram usage for ${path} on ${hostname}.`);
+      helpers.log(ctx, () => `Could not calculate ram usage for ${path} on ${host}.`);
       return 0;
     }
     return ramUsage;
   },
-  getRunningScript:
-    (ctx) =>
-    (fn, hostname, ...args) => {
-      const ident = helpers.scriptIdentifier(ctx, fn, hostname, args);
-      const runningScript = helpers.getRunningScript(ctx, ident);
-      if (runningScript === null) return null;
-      // Need to look this up again, because we only have ident-based lookup
-      // for RunningScript.
-      const ws = workerScripts.get(runningScript.pid);
-      // We don't check for null, since it's fine to pass null as the 2nd arg.
-      return helpers.createPublicRunningScript(runningScript, ws);
-    },
-  ramOverride: (ctx) => (_ram) => {
+  getRunningScript: (ctx, fn, host?, ...args) => {
+    const ident = helpers.scriptIdentifier(ctx, fn, host, args);
+    const runningScript = helpers.getRunningScript(ctx, ident);
+    if (runningScript === null) return null;
+    // Need to look this up again, because we only have ident-based lookup
+    // for RunningScript.
+    const ws = workerScripts.get(runningScript.pid);
+    // We don't check for null, since it's fine to pass null as the 2nd arg.
+    return helpers.createPublicRunningScript(runningScript, ws);
+  },
+  ramOverride: (ctx, _ram) => {
     const newRam = roundToTwo(helpers.number(ctx, "ram", _ram || 0));
     const rs = ctx.workerScript.scriptRef;
     const server = ctx.workerScript.getServer();
@@ -1512,149 +1228,73 @@ export const ns: InternalAPI<NSFull> = {
     rs.ramUsage = newRam;
     return rs.ramUsage;
   },
-  getHackTime:
-    (ctx) =>
-    (_hostname = ctx.workerScript.hostname) => {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const server = helpers.getServer(ctx, hostname);
-      if (!(server instanceof Server)) {
-        helpers.log(ctx, () => "invalid for this kind of server");
-        return Infinity;
-      }
-      if (helpers.failOnHacknetServer(ctx, server)) {
-        return Infinity;
-      }
+  getHackTime: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
 
-      return calculateHackingTime(server, Player) * 1000;
-    },
-  getGrowTime:
-    (ctx) =>
-    (_hostname = ctx.workerScript.hostname) => {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const server = helpers.getServer(ctx, hostname);
-      if (!(server instanceof Server)) {
-        helpers.log(ctx, () => "invalid for this kind of server");
-        return Infinity;
-      }
-      if (helpers.failOnHacknetServer(ctx, server)) {
-        return Infinity;
-      }
+    return calculateHackingTime(server, Player) * 1000;
+  },
+  getGrowTime: (ctx, _host?) => {
+    const server = helpers.getNormalServer(ctx, _host);
 
-      return calculateGrowTime(server, Player) * 1000;
-    },
-  getWeakenTime:
-    (ctx) =>
-    (_hostname = ctx.workerScript.hostname) => {
-      const hostname = helpers.string(ctx, "hostname", _hostname);
-      const server = helpers.getServer(ctx, hostname);
-      if (!(server instanceof Server)) {
-        helpers.log(ctx, () => "invalid for this kind of server");
-        return Infinity;
-      }
-      if (helpers.failOnHacknetServer(ctx, server)) {
-        return Infinity;
-      }
+    return calculateGrowTime(server, Player) * 1000;
+  },
+  getWeakenTime: (ctx, _host) => {
+    const server = helpers.getNormalServer(ctx, _host);
 
-      return calculateWeakenTime(server, Player) * 1000;
-    },
-  getTotalScriptIncome: () => () => {
+    return calculateWeakenTime(server, Player) * 1000;
+  },
+  getTotalScriptIncome: () => {
     // First element is total income of all currently running scripts
     let total = 0;
     for (const script of workerScripts.values()) {
       total += script.scriptRef.onlineMoneyMade / script.scriptRef.onlineRunningTime;
     }
 
-    return [total, Player.scriptProdSinceLastAug / (Player.playtimeSinceLastAug / 1000)];
+    let incomeFromScriptsSinceLastAug = Player.scriptProdSinceLastAug / (Player.playtimeSinceLastAug / 1000);
+    if (!Number.isFinite(incomeFromScriptsSinceLastAug)) {
+      incomeFromScriptsSinceLastAug = 0;
+    }
+    return [total, incomeFromScriptsSinceLastAug];
   },
-  getScriptIncome:
-    (ctx) =>
-    (fn, hostname, ...args) => {
-      const ident = helpers.scriptIdentifier(ctx, fn, hostname, args);
-      const runningScript = helpers.getRunningScript(ctx, ident);
-      if (runningScript == null) {
-        helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
-        return -1;
-      }
-      return runningScript.onlineMoneyMade / runningScript.onlineRunningTime;
-    },
-  getTotalScriptExpGain: () => () => {
+  getScriptIncome: (ctx, fn, host?, ...args) => {
+    const ident = helpers.scriptIdentifier(ctx, fn, host, args);
+    const runningScript = helpers.getRunningScript(ctx, ident);
+    if (runningScript == null) {
+      helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
+      return -1;
+    }
+    return runningScript.onlineMoneyMade / runningScript.onlineRunningTime;
+  },
+  getTotalScriptExpGain: () => {
     let total = 0;
     for (const ws of workerScripts.values()) {
       total += ws.scriptRef.onlineExpGained / ws.scriptRef.onlineRunningTime;
     }
     return total;
   },
-  getScriptExpGain:
-    (ctx) =>
-    (fn, hostname, ...args) => {
-      const ident = helpers.scriptIdentifier(ctx, fn, hostname, args);
-      const runningScript = helpers.getRunningScript(ctx, ident);
-      if (runningScript == null) {
-        helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
-        return -1;
-      }
-      return runningScript.onlineExpGained / runningScript.onlineRunningTime;
-    },
-  formatNumber:
-    (ctx) =>
-    (_n, _fractionalDigits = 3, _suffixStart = 1000, isInteger) => {
-      const n = helpers.number(ctx, "n", _n);
-      const fractionalDigits = helpers.number(ctx, "fractionalDigits", _fractionalDigits);
-      const suffixStart = helpers.number(ctx, "suffixStart", _suffixStart);
-      return formatNumber(n, fractionalDigits, suffixStart, !!isInteger);
-    },
-  formatRam:
-    (ctx) =>
-    (_n, _fractionalDigits = 2) => {
-      const n = helpers.number(ctx, "n", _n);
-      const fractionalDigits = helpers.number(ctx, "fractionalDigits", _fractionalDigits);
-      return formatRam(n, fractionalDigits);
-    },
-  formatPercent:
-    (ctx) =>
-    (_n, _fractionalDigits = 2, _multStart = 1e6) => {
-      const n = helpers.number(ctx, "n", _n);
-      const fractionalDigits = helpers.number(ctx, "fractionalDigits", _fractionalDigits);
-      const multStart = helpers.number(ctx, "multStart", _multStart);
-      return formatPercent(n, fractionalDigits, multStart);
-    },
-  // Todo: Remove function for real though in 2.4. Until then it just directly wraps numeral.
-  nFormat: (ctx) => (_n, _format) => {
-    deprecationWarning(
-      "ns.nFormat",
-      "Use ns.formatNumber, ns.formatRam, ns.formatPercent, or JS built-in objects/functions (e.g., Intl namespace) instead. " +
-        "Check the NS API documentation for details.",
-    );
-    const n = helpers.number(ctx, "n", _n);
-    const format = helpers.string(ctx, "format", _format);
-    return numeral(n).format(format);
+  getScriptExpGain: (ctx, fn, host?, ...args) => {
+    const ident = helpers.scriptIdentifier(ctx, fn, host, args);
+    const runningScript = helpers.getRunningScript(ctx, ident);
+    if (runningScript == null) {
+      helpers.log(ctx, () => helpers.getCannotFindRunningScriptErrorMessage(ident));
+      return -1;
+    }
+    return runningScript.onlineExpGained / runningScript.onlineRunningTime;
   },
-  tFormat: (ctx) => (_milliseconds, _milliPrecision) => {
-    const milliseconds = helpers.number(ctx, "milliseconds", _milliseconds);
-    const milliPrecision = !!_milliPrecision;
-    return convertTimeMsToTimeElapsedString(milliseconds, milliPrecision);
+  alert: (ctx, ...args) => {
+    if (args.length === 0) {
+      throw helpers.errorMessage(ctx, "Takes at least 1 argument.");
+    }
+    const message = helpers.argsToString(args);
+    dialogBoxCreate(message, { html: true, canBeDismissedEasily: true });
   },
-  getTimeSinceLastAug: () => () => {
-    deprecationWarning(
-      "ns.getTimeSinceLastAug()",
-      "Use `Date.now() - ns.getResetInfo().lastAugReset` instead. Please note that ns.getResetInfo().lastAugReset does NOT return the " +
-        "same value as ns.getTimeSinceLastAug(). Check the NS API documentation for details.",
-    );
-    return Player.playtimeSinceLastAug;
-  },
-  alert: (ctx) => (_message) => {
+  toast: (ctx, _message, _variant = ToastVariant.SUCCESS, _duration = 2000) => {
     const message = helpers.string(ctx, "message", _message);
-    dialogBoxCreate(message, true);
+    const variant = getEnumHelper("ToastVariant").nsGetMember(ctx, _variant);
+    const duration = _duration === null ? null : helpers.number(ctx, "duration", _duration);
+    SnackbarEvents.emit(message, variant as ToastVariant, duration);
   },
-  toast:
-    (ctx) =>
-    (_message, _variant = ToastVariant.SUCCESS, _duration = 2000) => {
-      const message = helpers.string(ctx, "message", _message);
-      const variant = getEnumHelper("ToastVariant").nsGetMember(ctx, _variant);
-      const duration = _duration === null ? null : helpers.number(ctx, "duration", _duration);
-      SnackbarEvents.emit(message, variant as ToastVariant, duration);
-    },
-  prompt: (ctx) => (_txt, _options) => {
+  prompt: (ctx, _txt, _options) => {
     const options: { type?: string; choices?: string[] } = {};
     _options ??= options;
     const txt = helpers.string(ctx, "txt", _txt);
@@ -1667,7 +1307,7 @@ export const ns: InternalAPI<NSFull> = {
       );
       options.type = _options.type;
       const validTypes = ["boolean", "text", "select"];
-      if (!["boolean", "text", "select"].includes(options.type)) {
+      if (!validTypes.includes(options.type)) {
         throw helpers.errorMessage(
           ctx,
           `Invalid value for options.type: ${options.type}. Must be one of ${validTypes.join(", ")}.`,
@@ -1692,13 +1332,15 @@ export const ns: InternalAPI<NSFull> = {
       });
     });
   },
-  wget: (ctx) => async (_url, _target, _hostname) => {
+  wget: async (ctx, _url, _target, _host?) => {
     const url = helpers.string(ctx, "url", _url);
     const target = helpers.filePath(ctx, "target", _target);
-    const hostname = _hostname ? helpers.string(ctx, "hostname", _hostname) : ctx.workerScript.hostname;
-    const server = helpers.getServer(ctx, hostname);
+    const [server, host] = helpers.getServer(ctx, _host);
     if (!target || (!hasTextExtension(target) && !hasScriptExtension(target))) {
       helpers.log(ctx, () => `Invalid target file: '${target}'. Must be a script or text file.`);
+      return false;
+    }
+    if (!server) {
       return false;
     }
     let response: Response;
@@ -1723,64 +1365,49 @@ export const ns: InternalAPI<NSFull> = {
     }
     const writeResult = server.writeToContentFile(target, await response.text());
     if (writeResult.overwritten) {
-      helpers.log(ctx, () => `Successfully retrieved content and overwrote '${target}' on '${hostname}'`);
+      helpers.log(ctx, () => `Successfully retrieved content and overwrote '${target}' on '${host}'`);
     } else {
-      helpers.log(ctx, () => `Successfully retrieved content to new file '${target}' on '${hostname}'`);
+      helpers.log(ctx, () => `Successfully retrieved content to new file '${target}' on '${host}'`);
     }
     return true;
   },
-  getFavorToDonate: () => () => {
-    return Math.floor(CONSTANTS.BaseFavorToDonate * currentNodeMults.RepToDonateToFaction);
+  getFavorToDonate: () => {
+    return Math.floor(CONSTANTS.BaseFavorToDonate * currentNodeMults.FavorToDonateToFaction);
   },
-  getPlayer: () => () => {
+  getPlayer: () => {
     const data = {
       // Person
-      hp: structuredClone(Player.hp),
-      skills: structuredClone(Player.skills),
-      exp: structuredClone(Player.exp),
-      mults: structuredClone(Player.mults),
+      hp: { ...Player.hp },
+      skills: { ...Player.skills },
+      exp: { ...Player.exp },
+      mults: { ...Player.mults },
       city: Player.city,
       // Player-specific
       numPeopleKilled: Player.numPeopleKilled,
       money: Player.money,
       location: Player.location,
       totalPlaytime: Player.totalPlaytime,
-      jobs: structuredClone(Player.jobs),
+      jobs: { ...Player.jobs },
       factions: Player.factions.slice(),
       entropy: Player.entropy,
       karma: Player.karma,
     };
-    setDeprecatedProperties(data, {
-      playtimeSinceLastAug: {
-        identifier: "ns.getPlayer().playtimeSinceLastAug",
-        message: "Use ns.getResetInfo().lastAugReset instead. This is a static timestamp instead of an elapsed time.",
-        value: Player.playtimeSinceLastAug,
-      },
-      playtimeSinceLastBitnode: {
-        identifier: "ns.getPlayer().playtimeSinceLastBitnode",
-        message: "Use ns.getResetInfo().lastNodeReset instead. This is a static timestamp instead of an elapsed time.",
-        value: Player.playtimeSinceLastBitnode,
-      },
-      bitNodeN: {
-        identifier: "ns.getPlayer().bitNodeN",
-        message: "Use ns.getResetInfo().currentNode instead",
-        value: Player.bitNodeN,
-      },
-    });
     return data;
   },
-  getMoneySources: () => () => ({
+  getMoneySources: () => ({
     sinceInstall: Object.assign({}, Player.moneySourceA),
     sinceStart: Object.assign({}, Player.moneySourceB),
   }),
-  atExit: (ctx) => (callback, _id) => {
+  atExit: (ctx, callback, _id) => {
     const id = _id ? helpers.string(ctx, "id", _id) : "default";
     assertFunctionWithNSContext(ctx, "callback", callback);
-    ctx.workerScript.atExit.set(id, callback);
+    (ctx.workerScript.atExit ??= new Map()).set(id, callback);
   },
-  mv: (ctx) => (_host, _source, _destination) => {
-    const hostname = helpers.string(ctx, "host", _host);
-    const server = helpers.getServer(ctx, hostname);
+  mv: (ctx, _host, _source, _destination) => {
+    const [server, host] = helpers.getServer(ctx, _host);
+    if (!server) {
+      return;
+    }
     const sourcePath = helpers.filePath(ctx, "source", _source);
     const destinationPath = helpers.filePath(ctx, "destination", _destination);
 
@@ -1788,7 +1415,10 @@ export const ns: InternalAPI<NSFull> = {
       (!hasTextExtension(sourcePath) && !hasScriptExtension(sourcePath)) ||
       (!hasTextExtension(destinationPath) && !hasScriptExtension(destinationPath))
     ) {
-      throw helpers.errorMessage(ctx, `'mv' can only be used on scripts and text files (.txt)`);
+      throw helpers.errorMessage(
+        ctx,
+        `'mv' can only be used on scripts (.js, .jsx, .ts, .tsx) and text files (.txt, .json, .css)`,
+      );
     }
     if (sourcePath === destinationPath) {
       helpers.log(ctx, () => "WARNING: Did nothing, source and destination paths were the same.");
@@ -1796,18 +1426,24 @@ export const ns: InternalAPI<NSFull> = {
     }
     const sourceContentFile = server.getContentFile(sourcePath);
     if (!sourceContentFile) {
-      throw helpers.errorMessage(ctx, `Source text file ${sourcePath} does not exist on ${hostname}`);
+      throw helpers.errorMessage(ctx, `Source text file ${sourcePath} does not exist on ${host}`);
     }
     const success = sourceContentFile.deleteFromServer(server);
-    if (success) {
-      const { overwritten } = server.writeToContentFile(destinationPath, sourceContentFile.content);
-      if (overwritten) helpers.log(ctx, () => `WARNING: Overwriting file ${destinationPath} on ${hostname}`);
-      helpers.log(ctx, () => `Moved ${sourcePath} to ${destinationPath} on ${hostname}`);
+    if (!success) {
+      helpers.log(
+        ctx,
+        () =>
+          `ERROR: Failed. Was unable to remove file ${sourcePath} from its original location. If ${sourcePath} is a script, make sure that it is NOT running before trying to use 'mv' on it.`,
+      );
       return;
     }
-    helpers.log(ctx, () => `ERROR: Failed. Was unable to remove file ${sourcePath} from its original location.`);
+    const { overwritten } = server.writeToContentFile(destinationPath, sourceContentFile.content);
+    if (overwritten) {
+      helpers.log(ctx, () => `WARNING: Overwriting file ${destinationPath} on ${host}`);
+    }
+    helpers.log(ctx, () => `Moved ${sourcePath} to ${destinationPath} on ${host}`);
   },
-  getResetInfo: () => () => ({
+  getResetInfo: () => ({
     lastAugReset: Player.lastAugReset,
     lastNodeReset: Player.lastNodeReset,
     currentNode: Player.bitNodeN,
@@ -1822,28 +1458,122 @@ export const ns: InternalAPI<NSFull> = {
       sourceFileOverrides: new Map(Player.bitNodeOptions.sourceFileOverrides),
     },
   }),
-  getFunctionRamCost: (ctx) => (_name) => {
+  getFunctionRamCost: (ctx, _name) => {
     const name = helpers.string(ctx, "name", _name);
+    if (name === "baseCost") {
+      return RamCostConstants.Base;
+    }
     return getRamCost(name.split("."), true);
   },
-  tprintRaw: () => (value) => {
+  tprintRaw: (_, value) => {
     Terminal.printRaw(wrapUserNode(value));
   },
-  printRaw: (ctx) => (value) => {
+  printRaw: (ctx, value) => {
     ctx.workerScript.print(wrapUserNode(value));
   },
-  flags: Flags,
-  heart: { break: () => () => Player.karma },
+  dynamicImport: async (ctx, value) => {
+    const path = helpers.scriptPath(ctx, "path", value);
+    const server = ctx.workerScript.getServer();
+    const script = server.getContentFile(path);
+
+    if (!script) throw helpers.errorMessage(ctx, `Script was not found\nPath: ${path}`);
+
+    //We validated the path as ScriptFilePath and made sure script is not null
+    //Script **must** be a script at this point
+    return compile(script as Script, server.scripts);
+  },
+  flags: (ctx, ...args) => Flags(ctx, false)(...args),
+  heart: { break: () => Player.karma },
   ...NetscriptExtra(),
 };
 
 // Removed functions
 setRemovedFunctions(ns, {
   getServerRam: { version: "2.2.0", replacement: "getServerMaxRam and getServerUsedRam" },
+  nFormat: {
+    version: "3.0.0",
+    replacement: "ns.format.number(), ns.format.ram(), ns.format.percent(), or JS built-in objects/functions",
+  },
+  getTimeSinceLastAug: {
+    version: "3.0.0",
+    replacement: "Date.now() - ns.getResetInfo().lastAugReset",
+  },
+  formatNumber: {
+    version: "3.0.0",
+    replacement: "ns.format.number()",
+  },
+  formatRam: {
+    version: "3.0.0",
+    replacement: "ns.format.ram()",
+  },
+  formatPercent: {
+    version: "3.0.0",
+    replacement: "ns.format.percent()",
+  },
+  tFormat: {
+    version: "3.0.0",
+    replacement: "ns.format.time()",
+  },
+  tail: {
+    version: "3.0.0",
+    replacement: "ns.ui.openTail()",
+  },
+  moveTail: {
+    version: "3.0.0",
+    replacement: "ns.ui.moveTail()",
+  },
+  resizeTail: {
+    version: "3.0.0",
+    replacement: "ns.ui.resizeTail()",
+  },
+  closeTail: {
+    version: "3.0.0",
+    replacement: "ns.ui.closeTail()",
+  },
+  setTitle: {
+    version: "3.0.0",
+    replacement: "ns.ui.setTailTitle()",
+  },
+  getPurchasedServerCost: {
+    version: "3.0.0",
+    replacement: "ns.cloud.getServerCost()",
+  },
+  purchaseServer: {
+    version: "3.0.0",
+    replacement: "ns.cloud.purchaseServer()",
+  },
+  getPurchasedServerUpgradeCost: {
+    version: "3.0.0",
+    replacement: "ns.cloud.getServerUpgradeCost()",
+  },
+  upgradePurchasedServer: {
+    version: "3.0.0",
+    replacement: "ns.cloud.upgradeServer()",
+  },
+  renamePurchasedServer: {
+    version: "3.0.0",
+    replacement: "ns.cloud.renameServer()",
+  },
+  deleteServer: {
+    version: "3.0.0",
+    replacement: "ns.cloud.deleteServer()",
+  },
+  getPurchasedServers: {
+    version: "3.0.0",
+    replacement: "ns.cloud.getServerNames()",
+  },
+  getPurchasedServerLimit: {
+    version: "3.0.0",
+    replacement: "ns.cloud.getServerLimit()",
+  },
+  getPurchasedServerMaxRam: {
+    version: "3.0.0",
+    replacement: "ns.cloud.getRamLimit()",
+  },
 });
 
 export function NetscriptFunctions(ws: WorkerScript): NSFull {
-  return NSProxy(ws, ns, [], { args: ws.args.slice(), pid: ws.pid, enums });
+  return NSProxy(ws, ns, [], { args: ws.scriptRef.args.slice(), pid: ws.pid, enums });
 }
 
 const possibleLogs = Object.fromEntries(getFunctionNames(ns, "").map((a) => [a, true]));

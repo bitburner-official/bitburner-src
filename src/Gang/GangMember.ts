@@ -6,7 +6,8 @@ import { IAscensionResult } from "./IAscensionResult";
 import { Player } from "@player";
 import { Gang } from "./Gang";
 import { GangConstants } from "./data/Constants";
-import { Generic_fromJSON, Generic_toJSON, IReviverValue, constructorsForReviver } from "../utils/JSONReviver";
+import { type IReviverValue, Generic_fromJSON } from "../utils/JSONReviver";
+import { makeSerializable } from "../utils/GenericReviver";
 import {
   calculateRespectGain,
   calculateMoneyGain,
@@ -14,6 +15,14 @@ import {
   calculateAscensionMult,
   calculateAscensionPointsGain,
 } from "./formulas/formulas";
+import { calculateSkill } from "../PersonObjects/formulas/skill";
+import type { GangMemberExpGain, GangMemberUpgradeName, GangTaskName } from "@nsdefs";
+import {
+  convertV2GangEquipmentNames,
+  type RenamedV2GangEquipmentName,
+  RenamedV2GangEquipmentNames,
+} from "../utils/APIBreaks/3.0.0";
+import { GangTaskNameEnum } from "./Enums";
 
 interface IMults {
   hack: number;
@@ -26,7 +35,7 @@ interface IMults {
 
 export class GangMember {
   name: string;
-  task = "Unassigned";
+  task: GangTaskName = GangTaskNameEnum.Unassigned;
 
   earnedRespect = 0;
 
@@ -58,15 +67,11 @@ export class GangMember {
   agi_asc_points = 0;
   cha_asc_points = 0;
 
-  upgrades: string[] = []; // Names of upgrades
-  augmentations: string[] = []; // Names of augmentations only
+  upgrades: GangMemberUpgradeName[] = []; // Names of upgrades
+  augmentations: GangMemberUpgradeName[] = []; // Names of augmentations only
 
   constructor(name = "") {
     this.name = name;
-  }
-
-  calculateSkill(exp: number, mult = 1): number {
-    return Math.max(Math.floor(mult * (32 * Math.log(exp + 534.5) - 200)), 1);
   }
 
   calculateAscensionMult(points: number): number {
@@ -74,21 +79,21 @@ export class GangMember {
   }
 
   updateSkillLevels(): void {
-    this.hack = this.calculateSkill(this.hack_exp, this.hack_mult * this.calculateAscensionMult(this.hack_asc_points));
-    this.str = this.calculateSkill(this.str_exp, this.str_mult * this.calculateAscensionMult(this.str_asc_points));
-    this.def = this.calculateSkill(this.def_exp, this.def_mult * this.calculateAscensionMult(this.def_asc_points));
-    this.dex = this.calculateSkill(this.dex_exp, this.dex_mult * this.calculateAscensionMult(this.dex_asc_points));
-    this.agi = this.calculateSkill(this.agi_exp, this.agi_mult * this.calculateAscensionMult(this.agi_asc_points));
-    this.cha = this.calculateSkill(this.cha_exp, this.cha_mult * this.calculateAscensionMult(this.cha_asc_points));
+    this.hack = calculateSkill(this.hack_exp, this.hack_mult * this.calculateAscensionMult(this.hack_asc_points));
+    this.str = calculateSkill(this.str_exp, this.str_mult * this.calculateAscensionMult(this.str_asc_points));
+    this.def = calculateSkill(this.def_exp, this.def_mult * this.calculateAscensionMult(this.def_asc_points));
+    this.dex = calculateSkill(this.dex_exp, this.dex_mult * this.calculateAscensionMult(this.dex_asc_points));
+    this.agi = calculateSkill(this.agi_exp, this.agi_mult * this.calculateAscensionMult(this.agi_asc_points));
+    this.cha = calculateSkill(this.cha_exp, this.cha_mult * this.calculateAscensionMult(this.cha_asc_points));
   }
 
   calculatePower(): number {
     return (this.hack + this.str + this.def + this.dex + this.agi + this.cha) / 95;
   }
 
-  assignToTask(taskName: string): boolean {
+  assignToTask(taskName: GangTaskName): boolean {
     if (!Object.hasOwn(GangMemberTasks, taskName)) {
-      this.task = "Unassigned";
+      this.task = GangTaskNameEnum.Unassigned;
       return false;
     }
     this.task = taskName;
@@ -96,7 +101,7 @@ export class GangMember {
   }
 
   unassignFromTask(): void {
-    this.task = "Unassigned";
+    this.task = GangTaskNameEnum.Unassigned;
   }
 
   getTask(): GangMemberTask {
@@ -147,43 +152,80 @@ export class GangMember {
     };
   }
 
-  gainExperience(numCycles = 1): void {
+  // Calculate our gain for each stat based on each modifier of member
+  // if no task is assigned to that member we return null, other wise we
+  // return an object containing our per-cycle gains for each stat.
+  calculateExpGain(numCycles = 1): GangMemberExpGain | null {
     const task = this.getTask();
-    if (task === GangMemberTasks.Unassigned) return;
+    if (task === GangMemberTasks.Unassigned) return null;
+
+    const expValues = {
+      hack_exp: 0,
+      str_exp: 0,
+      def_exp: 0,
+      dex_exp: 0,
+      agi_exp: 0,
+      cha_exp: 0,
+    };
+
     const difficultyMult = Math.pow(task.difficulty, 0.9);
     const difficultyPerCycles = difficultyMult * numCycles;
     const weightDivisor = 1500;
     const expMult = this.expMult();
-    this.hack_exp +=
+
+    expValues.hack_exp +=
       (task.hackWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.hack *
       this.calculateAscensionMult(this.hack_asc_points);
-    this.str_exp +=
+
+    expValues.str_exp +=
       (task.strWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.str *
       this.calculateAscensionMult(this.str_asc_points);
-    this.def_exp +=
+
+    expValues.def_exp +=
       (task.defWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.def *
       this.calculateAscensionMult(this.def_asc_points);
-    this.dex_exp +=
+
+    expValues.dex_exp +=
       (task.dexWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.dex *
       this.calculateAscensionMult(this.dex_asc_points);
-    this.agi_exp +=
+
+    expValues.agi_exp +=
       (task.agiWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.agi *
       this.calculateAscensionMult(this.agi_asc_points);
-    this.cha_exp +=
+
+    expValues.cha_exp +=
       (task.chaWeight / weightDivisor) *
       difficultyPerCycles *
       expMult.cha *
       this.calculateAscensionMult(this.cha_asc_points);
+
+    return expValues;
+  }
+
+  gainExperience(numCycles: number): void {
+    // Do the calculations if our function returns null meaning no task is assigned
+    // then we return otherwise we add our exp gains to our total values
+    const gains = this.calculateExpGain(numCycles);
+    if (gains === null) {
+      return;
+    }
+
+    this.hack_exp += gains.hack_exp;
+    this.str_exp += gains.str_exp;
+    this.def_exp += gains.def_exp;
+    this.dex_exp += gains.dex_exp;
+    this.agi_exp += gains.agi_exp;
+    this.cha_exp += gains.cha_exp;
   }
 
   earnRespect(numCycles = 1, gang: Gang): number {
@@ -327,15 +369,18 @@ export class GangMember {
     return true;
   }
 
-  /** Serialize the current object to a JSON save state. */
-  toJSON(): IReviverValue {
-    return Generic_toJSON("GangMember", this);
+  /** Custom load handling */
+  static jsonReviver(value: IReviverValue): GangMember {
+    const member = Generic_fromJSON(GangMember, value.data, GangMember.includedKeys);
+    for (let i = 0; i < member.upgrades.length; ++i) {
+      const memberUpgrade = member.upgrades[i];
+      if (!(RenamedV2GangEquipmentNames as readonly string[]).includes(memberUpgrade)) {
+        continue;
+      }
+      member.upgrades[i] = convertV2GangEquipmentNames(memberUpgrade as RenamedV2GangEquipmentName);
+    }
+    return member;
   }
 
-  /** Initializes a GangMember object from a JSON save state. */
-  static fromJSON(value: IReviverValue): GangMember {
-    return Generic_fromJSON(GangMember, value.data);
-  }
+  static includedKeys = makeSerializable("GangMember", GangMember);
 }
-
-constructorsForReviver.GangMember = GangMember;
