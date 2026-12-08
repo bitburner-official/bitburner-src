@@ -931,13 +931,27 @@ export type GangMemberUpgradeNameEnumType = {
 /** @public */
 type GangMemberUpgradeName = _ValueOf<GangMemberUpgradeNameEnumType>;
 
+/** @public */
+type GangFactionNameEnumType = {
+  SlumSnakes: FactionNameEnumType["SlumSnakes"];
+  Tetrads: FactionNameEnumType["Tetrads"];
+  TheSyndicate: FactionNameEnumType["TheSyndicate"];
+  TheDarkArmy: FactionNameEnumType["TheDarkArmy"];
+  SpeakersForTheDead: FactionNameEnumType["SpeakersForTheDead"];
+  NiteSec: FactionNameEnumType["NiteSec"];
+  TheBlackHand: FactionNameEnumType["TheBlackHand"];
+};
+
+/** @public */
+type GangFactionName = _ValueOf<GangFactionNameEnumType>;
+
 /**
  * Gang general info.
  * @public
  */
 interface GangGenInfo {
   /** Name of faction that the gang belongs to ("Slum Snakes", etc.) */
-  faction: FactionName;
+  faction: GangFactionName;
   /** Indicating whether or not it's a hacking gang */
   isHacking: boolean;
   /** Money earned per game cycle */
@@ -980,7 +994,7 @@ interface GangOtherInfoObject {
  */
 interface GangTaskStats {
   /** Task name */
-  name: string;
+  name: GangTaskName;
   /** Task Description */
   desc: string;
   /** Is a task of a hacking gang */
@@ -1060,7 +1074,7 @@ interface GangMemberInfo {
   /** Name of the gang member */
   name: string;
   /** Currently assigned task */
-  task: string;
+  task: GangTaskName;
   /** Amount of Respect earned by member since they last Ascended */
   earnedRespect: number;
 
@@ -5158,7 +5172,7 @@ export interface Gang {
    * @param faction - Name of the faction that you want to create a gang with. This faction must allow this action, and you must be its member.
    * @returns True if the gang was created, false otherwise.
    */
-  createGang(faction: FactionName): boolean;
+  createGang(faction: GangFactionName): boolean;
 
   /**
    * Check if you're in a gang. Does not require API access.
@@ -5212,7 +5226,7 @@ export interface Gang {
    *
    * @returns Object containing territory and power information about all gangs, including the player's gang, if any.
    */
-  getAllGangInformation(): Record<string, GangOtherInfoObject>;
+  getAllGangInformation(): Record<GangFactionName, GangOtherInfoObject>;
 
   /**
    * Get information about a specific gang member.
@@ -5439,7 +5453,7 @@ export interface Gang {
    * @param gangName - Target gang
    * @returns Chance you have to win a clash with the specified gang.
    */
-  getChanceToWinClash(gangName: string): number;
+  getChanceToWinClash(gangName: GangFactionName): number;
 
   /**
    * Get bonus time.

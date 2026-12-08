@@ -1,4 +1,5 @@
-import { AugmentationName } from "../Enums";
+import { AugmentationName } from "../Augmentation/Enums";
+import { FactionName } from "../Faction/Enums";
 
 export const GangTaskNameEnum = {
   Unassigned: "Unassigned",
@@ -68,3 +69,15 @@ export const GangMemberUpgradeNameEnum = {
   DataJack: AugmentationName.DataJack,
   GrapheneBoneLacings: AugmentationName.GrapheneBoneLacings,
 } as const;
+
+export const GangFactionNameEnum = {
+  SlumSnakes: FactionName.SlumSnakes,
+  Tetrads: FactionName.Tetrads,
+  TheSyndicate: FactionName.TheSyndicate,
+  TheDarkArmy: FactionName.TheDarkArmy,
+  SpeakersForTheDead: FactionName.SpeakersForTheDead,
+  NiteSec: FactionName.NiteSec,
+  TheBlackHand: FactionName.TheBlackHand,
+} as const;
+
+export type GangFactionName = (typeof GangFactionNameEnum)[keyof typeof GangFactionNameEnum];

@@ -6,7 +6,7 @@ import { type InternalAPI, type NetscriptContext, setRemovedFunctions } from "..
 
 import { GangPromise, RecruitmentResult } from "../Gang/Gang";
 import { Player } from "@player";
-import { FactionName, GangTaskNameEnum } from "@enums";
+import { type GangFactionName, GangFactionNameEnum, GangTaskNameEnum } from "../Gang/Enums";
 import { AllGangs } from "../Gang/AllGangs";
 import { GangMemberTasks } from "../Gang/GangMemberTasks";
 import { GangMemberUpgrades } from "../Gang/GangMemberUpgrades";
@@ -40,15 +40,19 @@ export function NetscriptGang(): InternalAPI<IGang> {
 
   const gangFunctions: InternalAPI<IGang> = {
     createGang: (ctx, _faction) => {
+      // We need to use getEnumHelper("FactionName") instead of getEnumHelper("GangFactionNameEnum"); otherwise, this
+      // function will throw when the player passes a non-gang faction name. The check for whether "faction" is a valid
+      // gang faction is performed in canCreateGang.
       const faction = getEnumHelper("FactionName").nsGetMember(ctx, _faction);
       const checkResult = canCreateGang(faction);
       if (!checkResult.success) {
         helpers.log(ctx, () => checkResult.message);
         return false;
       }
-
-      const isHacking = faction === FactionName.NiteSec || faction === FactionName.TheBlackHand;
-      Player.startGang(faction, isHacking);
+      const gangFactionName = checkResult.gangFactionName;
+      const isHacking =
+        gangFactionName === GangFactionNameEnum.NiteSec || gangFactionName === GangFactionNameEnum.TheBlackHand;
+      Player.startGang(gangFactionName, isHacking);
       return true;
     },
     inGang: () => {
@@ -105,8 +109,8 @@ export function NetscriptGang(): InternalAPI<IGang> {
     },
     getAllGangInformation: (ctx) => {
       getGang(ctx);
-      const cpy: Record<string, GangOtherInfoObject> = {};
-      for (const gang of Object.keys(AllGangs)) {
+      const cpy = {} as Record<GangFactionName, GangOtherInfoObject>;
+      for (const gang of getRecordKeys(AllGangs)) {
         cpy[gang] = Object.assign({}, AllGangs[gang]);
       }
 
@@ -327,11 +331,8 @@ export function NetscriptGang(): InternalAPI<IGang> {
       }
     },
     getChanceToWinClash: (ctx, _otherGang) => {
-      const otherGang = helpers.string(ctx, "otherGang", _otherGang);
+      const otherGang = getEnumHelper("GangFactionNameEnum").nsGetMember(ctx, _otherGang);
       const gang = getGang(ctx);
-      if (AllGangs[otherGang] == null) {
-        throw helpers.errorMessage(ctx, `Invalid gang: ${otherGang}`);
-      }
 
       const playerPower = AllGangs[gang.facName].power;
       const otherPower = AllGangs[otherGang].power;

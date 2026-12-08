@@ -24,7 +24,7 @@ import { GangMember } from "./GangMember";
 import { WorkerScript } from "../Netscript/WorkerScript";
 import { Player } from "@player";
 import { PowerMultiplier } from "./data/power";
-import { FactionName, GangTaskNameEnum } from "@enums";
+import { type GangFactionName, GangFactionNameEnum, GangTaskNameEnum } from "./Enums";
 import { CONSTANTS } from "../Constants";
 import { calculateReputationGain } from "./formulas/formulas";
 import type { GangTaskName } from "@nsdefs";
@@ -41,7 +41,7 @@ export enum RecruitmentResult {
 export const GangPromise: PromisePair<number> = { promise: null, resolve: null };
 
 export class Gang {
-  facName: FactionName;
+  facName: GangFactionName;
   members: GangMember[];
   wanted: number;
   respect: number;
@@ -64,7 +64,7 @@ export class Gang {
 
   notifyMemberDeath: boolean;
 
-  constructor(facName = FactionName.SlumSnakes, hacking = false) {
+  constructor(facName: GangFactionName = GangFactionNameEnum.SlumSnakes, hacking = false) {
     this.facName = facName;
     this.members = [];
     this.wanted = 1;
@@ -147,10 +147,7 @@ export class Gang {
     // Faction reputation gains is respect gain divided by some constant
     const gangFaction = Factions[this.facName];
     if (!gangFaction) {
-      dialogBoxCreate(
-        "ERROR: Could not get Faction associates with your gang. This is a bug, please report to game dev",
-      );
-      throw new Error("Could not find the faction associated with this gang.");
+      throw new Error(`Could not find "${this.facName}" faction associated with this gang.`);
     }
 
     gangFaction.playerReputation += calculateReputationGain(
@@ -176,7 +173,7 @@ export class Gang {
   /** Process Territory and Power
    * @param numCycles The number of cycles to process. */
   processTerritoryAndPowerGains(numCycles: number): void {
-    function calculateTerritoryGain(winGang: string, loseGang: string): number {
+    function calculateTerritoryGain(winGang: GangFactionName, loseGang: GangFactionName): number {
       const powerBonus = Math.max(1, 1 + Math.log(AllGangs[winGang].power / AllGangs[loseGang].power) / Math.log(50));
       const gains = Math.min(AllGangs[loseGang].territory, powerBonus * 0.0001 * (Math.random() + 0.5));
       return gains;
@@ -188,25 +185,22 @@ export class Gang {
 
     // Process power first
     const gangName = this.facName;
-    for (const name of Object.keys(AllGangs)) {
-      if (Object.hasOwn(AllGangs, name)) {
-        if (name == gangName) {
-          AllGangs[name].power += this.calculatePower();
+    for (const name of getRecordKeys(AllGangs)) {
+      if (name == gangName) {
+        AllGangs[name].power += this.calculatePower();
+      } else {
+        // All NPC gangs get random power gains
+        const gainRoll = Math.random();
+        if (gainRoll < 0.5) {
+          // Multiplicative gain (50% chance)
+          // This is capped per cycle, to prevent it from getting out of control
+          const multiplicativeGain = AllGangs[name].power * 0.005;
+          AllGangs[name].power += Math.min(0.85, multiplicativeGain);
         } else {
-          // All NPC gangs get random power gains
-          const gainRoll = Math.random();
-          if (gainRoll < 0.5) {
-            // Multiplicative gain (50% chance)
-            // This is capped per cycle, to prevent it from getting out of control
-            const multiplicativeGain = AllGangs[name].power * 0.005;
-            AllGangs[name].power += Math.min(0.85, multiplicativeGain);
-          } else {
-            // Additive gain (50% chance)
-            const powerMult = PowerMultiplier[name];
-            if (powerMult === undefined) throw new Error("Should not be undefined");
-            const additiveGain = 0.75 * gainRoll * AllGangs[name].territory * powerMult;
-            AllGangs[name].power += additiveGain;
-          }
+          // Additive gain (50% chance)
+          const powerMult = PowerMultiplier[name];
+          const additiveGain = 0.75 * gainRoll * AllGangs[name].territory * powerMult;
+          AllGangs[name].power += additiveGain;
         }
       }
     }

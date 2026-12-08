@@ -1,5 +1,5 @@
 import { CONSTANTS } from "../../Constants";
-import { FactionName } from "@enums";
+import { GangFactionNameEnum } from "../Enums";
 
 export const GangConstants = {
   /** Number of members that can be recruited with 0 respect. */
@@ -15,15 +15,7 @@ export const GangConstants = {
   // Penalty to ascension points on install
   InstallAscensionPenalty: 0.95,
   // Names of possible Gangs
-  Names: [
-    FactionName.SlumSnakes,
-    FactionName.Tetrads,
-    FactionName.TheSyndicate,
-    FactionName.TheDarkArmy,
-    FactionName.SpeakersForTheDead,
-    FactionName.NiteSec,
-    FactionName.TheBlackHand,
-  ] as FactionName[],
+  Names: Object.values(GangFactionNameEnum),
   GangKarmaRequirement: -54000,
   /** Normal number of game cycles processed at once (2 seconds) */
   minCyclesToProcess: 2000 / CONSTANTS.MilliPerCycle,

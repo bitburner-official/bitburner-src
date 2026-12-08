@@ -1,4 +1,4 @@
-import { FactionName } from "@enums";
+import { GangFactionNameEnum, type GangFactionName } from "./Enums";
 import { Reviver } from "../utils/GenericReviver";
 import { JsonSchemaValidator } from "../JsonSchema/JsonSchemaValidator";
 import { dialogBoxCreate } from "../ui/React/DialogBox";
@@ -10,38 +10,38 @@ interface GangTerritory {
 
 export function getDefaultAllGangs() {
   return {
-    [FactionName.SlumSnakes]: {
+    [GangFactionNameEnum.SlumSnakes]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.Tetrads]: {
+    [GangFactionNameEnum.Tetrads]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.TheSyndicate]: {
+    [GangFactionNameEnum.TheSyndicate]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.TheDarkArmy]: {
+    [GangFactionNameEnum.TheDarkArmy]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.SpeakersForTheDead]: {
+    [GangFactionNameEnum.SpeakersForTheDead]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.NiteSec]: {
+    [GangFactionNameEnum.NiteSec]: {
       power: 1,
       territory: 1 / 7,
     },
-    [FactionName.TheBlackHand]: {
+    [GangFactionNameEnum.TheBlackHand]: {
       power: 1,
       territory: 1 / 7,
     },
   };
 }
 
-export let AllGangs: Record<string, GangTerritory> = getDefaultAllGangs();
+export let AllGangs: Record<GangFactionName, GangTerritory> = getDefaultAllGangs();
 
 export function resetGangs(): void {
   AllGangs = getDefaultAllGangs();
@@ -70,7 +70,7 @@ export function loadAllGangs(saveString: string): void {
   AllGangs = allGangsData;
 }
 
-export function getClashWinChance(thisGang: string, otherGang: string): number {
+export function getClashWinChance(thisGang: GangFactionName, otherGang: GangFactionName): number {
   const thisGangPower = AllGangs[thisGang].power;
   const otherGangPower = AllGangs[otherGang].power;
   return thisGangPower / (thisGangPower + otherGangPower);

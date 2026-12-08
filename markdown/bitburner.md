@@ -2100,6 +2100,26 @@ Warning: Spoiler ahead. This enum contains names of \*\*all\*\* factions. If you
 </td></tr>
 <tr><td>
 
+[GangFactionName](./bitburner.gangfactionname.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[GangFactionNameEnumType](./bitburner.gangfactionnameenumtype.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
 [GangMemberUpgradeName](./bitburner.gangmemberupgradename.md)
 
 
