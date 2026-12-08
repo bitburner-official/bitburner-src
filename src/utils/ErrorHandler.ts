@@ -32,14 +32,41 @@ export function handleUnknownError(e: unknown, ws: WorkerScript | null = null, i
     }
     DisplayError(initialText + e, "RUNTIME", ws);
   } else if (e instanceof SyntaxError) {
-    DisplayError(initialText + getErrorMessageWithStackAndCause(e), "SYNTAX", ws);
+    DisplayError(initialText + getErrorMessageWithStackAndCause(e, "", ws), "SYNTAX", ws);
   } else if (e instanceof Error) {
     // Ignore any cancellation errors from Monaco that get here
     if (e.name === "Canceled" && e.message === "Canceled") {
       return;
     }
+    const msg = getErrorMessageWithStackAndCause(e, "", ws);
+    /**
+     * Print the error to console. This is useful when the player wants to check the stack trace after closing the error
+     * dialog and relevant tail windows.
+     */
     if (ws) {
       console.error(`An error was thrown in your script. Hostname: ${ws.hostname}, script name: ${ws.name}.`);
+      /**
+       * With scripts contain inline source map (e.g., transformed TypeScript/JSX scripts), the built-in developer tool
+       * of browsers uses the inline source map and show the original lines/columns in the stack trace. However, due to
+       * how we cache module, filenames in the stack trace may be wrong. For more information, please check
+       * parseStackTrace in src\utils\StackTraceUtils.ts.
+       *
+       * getErrorMessageWithStackAndCause uses parseStackTrace to recover correct debug information (file name, lines,
+       * columns).
+       */
+      console.error(msg);
+    } else {
+      /**
+       * This happens when there is:
+       * - Uncaught async error in the player's script. [1]
+       * - Uncaught async error in our codebase or our dependencies. [2]
+       *
+       * In both cases, we don't have access to a WorkerScript instance, so printing the error as-is is fine. Doing that
+       * is also useful for [2]. Occasionally, our dependencies have bugs (especially monaco), so having the stack trace
+       * is good for debugging.
+       */
+      console.error(e);
+      console.error("check this", msg);
     }
     /**
      * If e is an instance of Error, we print it to the console. This is especially useful when debugging a TypeScript
@@ -48,7 +75,7 @@ export function handleUnknownError(e: unknown, ws: WorkerScript | null = null, i
      * tool of browsers will do that for us if we print the error to the console.
      */
     console.error(e);
-    DisplayError(initialText + getErrorMessageWithStackAndCause(e), getErrorType(e.stack) ?? "RUNTIME", ws);
+    DisplayError(initialText + getErrorMessageWithStackAndCause(e, "", ws), getErrorType(e.stack) ?? "RUNTIME", ws);
   } else if (typeof e !== "string") {
     console.error("Unexpected error:", e);
     const msg = `Unexpected type of error thrown. This error was likely thrown manually within a script.

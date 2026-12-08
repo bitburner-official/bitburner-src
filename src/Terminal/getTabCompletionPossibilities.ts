@@ -301,7 +301,7 @@ export async function getTabCompletionPossibilities(terminalText: string, baseDi
       //Will return the already compiled module if recompilation not needed.
       loadedModule = await compile(script, currServ.scripts);
     } catch (e) {
-      const errorData = parseUnknownError(e);
+      const errorData = parseUnknownError(e, null);
       Terminal.error(
         `Cannot compile ${filepath}. Reason: ${errorData.errorAsString}.${
           errorData.causeAsString ? ` Cause: ${errorData.causeAsString}` : ""
@@ -391,7 +391,7 @@ export async function getTabCompletionPossibilities(terminalText: string, baseDi
       }
       pos = pos.concat(options.map((x) => String(x)));
     } catch (error) {
-      const errorData = parseUnknownError(error);
+      const errorData = parseUnknownError(error, null);
       Terminal.error(
         `The autocomplete function in ${filepath} throws an error. Reason: ${errorData.errorAsString}.${
           errorData.causeAsString ? ` Cause: ${errorData.causeAsString}` : ""

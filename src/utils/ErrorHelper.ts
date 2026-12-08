@@ -3,6 +3,7 @@ import type React from "react";
 import type { Page } from "../ui/Router";
 import { commitHash } from "./helpers/commitHash";
 import { CONSTANTS } from "../Constants";
+import { type LiteWorkerScript, parseStackTrace } from "./StackTraceUtils";
 
 enum GameEnv {
   Production,
@@ -51,7 +52,10 @@ export interface CrashReport {
 
 export const newIssueUrl = `https://github.com/bitburner-official/bitburner-src/issues/new`;
 
-export function parseUnknownError(error: unknown): {
+export function parseUnknownError(
+  error: unknown,
+  ws: LiteWorkerScript | null,
+): {
   errorAsString: string;
   stack?: string;
   causeAsString?: string;
@@ -62,11 +66,19 @@ export function parseUnknownError(error: unknown): {
   let causeAsString: string | undefined = undefined;
   let causeStack: string | undefined = undefined;
   if (error instanceof Error) {
-    stack = error.stack;
+    if (ws) {
+      stack = parseStackTrace(error, ws);
+    } else {
+      stack = error.stack;
+    }
     if (error.cause != null) {
       causeAsString = String(error.cause);
       if (error.cause instanceof Error) {
-        causeStack = error.cause.stack;
+        if (ws) {
+          causeStack = parseStackTrace(error.cause, ws);
+        } else {
+          causeStack = error.cause.stack;
+        }
       }
     }
   }
@@ -78,8 +90,8 @@ export function parseUnknownError(error: unknown): {
   };
 }
 
-export function getErrorMessageWithStackAndCause(error: unknown, prefix = ""): string {
-  const errorData = parseUnknownError(error);
+export function getErrorMessageWithStackAndCause(error: unknown, prefix = "", ws: LiteWorkerScript | null): string {
+  const errorData = parseUnknownError(error, ws);
   let errorMessage = `${prefix}${errorData.errorAsString}`;
   if (errorData.stack) {
     errorMessage += `\n\nStack: ${errorData.stack}`;
@@ -127,7 +139,7 @@ export function getCrashReportMetadata(
 
 export function getCrashReport(error: unknown, reactErrorInfo?: React.ErrorInfo, page?: Page): CrashReport {
   const metadata = getCrashReportMetadata(error, reactErrorInfo, page);
-  const errorData = parseUnknownError(error);
+  const errorData = parseUnknownError(error, null);
   const fileName = String(metadata.error.fileName);
   const features =
     `lang=${metadata.browserFeatures.language} cookiesEnabled=${metadata.browserFeatures.cookiesEnabled.toString()}` +
