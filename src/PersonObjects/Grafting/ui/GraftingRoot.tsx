@@ -39,11 +39,14 @@ const canGraft = (aug: GraftableAugmentation): Result => {
   if (Player.city !== CityName.NewTokyo) {
     return { success: false, message: "You must be in New Tokyo to begin grafting an augmentation." };
   }
+  if (Player.hasAugmentation(aug.augmentation.name)) {
+    return { success: false, message: "You already have this augmentation." };
+  }
   if (Player.money < aug.cost) {
     return { success: false, message: "You do not have enough money." };
   }
   if (!hasAugmentationPrereqs(aug.augmentation)) {
-    return { success: false, message: "You do not have the pre-requisites augmentations." };
+    return { success: false, message: "You do not have the prerequisite augmentations." };
   }
   return { success: true };
 };
