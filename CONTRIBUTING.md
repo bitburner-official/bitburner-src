@@ -239,6 +239,17 @@ the following rules:
 - Avoid rebasing and force-pushing after your pull request has been reviewed. A rebase can make it much harder to track
   what has changed. In some cases, maintainers even have to review the entire pull request from scratch.
 
+### GitHub Workflows
+
+In order to check some of this guidelines, the project uses [GitHub Actions](https://github.com/features/actions). There are two
+[workflows](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows) (also called "checks") in this repository:
+
+- **CI**: Check that you have run `npm run lint`, `npm run format`, `npm run typecheck`, `npm run test` and `npm run doc`. The "build"
+  workflow builds the entire game in order to ensure there are no failures left. The build workflow will fail if any of the above ones do.
+  Note that the "CI/Test" may fail in github while it does pass on your machine. In this rare case, wait for maintainers to re-run the file.
+- **Title/Dist**: This checks that the PR itself follows the contributing guidelines ([Submitting a Pull Request](#submitting-a-pull-request)).
+  This check will generally fail if the title is invalid. You can also see the title structure in the above link.
+
 ## As a Documenter
 
 To contribute to and view your changes to the BitBurner documentation in-game, you will

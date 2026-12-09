@@ -49,7 +49,7 @@ jobs:
 
           echo "Validate title"
           PR_TITLE=$(gh --repo "${{ github.repository }}" pr view "${{ github.event.number }}" --json title --jq .title)
-          TITLE_REGEX="^[0-9A-Z\-]*: .*$"
+          TITLE_REGEX="^[0-9A-Z\-]+: .*$"
           PR_TITLE_VALID=$(echo "$PR_TITLE" | grep -Eq "$TITLE_REGEX" && echo "true" || echo "false")
 
           echo "Determine title portion of comment text, and add/remove title label as appropriate"
@@ -59,7 +59,9 @@ jobs:
             makeNewComment="${{ steps.changed-bundle-files.outputs.any_changed }}"
           else
             gh --repo "${{ github.repository }}" pr edit "${{ github.event.number }}" --add-label "$LABELTITLE" || true
-            commentText="$distText \n\n## The title \`$PR_TITLE\` should match \`$TITLE_REGEX\`\n\nCATEGORY: Change Description\n\nCATEGORY is something like 'API', 'UI', 'MISC', 'STANEK', etc.\n\nChange Description is what you'd tell a non-contributor to convey what is changed."
+            commentText="$distText \n\n## The title \`$PR_TITLE\` should match \`$TITLE_REGEX\`"
+            echo "Invalid title format. Please use an uppercase followed by \":\" and the description. Make sure you don't include any spaces before and after the title"
+            echo "Examples are: \"API: Do something cool\", \"BUGFIX: Fix a little annoying bug\"... You can check the guidelines in the CONTRIBUTING document."
             makeNewComment="true"
           fi
 
