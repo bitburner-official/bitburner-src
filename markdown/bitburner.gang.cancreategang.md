@@ -54,5 +54,13 @@ boolean
 
 RAM cost: 1.5 GB
 
-To create a gang, you must: - Be in BN2 or have SF-2 - Be a member of the specified faction - Have -54000 or less karma - Not already be in a gang. Check with [inGang](./bitburner.gang.ingang.md)
+To create a gang, you must:
+
+- Be in BN2 or have SF-2
+
+- Be a member of the specified faction
+
+- Have -54000 or less karma
+
+- Not already be in a gang. Check with [inGang](./bitburner.gang.ingang.md)
 

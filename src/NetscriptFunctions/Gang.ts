@@ -57,7 +57,12 @@ export function NetscriptGang(): InternalAPI<IGang> {
     },
     canCreateGang(ctx, _factionName) {
       const faction = getEnumHelper("GangFactionNameEnum").nsGetMember(ctx, _factionName);
-      return canCreateGang(faction).success;
+      const checkResult = canCreateGang(faction);
+      if (!checkResult.success) {
+        helpers.log(ctx, () => checkResult.message);
+        return false;
+      }
+      return true;
     },
     inGang: () => {
       return Player.gang ? true : false;
