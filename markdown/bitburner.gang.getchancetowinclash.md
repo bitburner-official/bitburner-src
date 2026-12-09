@@ -9,7 +9,7 @@ Get chance to win clash with other gang.
 **Signature:**
 
 ```typescript
-getChanceToWinClash(gangName: string): number;
+getChanceToWinClash(gangName: GangFactionName): number;
 ```
 
 ## Parameters
@@ -37,7 +37,7 @@ gangName
 
 </td><td>
 
-string
+[GangFactionName](./bitburner.gangfactionname.md)
 
 
 </td><td>

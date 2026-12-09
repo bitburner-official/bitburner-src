@@ -5,14 +5,14 @@ import { Player } from "@player";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import { KEY } from "../../utils/KeyboardEventKey";
-import { FactionName } from "@enums";
+import { type GangFactionName, GangFactionNameEnum } from "../../Gang/Enums";
 import { canCreateGang } from "../../Gang/helpers";
 import { dialogBoxCreate } from "../../ui/React/DialogBox";
 
 interface IProps {
   open: boolean;
   onClose: () => void;
-  facName: FactionName;
+  facName: GangFactionName;
 }
 
 /** React Component for the popup used to create a new gang. */
@@ -30,7 +30,7 @@ export function CreateGangModal(props: IProps): React.ReactElement {
     "is not as important.";
 
   function isHacking(): boolean {
-    return [FactionName.NiteSec, FactionName.TheBlackHand].includes(props.facName);
+    return props.facName === GangFactionNameEnum.NiteSec || props.facName === GangFactionNameEnum.TheBlackHand;
   }
 
   function createGang(): void {

@@ -72,6 +72,7 @@ import { DarknetServer } from "../Server/DarknetServer";
 import { DarknetState } from "../DarkNet/models/DarknetState";
 import { getFriendlyType, isObject } from "../utils/TypeAssertion";
 import { SpecialServers } from "../Server/data/SpecialServers";
+import { GangTaskNameEnum } from "../Enums";
 
 export const helpers = {
   string,
@@ -775,7 +776,7 @@ function gangMember(ctx: NetscriptContext, m: unknown): GangMember {
 }
 
 function gangTask(ctx: NetscriptContext, t: unknown): GangMemberTask {
-  const error = missingKey(new GangMemberTask("", "", false, false, { hackWeight: 100 }), t);
+  const error = missingKey(new GangMemberTask(GangTaskNameEnum.Unassigned, "", false, false, { hackWeight: 100 }), t);
   if (error) throw errorMessage(ctx, `task should be a GangMemberTask.\n${error}`, "TYPE");
   return t as GangMemberTask;
 }

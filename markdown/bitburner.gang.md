@@ -42,6 +42,17 @@ Ascend a gang member.
 </td></tr>
 <tr><td>
 
+[canCreateGang(factionName)](./bitburner.gang.cancreategang.md)
+
+
+</td><td>
+
+Returns true if you can create a gang, false otherwise.
+
+
+</td></tr>
+<tr><td>
+
 [canRecruitMember()](./bitburner.gang.canrecruitmember.md)
 
 
@@ -53,7 +64,7 @@ Check if you can recruit a new gang member.
 </td></tr>
 <tr><td>
 
-[createGang(faction)](./bitburner.gang.creategang.md)
+[createGang(factionName)](./bitburner.gang.creategang.md)
 
 
 </td><td>
@@ -174,7 +185,7 @@ Get the effect of an install on ascension multipliers without installing.
 </td></tr>
 <tr><td>
 
-[getMemberInformation(name)](./bitburner.gang.getmemberinformation.md)
+[getMemberInformation(memberName)](./bitburner.gang.getmemberinformation.md)
 
 
 </td><td>
@@ -262,7 +273,7 @@ Purchase an equipment for a gang member.
 </td></tr>
 <tr><td>
 
-[recruitMember(name)](./bitburner.gang.recruitmember.md)
+[recruitMember(memberName)](./bitburner.gang.recruitmember.md)
 
 
 </td><td>

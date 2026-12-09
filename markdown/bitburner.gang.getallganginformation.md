@@ -9,11 +9,11 @@ Get information about all gangs.
 **Signature:**
 
 ```typescript
-getAllGangInformation(): Record<string, GangOtherInfoObject>;
+getAllGangInformation(): Record<GangFactionName, GangOtherInfoObject>;
 ```
 **Returns:**
 
-Record&lt;string, [GangOtherInfoObject](./bitburner.gangotherinfoobject.md)<!-- -->&gt;
+Record&lt;[GangFactionName](./bitburner.gangfactionname.md)<!-- -->, [GangOtherInfoObject](./bitburner.gangotherinfoobject.md)<!-- -->&gt;
 
 Object containing territory and power information about all gangs, including the player's gang, if any.
 

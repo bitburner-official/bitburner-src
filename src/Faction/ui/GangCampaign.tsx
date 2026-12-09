@@ -9,7 +9,7 @@ import { knowAboutBitverse } from "../../BitNode/BitNodeUtils";
 import { GangConstants } from "../../Gang/data/Constants";
 import { Modal } from "../../ui/React/Modal";
 import { Page, Router } from "../../ui/Router";
-import { FactionName } from "../Enums";
+import type { GangFactionName } from "../../Gang/Enums";
 import { CreateGangModal } from "./CreateGangModal";
 import { Option } from "./Option";
 
@@ -44,7 +44,7 @@ function GangIncompleteCampaign() {
   );
 }
 
-export function GangCampaign({ factionName }: { factionName: FactionName }) {
+export function GangCampaign({ factionName }: { factionName: GangFactionName }) {
   const [gangOpen, setGangOpen] = useState(false);
 
   if (!GangConstants.Names.includes(factionName)) {

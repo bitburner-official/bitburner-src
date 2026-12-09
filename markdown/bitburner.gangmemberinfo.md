@@ -730,7 +730,7 @@ Strength skill level
 
 </td><td>
 
-string
+[GangTaskName](./bitburner.gangtaskname.md)
 
 
 </td><td>

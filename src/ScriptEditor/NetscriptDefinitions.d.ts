@@ -931,13 +931,27 @@ export type GangMemberUpgradeNameEnumType = {
 /** @public */
 type GangMemberUpgradeName = _ValueOf<GangMemberUpgradeNameEnumType>;
 
+/** @public */
+type GangFactionNameEnumType = {
+  SlumSnakes: FactionNameEnumType["SlumSnakes"];
+  Tetrads: FactionNameEnumType["Tetrads"];
+  TheSyndicate: FactionNameEnumType["TheSyndicate"];
+  TheDarkArmy: FactionNameEnumType["TheDarkArmy"];
+  SpeakersForTheDead: FactionNameEnumType["SpeakersForTheDead"];
+  NiteSec: FactionNameEnumType["NiteSec"];
+  TheBlackHand: FactionNameEnumType["TheBlackHand"];
+};
+
+/** @public */
+type GangFactionName = _ValueOf<GangFactionNameEnumType>;
+
 /**
  * Gang general info.
  * @public
  */
 interface GangGenInfo {
   /** Name of faction that the gang belongs to ("Slum Snakes", etc.) */
-  faction: FactionName;
+  faction: GangFactionName;
   /** Indicating whether or not it's a hacking gang */
   isHacking: boolean;
   /** Money earned per game cycle */
@@ -980,7 +994,7 @@ interface GangOtherInfoObject {
  */
 interface GangTaskStats {
   /** Task name */
-  name: string;
+  name: GangTaskName;
   /** Task Description */
   desc: string;
   /** Is a task of a hacking gang */
@@ -1060,7 +1074,7 @@ interface GangMemberInfo {
   /** Name of the gang member */
   name: string;
   /** Currently assigned task */
-  task: string;
+  task: GangTaskName;
   /** Amount of Respect earned by member since they last Ascended */
   earnedRespect: number;
 
@@ -5155,10 +5169,27 @@ export interface Gang {
    *
    * Outside BitNode 2, your karma must be less than or equal to 54000.
    *
-   * @param faction - Name of the faction that you want to create a gang with. This faction must allow this action, and you must be its member.
+   * @param factionName - Name of the faction that you want to create a gang with. This faction must allow this action, and you must be its member.
    * @returns True if the gang was created, false otherwise.
    */
-  createGang(faction: FactionName): boolean;
+  createGang(factionName: GangFactionName): boolean;
+
+  /**
+   * Returns true if you can create a gang, false otherwise.
+   * @remarks
+   * RAM cost: 1.5 GB
+   *
+   * To create a gang, you must:
+   *
+   * - Be in BN2 or have SF-2
+   *
+   * - Be a member of the specified faction
+   *
+   * - Have -54000 or less karma
+   *
+   * - Not already be in a gang. Check with {@link Gang.inGang | inGang}
+   */
+  canCreateGang(factionName: GangFactionName): boolean;
 
   /**
    * Check if you're in a gang. Does not require API access.
@@ -5212,7 +5243,7 @@ export interface Gang {
    *
    * @returns Object containing territory and power information about all gangs, including the player's gang, if any.
    */
-  getAllGangInformation(): Record<string, GangOtherInfoObject>;
+  getAllGangInformation(): Record<GangFactionName, GangOtherInfoObject>;
 
   /**
    * Get information about a specific gang member.
@@ -5221,10 +5252,10 @@ export interface Gang {
    *
    * Get stat and equipment-related information about a Gang Member
    *
-   * @param name - Name of member.
+   * @param memberName - Name of member.
    * @returns Object containing stat and equipment-related information about a Gang Member.
    */
-  getMemberInformation(name: string): GangMemberInfo;
+  getMemberInformation(memberName: string): GangMemberInfo;
 
   /**
    * Check if you can recruit a new gang member.
@@ -5276,10 +5307,10 @@ export interface Gang {
    * * Cannot currently recruit a new member
    * * There already exists a member with the specified name
    *
-   * @param name - Name of member to recruit.
+   * @param memberName - Name of member to recruit.
    * @returns True if the member was successfully recruited, false otherwise.
    */
-  recruitMember(name: string): boolean;
+  recruitMember(memberName: string): boolean;
 
   /**
    * List member task names. You can also use the GangTaskName property in {@link NSEnums | NSEnums}.
@@ -5439,7 +5470,7 @@ export interface Gang {
    * @param gangName - Target gang
    * @returns Chance you have to win a clash with the specified gang.
    */
-  getChanceToWinClash(gangName: string): number;
+  getChanceToWinClash(gangName: GangFactionName): number;
 
   /**
    * Get bonus time.

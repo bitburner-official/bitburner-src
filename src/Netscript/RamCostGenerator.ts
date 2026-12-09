@@ -286,6 +286,7 @@ const format = {
 // Gang API
 const gang = {
   createGang: RamCostConstants.GangApiBase / 4,
+  canCreateGang: 1.5,
   inGang: 0,
   getMemberNames: RamCostConstants.GangApiBase / 4,
   renameMember: 0,

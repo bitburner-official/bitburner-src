@@ -9,7 +9,7 @@ Get information about a specific gang member.
 **Signature:**
 
 ```typescript
-getMemberInformation(name: string): GangMemberInfo;
+getMemberInformation(memberName: string): GangMemberInfo;
 ```
 
 ## Parameters
@@ -32,7 +32,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-name
+memberName
 
 
 </td><td>
