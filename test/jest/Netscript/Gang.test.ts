@@ -88,11 +88,13 @@ describe("createGang", () => {
       expect(ws.scriptRef.logs[0]).toMatch("Your karma must be less than or equal to");
     });
     test("Invalid gang faction", () => {
-      const { ws, ns } = getWorkerScriptAndNS();
+      const { ns } = getWorkerScriptAndNS();
       Player.karma = GangConstants.GangKarmaRequirement;
       joinFaction(Factions[FactionName.SlumSnakes]);
-      expect(ns.gang.createGang(FactionName.Illuminati)).toBe(false);
-      expect(ws.scriptRef.logs[0]).toMatch("does not allow creating a gang");
+      // Intentionally perform an incorrect type cast to test this error case.
+      expect(() => ns.gang.createGang(FactionName.Illuminati as GangFactionName)).toThrow(
+        "Argument gangFactionNameEnum should be a GangFactionNameEnum enum member.",
+      );
     });
     test("Not a faction member", () => {
       const { ws, ns } = getWorkerScriptAndNS();
