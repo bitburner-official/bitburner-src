@@ -11,6 +11,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
+import { isGraftingWork } from "../Work/GraftingWork";
 import { Player } from "@player";
 import { AugmentationName, CityName, CodingContractName, LocationName } from "@enums";
 import { GetAllServers } from "../Server/AllServers";
@@ -655,5 +656,11 @@ Error: ${e}`,
   }
   if (ver < 52) {
     showAPIBreaks("3.0.2", breakingChanges302);
+  }
+  if (ver < 53) {
+    // Remove invalid grafting work
+    if (isGraftingWork(Player.currentWork) && Player.hasAugmentation(Player.currentWork.augmentation)) {
+      Player.currentWork = null;
+    }
   }
 }

@@ -39,9 +39,6 @@ const canGraft = (aug: GraftableAugmentation): Result => {
   if (Player.city !== CityName.NewTokyo) {
     return { success: false, message: "You must be in New Tokyo to begin grafting an augmentation." };
   }
-  if (Player.hasAugmentation(aug.augmentation.name)) {
-    return { success: false, message: "You already have this augmentation." };
-  }
   if (Player.money < aug.cost) {
     return { success: false, message: "You do not have enough money." };
   }
@@ -101,6 +98,10 @@ export const GraftingRoot = (): React.ReactElement => {
     Settings.PurchaseAugmentationsOrder = newOrder;
     rerender();
   };
+
+  if (selectedAug && !getGraftingAvailableAugs().includes(selectedAug)) {
+    setSelectedAug(getGraftingAvailableAugs()[0]);
+  }
 
   const selected =
     selectedAug !== undefined
