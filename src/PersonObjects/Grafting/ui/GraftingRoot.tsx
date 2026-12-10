@@ -43,7 +43,7 @@ const canGraft = (aug: GraftableAugmentation): Result => {
     return { success: false, message: "You do not have enough money." };
   }
   if (!hasAugmentationPrereqs(aug.augmentation)) {
-    return { success: false, message: "You do not have the pre-requisites augmentations." };
+    return { success: false, message: "You do not have the prerequisite augmentations." };
   }
   return { success: true };
 };
@@ -98,6 +98,10 @@ export const GraftingRoot = (): React.ReactElement => {
     Settings.PurchaseAugmentationsOrder = newOrder;
     rerender();
   };
+
+  if (selectedAug && !getGraftingAvailableAugs().includes(selectedAug)) {
+    setSelectedAug(getGraftingAvailableAugs()[0]);
+  }
 
   const selected =
     selectedAug !== undefined
