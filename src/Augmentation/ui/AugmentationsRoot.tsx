@@ -27,6 +27,7 @@ import { Info } from "@mui/icons-material";
 import { Link } from "@mui/material";
 import { AlertEvents } from "../../ui/React/AlertManager";
 import { useCycleRerender } from "../../ui/React/hooks";
+import { Prose } from "../../ui/React/Prose";
 
 const NeuroFluxDisplay = (): React.ReactElement => {
   const level = Player.augmentations.find((e) => e.name === AugmentationName.NeuroFluxGovernor)?.level ?? 0;
@@ -115,27 +116,29 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
             <Tooltip
               title={
                 <>
-                  <Typography>
-                    Below is a list of all Augmentations you have purchased but not yet installed. Click the button
-                    below to install them.
-                  </Typography>
-                  <Typography>
-                    WARNING: Installing your Augmentations resets most of your progress, including:
-                  </Typography>
-                  <br />
-                  <Typography>- Stats/Skill levels and Experience</Typography>
-                  <Typography>- Money</Typography>
-                  <Typography>- Scripts on every computer but your home computer</Typography>
-                  <Typography>- Cloud servers</Typography>
-                  <Typography>- Hacknet</Typography>
-                  <Typography>- Faction/Company reputation</Typography>
-                  <Typography>- Stocks</Typography>
-                  <br />
-                  <Typography>
-                    Installing Augmentations lets you start over with the perks and benefits granted by all of the
-                    Augmentations you have ever installed. Also, you will keep any scripts and RAM/Core upgrades on your
-                    home computer (but you will lose all programs besides NUKE.exe)
-                  </Typography>
+                  <Prose>
+                    <Typography>
+                      Below is a list of all Augmentations you have purchased but not yet installed. Click the button
+                      below to install them.
+                    </Typography>
+                    <Typography>
+                      WARNING: Installing your Augmentations resets most of your progress, including:
+                    </Typography>
+                    <div>
+                      <Typography>- Stats/Skill levels and Experience</Typography>
+                      <Typography>- Money</Typography>
+                      <Typography>- Scripts on every computer but your home computer</Typography>
+                      <Typography>- Cloud servers</Typography>
+                      <Typography>- Hacknet</Typography>
+                      <Typography>- Faction/Company reputation</Typography>
+                      <Typography>- Stocks</Typography>
+                    </div>
+                    <Typography>
+                      Installing Augmentations lets you start over with the perks and benefits granted by all of the
+                      Augmentations you have ever installed. Also, you will keep any scripts and RAM/Core upgrades on
+                      your home computer (but you will lose all programs besides NUKE.exe)
+                    </Typography>
+                  </Prose>
                 </>
               }
             >

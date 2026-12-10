@@ -517,7 +517,6 @@ export function initBitNodes() {
     "The rules have changed",
     (
       <>
-        <br />
         Delving into the uncharted and secretive parts of the internet comes with the promise of freedom from oppressive
         authority and surveillance. Leaving stability behind and turning to the dark web comes with risks... but also
         rewards.

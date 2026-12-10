@@ -3,6 +3,7 @@ import { purchaseServer } from "../../Server/ServerPurchases";
 import { formatRam } from "../../ui/formatNumber";
 import { Money } from "../../ui/React/Money";
 import { Modal } from "../../ui/React/Modal";
+import { Prose } from "../../ui/React/Prose";
 import { Player } from "@player";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -37,13 +38,13 @@ export function PurchaseServerModal(props: IProps): React.ReactElement {
 
   return (
     <Modal open={props.open} onClose={props.onClose}>
-      <Typography>
-        Would you like to purchase a new cloud server with {formatRam(props.ram)} of RAM for{" "}
-        <Money money={props.cost} forPurchase={true} />?
-      </Typography>
-      <br />
-      <br />
-      <Typography> Please enter the server hostname below:</Typography>
+      <Prose>
+        <Typography>
+          Would you like to purchase a new cloud server with {formatRam(props.ram)} of RAM for{" "}
+          <Money money={props.cost} forPurchase={true} />?
+        </Typography>
+        <Typography>Please enter the server hostname below:</Typography>
+      </Prose>
       <br />
 
       <TextField

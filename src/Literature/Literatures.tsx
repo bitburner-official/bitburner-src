@@ -686,6 +686,7 @@ export const Literatures: Record<LiteratureName, Literature> = {
         Part of the answer is, unfortunately, that the exact technology that has allowed us to come so far in human
         augmentation is also responsible for its great expense and exclusivity.
         <br />
+        <br />
         The early days of human augmentation were plagued with issues. Immunosuppressants were needed to keep people's
         bodies from rejecting the foreign bodies being implanted, with the body constantly trying to "restore" itself to
         its natural state. On top of that, with the messy nature of biology any replacement for a natural organ would

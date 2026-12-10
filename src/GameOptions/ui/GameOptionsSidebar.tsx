@@ -26,6 +26,7 @@ import { convertTimeMsToTimeElapsedString } from "../../utils/StringHelperFuncti
 import { OptionsTabName } from "./GameOptionsRoot";
 import { Player } from "@player";
 import { OptionSwitch } from "../../ui/React/OptionSwitch";
+import { Prose } from "../../ui/React/Prose";
 import { CONSTANTS } from "../../Constants";
 
 interface IProps {
@@ -190,41 +191,36 @@ export const GameOptionsSidebar = (props: IProps): React.ReactElement => {
           additionalButton={<Button onClick={compareSaveGame}>Compare Save</Button>}
           confirmationText={
             <>
-              Importing a new game will <strong>completely wipe</strong> the current data!
-              <br />
-              <br />
-              Make sure to have a backup of your current save file before importing.
-              <br />
-              The file you are attempting to import seems valid.
-              {(importData?.playerData?.lastSave ?? 0) > 0 && (
-                <>
-                  <br />
-                  <br />
-                  The export date of the save file is{" "}
-                  <strong>{new Date(importData?.playerData?.lastSave ?? 0).toLocaleString()}</strong>
-                </>
-              )}
-              {(importData?.playerData?.totalPlaytime ?? 0) > 0 && (
-                <>
-                  <br />
-                  <br />
-                  Total play time of imported game:{" "}
-                  {convertTimeMsToTimeElapsedString(importData?.playerData?.totalPlaytime ?? 0)}
-                </>
-              )}
-              <br />
-              <br />
-              <OptionSwitch
-                checked={syncSteamAchievements}
-                onChange={(newValue) => setSyncSteamAchievements(newValue)}
-                text="Sync Steam achievements"
-                tooltip={
-                  <>
-                    This setting is only used in the Steam app. If this setting is enabled, the game will automatically
-                    sync your unlocked Steam achievements to Steam Cloud.
-                  </>
-                }
-              />
+              <Prose>
+                <Typography>
+                  Importing a new game will <strong>completely wipe</strong> the current data!
+                </Typography>
+                <Typography>Make sure to have a backup of your current save file before importing.</Typography>
+                <Typography>The file you are attempting to import seems valid.</Typography>
+                {(importData?.playerData?.lastSave ?? 0) > 0 && (
+                  <Typography>
+                    The export date of the save file is{" "}
+                    <strong>{new Date(importData?.playerData?.lastSave ?? 0).toLocaleString()}</strong>
+                  </Typography>
+                )}
+                {(importData?.playerData?.totalPlaytime ?? 0) > 0 && (
+                  <Typography>
+                    Total play time of imported game:{" "}
+                    {convertTimeMsToTimeElapsedString(importData?.playerData?.totalPlaytime ?? 0)}
+                  </Typography>
+                )}
+                <OptionSwitch
+                  checked={syncSteamAchievements}
+                  onChange={(newValue) => setSyncSteamAchievements(newValue)}
+                  text="Sync Steam achievements"
+                  tooltip={
+                    <>
+                      This setting is only used in the Steam app. If this setting is enabled, the game will
+                      automatically sync your unlocked Steam achievements to Steam Cloud.
+                    </>
+                  }
+                />
+              </Prose>
               <br />
             </>
           }

@@ -14,6 +14,7 @@ import {
   Typography,
 } from "@mui/material";
 import { OptionSwitch } from "../../ui/React/OptionSwitch";
+import { Prose } from "../../ui/React/Prose";
 import { ButtonWithTooltip } from "../../ui/Components/ButtonWithTooltip";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { JSONMap } from "../../Types/Jsonable";
@@ -287,39 +288,37 @@ function IntelligenceOverride({
         </>
       }
       tooltip={
-        <>
-          <Typography component="div">
+        <Prose>
+          <Typography>
             Your intelligence and your Sleeves' intelligence will be temporarily set to this value if it is lower than
             their current values. For example:
-            <ul>
-              <li>
-                If your intelligence is 1000 and you set this value to 500, your intelligence will be temporarily set to
-                500.
-              </li>
-              <li>
-                If a Sleeve's intelligence is 200 and you set this value to 500, that Sleeve's intelligence is still
-                200.
-              </li>
-            </ul>
           </Typography>
+          <ul>
+            <li>
+              If your intelligence is 1000 and you set this value to 500, your intelligence will be temporarily set to
+              500.
+            </li>
+            <li>
+              If a Sleeve's intelligence is 200 and you set this value to 500, that Sleeve's intelligence is still 200.
+            </li>
+          </ul>
+          <Typography>Note that you still gain intelligence experience as normal.</Typography>
           <Typography>
-            Note that you still gain intelligence experience as normal.
-            <br />
             For example, suppose you have 1e6 intelligence exp (intelligence skill = 242) and set the intelligence
             override to 100. At the start of the BitNode, your intelligence skill will be set to 100 (equivalent to
             ~11255.318 intelligence exp).
-            <br />
+          </Typography>
+          <Typography>
             If you gain 500e3 intelligence exp during the BitNode, your intelligence skill will increase to 220 (total
             intelligence exp = 11255 + 500e3 = 511255). After performing bitflume, the exp gained during the BitNode is
             added to your original exp. Your intelligence skill will then become 255 (total intelligence exp = 1e6 +
             500e3 = 1.5e6).
           </Typography>
-          <br />
           <Typography>
             The overridden intelligence will be shown in the character overview. You can hover your mouse over it to see
             the original value.
           </Typography>
-        </>
+        </Prose>
       }
     />
   );
