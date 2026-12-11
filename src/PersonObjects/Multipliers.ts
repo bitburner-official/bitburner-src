@@ -40,7 +40,7 @@ const allMultiplierKeys = Object.keys(defaultMultipliers()) as (keyof Multiplier
 
 export const mergeMultipliers = (result: Multipliers, m1: Multipliers): void => {
   for (const key of allMultiplierKeys) {
-    result[key] *= m1[key];
+    result[key] = Math.min(result[key] * m1[key], Number.MAX_VALUE);
   }
 };
 
