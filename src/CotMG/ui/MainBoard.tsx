@@ -81,6 +81,9 @@ export function MainBoard(props: IProps): React.ReactElement {
         setRotation(r);
         moveGhost(pos[0], pos[1], r);
       }
+      if (event.key === "Escape") {
+        updateSelectedFragment(NoneFragment);
+      }
     }
     document.addEventListener("keydown", doRotate);
     return () => document.removeEventListener("keydown", doRotate);
@@ -102,7 +105,11 @@ export function MainBoard(props: IProps): React.ReactElement {
         <FragmentInspector gift={props.gift} x={pos[0]} y={pos[1]} fragment={props.gift.fragmentAt(pos[0], pos[1])} />
       </Box>
       <Box display="flex" sx={{ mb: 1 }}>
-        <FragmentSelector gift={props.gift} selectFragment={updateSelectedFragment} />
+        <FragmentSelector
+          gift={props.gift}
+          selectedFragment={selectedFragment}
+          selectFragment={updateSelectedFragment}
+        />
       </Box>
 
       <ActiveFragmentSummary gift={props.gift} />
