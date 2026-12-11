@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Fragments, type Fragment } from "../Fragment";
 import { FragmentTypeEnum, Effect } from "../FragmentType";
 import { StaneksGift } from "../StaneksGift";
@@ -55,6 +55,7 @@ export function isUIFragment(fragment: object): fragment is UIFragment {
 
 interface IProps {
   gift: StaneksGift;
+  selectedFragment: UIFragment | Fragment;
   selectFragment: (fragment: UIFragment | Fragment) => void;
 }
 
@@ -62,10 +63,9 @@ export const NoneFragment: UIFragment = { type: "None" };
 const DeleteFragment: UIFragment = { type: "Delete" };
 
 export function FragmentSelector(props: IProps): React.ReactElement {
-  const [value, setValue] = useState<string | number>("None");
+  const value = isUIFragment(props.selectedFragment) ? props.selectedFragment.type : props.selectedFragment.id;
   function onChange(event: SelectChangeEvent<string | number>): void {
     const v = event.target.value;
-    setValue(v);
     if (v === "None") {
       props.selectFragment(NoneFragment);
       return;
