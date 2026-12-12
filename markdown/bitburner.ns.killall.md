@@ -58,7 +58,7 @@ boolean
 
 </td><td>
 
-_(Optional)_ Skips the script that calls this function
+_(Optional)_ Skips the script that calls this function, defaults to true if not provided.
 
 
 </td></tr>
