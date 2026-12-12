@@ -101,6 +101,7 @@ export const GraftingRoot = (): React.ReactElement => {
 
   if (selectedAug && !getGraftingAvailableAugs().includes(selectedAug)) {
     setSelectedAug(getGraftingAvailableAugs()[0]);
+    setGraftOpen(false);
   }
 
   const selected =
@@ -195,6 +196,10 @@ export const GraftingRoot = (): React.ReactElement => {
                 open={graftOpen}
                 onClose={() => setGraftOpen(false)}
                 onConfirm={() => {
+                  if (!getGraftingAvailableAugs().includes(selected.name)) {
+                    dialogBoxCreate(`${selected.name} is not a valid augmentation for grafting.`);
+                    return;
+                  }
                   const checkResult = canGraft(graftableAugmentations[selected.name]);
                   if (!checkResult.success) {
                     setGraftOpen(false);
