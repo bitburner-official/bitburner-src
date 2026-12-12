@@ -1,12 +1,14 @@
 # macOS metadata, similar to desktop.ini in Windows
 *.DS_Store
+# Extensions or plugins (like vscode local history extension)
+.history/
 # jest
 /coverage
 # nodejs files
-*node_modules
-*.map
-*.bundle*
-*.css
+node_modules/
+
+dist/*.bundle.js
+dist/*.bundle.js.*
 
 # bitburner internal
 /input/bitburner.api.json
@@ -27,8 +29,8 @@ dist/*.worker.*
 # editor files
 .vscode
 
+# see jetbrains.com/idea/
+.idea/
+
 index.html
 tsdoc-metadata.json
-
-# MISC: ignore a specific pattern for personal use
-*-bitburner-ignore-git*
