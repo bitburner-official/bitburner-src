@@ -4,7 +4,7 @@
 .history/
 # jest
 /coverage
-# nodejs files
+# nodejs dependencies
 node_modules/
 
 dist/*.bundle.js
@@ -26,10 +26,8 @@ dist/*.worker.*
 .package
 .build
 
-# editor files
-.vscode
-
-# see jetbrains.com/idea/
+# IDE folders
+.vscode/
 .idea/
 
 index.html
