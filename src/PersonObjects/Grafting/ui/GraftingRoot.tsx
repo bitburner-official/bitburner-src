@@ -72,7 +72,7 @@ const AugPreReqsChecklist = (props: IProps): React.ReactElement => {
 export const GraftingRoot = (): React.ReactElement => {
   const graftableAugmentations = useState(GraftableAugmentations())[0];
   const graftingAvailableAugs = getGraftingAvailableAugs();
-  const [selectedAug, setSelectedAug] = useState<AugmentationName | undefined>(getGraftingAvailableAugs()[0]);
+  const [selectedAug, setSelectedAug] = useState<AugmentationName | undefined>(graftingAvailableAugs[0]);
   const [graftOpen, setGraftOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const rerender = useCycleRerender();
