@@ -43,7 +43,7 @@ const canGraft = (aug: GraftableAugmentation): Result => {
     return { success: false, message: "You do not have enough money." };
   }
   if (!hasAugmentationPrereqs(aug.augmentation)) {
-    return { success: false, message: "You do not have the pre-requisites augmentations." };
+    return { success: false, message: "You do not have the prerequisite augmentations." };
   }
   return { success: true };
 };
@@ -71,8 +71,8 @@ const AugPreReqsChecklist = (props: IProps): React.ReactElement => {
 
 export const GraftingRoot = (): React.ReactElement => {
   const graftableAugmentations = useState(GraftableAugmentations())[0];
-
-  const [selectedAug, setSelectedAug] = useState<AugmentationName | undefined>(getGraftingAvailableAugs()[0]);
+  const graftingAvailableAugs = getGraftingAvailableAugs();
+  const [selectedAug, setSelectedAug] = useState<AugmentationName | undefined>(graftingAvailableAugs[0]);
   const [graftOpen, setGraftOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const rerender = useCycleRerender();
@@ -98,6 +98,11 @@ export const GraftingRoot = (): React.ReactElement => {
     Settings.PurchaseAugmentationsOrder = newOrder;
     rerender();
   };
+
+  if (selectedAug && !graftingAvailableAugs.includes(selectedAug)) {
+    setSelectedAug(graftingAvailableAugs[0]);
+    setGraftOpen(false);
+  }
 
   const selected =
     selectedAug !== undefined
@@ -191,6 +196,10 @@ export const GraftingRoot = (): React.ReactElement => {
                 open={graftOpen}
                 onClose={() => setGraftOpen(false)}
                 onConfirm={() => {
+                  if (!getGraftingAvailableAugs().includes(selected.name)) {
+                    dialogBoxCreate(`${selected.name} is not a valid augmentation for grafting.`);
+                    return;
+                  }
                   const checkResult = canGraft(graftableAugmentations[selected.name]);
                   if (!checkResult.success) {
                     setGraftOpen(false);
