@@ -39,9 +39,13 @@ export function PurchasedAugmentations(): React.ReactElement {
               const tooltip = (
                 <>
                   {info}
-                  <br />
-                  <br />
-                  {aug.stats}
+                  {aug.stats && (
+                    <>
+                      <br />
+                      <br />
+                      {aug.stats}
+                    </>
+                  )}
                 </>
               );
               return tooltip;
