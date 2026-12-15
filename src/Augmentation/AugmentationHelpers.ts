@@ -83,8 +83,8 @@ export function applyAugmentation(aug: PlayerOwnedAugmentation, effectOnly = fal
   }
 
   // CotMG becomes unavailable after accepting any other aug. We check for Stanek's Gift as well as faction
-  // membership for safety in case the order during prestige of augs being reapplied and factions being rejoined
-  // changes.
+  // membership for safety in case there's a change to the order of augs being reapplied and factions being
+  // rejoined during prestige.
   if (
     !Player.factions.includes(FactionName.ChurchOfTheMachineGod) &&
     !Player.hasAugmentation(AugmentationName.StaneksGift1, true) &&
