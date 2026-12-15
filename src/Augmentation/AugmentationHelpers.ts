@@ -82,8 +82,14 @@ export function applyAugmentation(aug: PlayerOwnedAugmentation, effectOnly = fal
     Player.applyEntropy(Player.entropy);
   }
 
-  // CotMG is unavailable after accepting any other aug
-  if (!Player.factions.includes(FactionName.ChurchOfTheMachineGod) && aug.name !== AugmentationName.NeuroFluxGovernor) {
+  // CotMG becomes unavailable after accepting any other aug. We check for Stanek's Gift as well as faction
+  // membership for safety in case the order during prestige of augs being reapplied and factions being rejoined
+  // changes.
+  if (
+    !Player.factions.includes(FactionName.ChurchOfTheMachineGod) &&
+    !Player.hasAugmentation(AugmentationName.StaneksGift1, true) &&
+    aug.name !== AugmentationName.NeuroFluxGovernor
+  ) {
     Factions[FactionName.ChurchOfTheMachineGod].isBanned = true;
   }
 
