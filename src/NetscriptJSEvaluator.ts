@@ -47,6 +47,7 @@ export function compile(script: Script, scripts: Map<ScriptFilePath, Script>): P
   try {
     script.mod = generateLoadedModule(script, scripts, []);
   } catch (error) {
+    script.clearModuleDependencies();
     throw new Error(`Cannot generate module ${script.filename}`, { cause: error });
   }
   return script.mod.module;
@@ -59,13 +60,13 @@ export function compile(script: Script, scripts: Map<ScriptFilePath, Script>): P
  * This should only be called once the script has a LoadedModule. */
 function addDependencyInfo(script: Script, seenStack: Script[]) {
   if (!script.mod) throw new Error(`addDependencyInfo called without a LoadedModule (${script.filename})`);
-  if (seenStack.length) {
-    script.dependents.add(seenStack[seenStack.length - 1]);
-    for (const dependent of seenStack) dependent.dependencies.set(script.mod.url, script);
-  }
-  // Add self to dependencies (it's not part of the stack, since we don't want
-  // it in dependents.)
   script.dependencies.set(script.mod.url, script);
+  if (seenStack.length) {
+    const importer = seenStack[seenStack.length - 1];
+    importer.registerModuleDependency(script);
+    // Cached modules skip traversal, so propagate the whole URL map to the direct importer.
+    for (const [url, dependency] of script.dependencies) importer.dependencies.set(url, dependency);
+  }
 }
 
 /**
@@ -175,7 +176,12 @@ function generateLoadedModule(script: Script, scripts: Map<ScriptFilePath, Scrip
       }
     }
     seenStack.push(script);
-    importedScript.mod = generateLoadedModule(importedScript, scripts, seenStack);
+    try {
+      importedScript.mod = generateLoadedModule(importedScript, scripts, seenStack);
+    } catch (error) {
+      importedScript.clearModuleDependencies();
+      throw error;
+    }
     seenStack.pop();
     newCode = newCode.substring(0, node.start) + importedScript.mod.url + newCode.substring(node.end);
   }
