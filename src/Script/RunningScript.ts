@@ -22,6 +22,9 @@ export class RunningScript {
   // Script arguments
   args: ScriptArg[] = [];
 
+  // The terminal string used to start the current running script
+  terminalFullCommand: string | null = null;
+
   // Map of [key: hostname] -> Hacking data. Used for offline progress calculations.
   // Hacking data format: [MoneyStolen, NumTimesHacked, NumTimesGrown, NumTimesWeaken]
   dataMap: Map<string, number[]> = new Map();
@@ -91,7 +94,7 @@ export class RunningScript {
   // Script urls for the current running script for translating urls back to file names in errors
   dependencies = new Map<ScriptURL, Script>();
 
-  constructor(script?: Script, ramUsage?: number, args: ScriptArg[] = []) {
+  constructor(script?: Script, ramUsage?: number, args: ScriptArg[] = [], terminalFullCommand: string | null = null) {
     if (!script) return;
     if (!ramUsage) throw new Error("Must provide a ramUsage for RunningScript initialization.");
     this.filename = script.filename;
@@ -99,6 +102,7 @@ export class RunningScript {
     this.server = script.server;
     this.ramUsage = ramUsage;
     this.dependencies = script.dependencies;
+    this.terminalFullCommand = terminalFullCommand;
   }
 
   getDefaultTitle(): string {

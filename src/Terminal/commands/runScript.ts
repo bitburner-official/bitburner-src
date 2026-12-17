@@ -15,6 +15,7 @@ export function runScript(
   scriptPath: ScriptFilePath,
   commandArgs: (string | number | boolean)[],
   server: BaseServer,
+  terminalFullCommand: string,
 ): void {
   if (isLegacyScript(scriptPath)) {
     sendDeprecationNotice();
@@ -60,6 +61,7 @@ export function runScript(
     scriptPath,
     { threads: numThreads, temporary: tempFlag, ramOverride, preventDuplicates: false },
     args,
+    terminalFullCommand,
   );
   if (!result.success) {
     Terminal.error(result.message);

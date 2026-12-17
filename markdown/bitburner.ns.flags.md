@@ -67,6 +67,8 @@ We support 2 forms:
 
 Note that if an argument is given and its default value is nullish, the parsed value will be a string. This may cause subtle issues if you are not careful with type coercion.
 
+This function is intentionally basic. For more advanced or specialized argument parsing, use [getTerminalCommand](./bitburner.ns.getterminalcommand.md) to get the terminal string used to start the current running script and write a custom parser.
+
 ## Example
 
 

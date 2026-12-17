@@ -9697,6 +9697,10 @@ export interface NS {
    * Note that if an argument is given and its default value is nullish, the parsed value will be a string. This may
    * cause subtle issues if you are not careful with type coercion.
    *
+   * This function is intentionally basic. For more advanced or specialized argument parsing, use
+   * {@link NS.getTerminalCommand | getTerminalCommand} to get the terminal string used to start the current running
+   * script and write a custom parser.
+   *
    * @example
    * ```js
    * export async function main(ns) {
@@ -9806,6 +9810,80 @@ export interface NS {
    * RAM cost: 0 GB
    */
   dynamicImport(path: string): Promise<any>;
+
+  /**
+   * Returns the terminal string used to start the current running script.
+   *
+   * @remarks
+   * RAM cost: 0 GB
+   *
+   * This function returns the exact string typed in the terminal when the current script is started directly from the
+   * terminal, without any built-in transformations such as stripping quotes or substituting aliases.
+   *
+   * This function returns null if the current script is started through other NS APIs (e.g., ns.run, ns.exec, ns.spawn)
+   * or by clicking the "Run" button in the script editor.
+   *
+   * When using Autoexec (Options => System => Autoexec Script + Args), the configured "Script + Args" is treated as the
+   * terminal command when the specified script is started.
+   *
+   * @example
+   * Define two aliases:
+   * ```
+   * alias autostart="run foo"
+   * alias -g foo=start.js
+   * ```
+   *
+   * Create three scripts:
+   * ```js
+   * // search.js
+   * export async function main(ns) {
+   *   ns.tprint(ns.getTerminalCommand());
+   * }
+   * ```
+   * ```js
+   * // start.js
+   * export async function main(ns) {
+   *   ns.tprint(ns.getTerminalCommand());
+   *   ns.spawn("hack.js", { spawnDelay: 1000 });
+   * }
+   * ```
+   * ```js
+   * // hack.js
+   * export async function main(ns) {
+   *   ns.tprint(ns.getTerminalCommand());
+   * }
+   * ```
+   *
+   * Run this command:
+   * ```
+   * run search.js "--help";autostart
+   * ```
+   *
+   * Terminal output:
+   * ```
+   * Running script with 1 thread, pid 1 and args: ["--help"].
+   * Running script with 1 thread, pid 2 and args: [].
+   * search.js: run search.js "--help";autostart
+   * start.js: run search.js "--help";autostart
+   * hack.js: null
+   * ```
+   *
+   * `ns.getTerminalCommand()` in both `search.js` and `start.js` returns `run search.js "--help";autostart`.
+   *
+   * This is especially useful for specialized argument parsing. For example, when running `run search.js "--help"`,
+   * `ns.args` contains a single argument, `--help`, without the surrounding quotes because the terminal automatically
+   * strips quotes. Quote stripping is intentionally not configurable. `search.js` cannot distinguish between
+   * `run search.js "--help"` (search for the literal string `--help`) and `run search.js --help` (print the help text
+   * of the `search.js` script).
+   *
+   * The raw string returned from `ns.getTerminalCommand()` allows parsing arguments without being affected by built-in
+   * transformations.
+   *
+   * `ns.getTerminalCommand()` in `hack.js` returns `null` because `hack.js` is not started directly from the terminal.
+   *
+   * @returns The terminal string used to start the current running script, or null if not started directly from the terminal.
+   */
+  getTerminalCommand(): string | null;
 
   enums: NSEnums;
 }

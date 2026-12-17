@@ -13,7 +13,11 @@ import { hasCacheExtension } from "../../Paths/CacheFilePath";
 import { DarknetServer } from "../../Server/DarknetServer";
 import { getRewardFromCache } from "../../DarkNet/effects/cacheFiles";
 
-export function run(args: (string | number | boolean)[], server: BaseServer): undefined | TerminalAction {
+export function run(
+  args: (string | number | boolean)[],
+  server: BaseServer,
+  terminalFullCommand: string,
+): undefined | TerminalAction {
   // Run a program or a script
   const arg = args.shift();
   if (!arg)
@@ -24,7 +28,7 @@ export function run(args: (string | number | boolean)[], server: BaseServer): un
   const path = Terminal.getFilepath(String(arg));
   if (!path) return Terminal.error(`${arg} is not a valid filepath.`);
   if (hasScriptExtension(path)) {
-    runScript(path, args, server);
+    runScript(path, args, server, terminalFullCommand);
     return;
   } else if (hasContractExtension(path)) {
     (async () => {
