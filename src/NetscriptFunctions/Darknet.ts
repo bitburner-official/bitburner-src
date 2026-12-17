@@ -198,7 +198,7 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
       }
       const server = serverCheck.server;
 
-      const result = checkPassword(server, token, ctx.workerScript.pid, ctx.workerScript.scriptRef.threads);
+      const result = checkPassword(server, token, ctx.workerScript.pid);
       if (result.code !== ResponseCodeEnum.Success) {
         logger(ctx)(
           `${server.hostname} does not recognise that password. Use ns.dnet.authenticate() to create a session.`,

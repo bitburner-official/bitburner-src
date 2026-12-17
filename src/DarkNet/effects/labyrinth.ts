@@ -1,5 +1,5 @@
 import { PasswordResponse } from "../models/DarknetServerOptions";
-import { addSessionToServer, DarknetState } from "../models/DarknetState";
+import { DarknetState } from "../models/DarknetState";
 import { calculatePasswordAttemptChaGain, hasFullDarknetAccess } from "./effects";
 import { Player } from "@player";
 import { SpecialServers } from "../../Server/data/SpecialServers";
@@ -266,7 +266,6 @@ export const handleLabyrinthPassword = (
   }
 
   if (labServer.hasAdminRights) {
-    addSessionToServer(labServer, pid);
     return {
       passwordAttempted: attemptedPassword,
       code: ResponseCodeEnum.Success,
@@ -311,7 +310,6 @@ export const handleLabyrinthPassword = (
     for (let i = 0; i < getCacheCount(); i++) {
       addCacheToServer(server, false, LAB_CACHE_NAME);
     }
-    addSessionToServer(labServer, pid);
 
     return {
       passwordAttempted: attemptedPassword,
