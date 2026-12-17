@@ -278,8 +278,9 @@ const Engine = {
 
       // Process offline progress
       if (Player.currentWork !== null) {
-        Player.focus = !Settings.SuppressLoadPopups;
+        Player.focus = true;
         Player.processWork(numCyclesOffline);
+        Player.focus = !Settings.SuppressLoadPopups;
       } else if (Player.bitNodeN !== 2) {
         for (let i = 0; i < Player.factions.length; i++) {
           const facName = Player.factions[i];
