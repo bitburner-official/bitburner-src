@@ -255,6 +255,7 @@ function Root(props: IProps): React.ReactElement {
       currentScript.path,
       { threads: 1 as PositiveInteger, temporary: false, preventDuplicates: false },
       [],
+      null,
     );
     if (!result.success) {
       dialogBoxCreate(result.message);

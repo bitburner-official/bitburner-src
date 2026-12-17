@@ -1482,6 +1482,9 @@ export const ns: InternalAPI<NSFull> = {
     //Script **must** be a script at this point
     return compile(script as Script, server.scripts);
   },
+  getTerminalCommand: (ctx) => {
+    return ctx.workerScript.scriptRef.terminalFullCommand;
+  },
   flags: (ctx, ...args) => Flags(ctx, false)(...args),
   heart: { break: () => Player.karma },
   ...NetscriptExtra(),

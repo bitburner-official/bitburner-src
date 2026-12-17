@@ -1086,6 +1086,17 @@ Share only boosts faction work. It does not affect your passive reputation gain 
 </td></tr>
 <tr><td>
 
+[getTerminalCommand()](./bitburner.ns.getterminalcommand.md)
+
+
+</td><td>
+
+Returns the terminal string used to start the current running script.
+
+
+</td></tr>
+<tr><td>
+
 [getTotalScriptExpGain()](./bitburner.ns.gettotalscriptexpgain.md)
 
 

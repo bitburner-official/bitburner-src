@@ -71,6 +71,7 @@ exports[`load/saveAllServers 1`] = `
           "ctor": "RunningScript",
           "data": {
             "args": [],
+            "terminalFullCommand": null,
             "dataMap": {},
             "filename": "script.js",
             "offlineExpGained": 0,

@@ -204,7 +204,7 @@ function createAutoexec(server: BaseServer): RunningScript | null {
     return null;
   }
   args.shift();
-  const rs = new RunningScript(script, ramUsage, args);
+  const rs = new RunningScript(script, ramUsage, args, Settings.AutoexecScript);
   rs.temporary = true;
   return rs;
 }
@@ -266,6 +266,7 @@ export function createRunningScriptInstance(
   scriptPath: ScriptFilePath,
   runOpts: CompleteRunOptions,
   args: ScriptArg[],
+  terminalFullCommand: string | null,
 ): Result<{ runningScript: RunningScript }> {
   const script = server.scripts.get(scriptPath);
   if (!script) {
@@ -300,7 +301,7 @@ export function createRunningScriptInstance(
     };
   }
 
-  const runningScript = new RunningScript(script, singleRamUsage, args);
+  const runningScript = new RunningScript(script, singleRamUsage, args, terminalFullCommand);
   runningScript.temporary = runOpts.temporary;
   return {
     success: true,
@@ -318,7 +319,7 @@ export function runScriptFromScript(
   runOpts: CompleteRunOptions,
 ): number {
   // This does not adjust server RAM usage or change any state, so it is safe to call before performing other checks
-  const result = createRunningScriptInstance(server, scriptPath, runOpts, args);
+  const result = createRunningScriptInstance(server, scriptPath, runOpts, args, null);
   if (!result.success) {
     workerScript.log(caller, () => result.message);
     return 0;

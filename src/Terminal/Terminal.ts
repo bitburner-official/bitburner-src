@@ -69,7 +69,11 @@ import { mkdir } from "./commands/mkdir";
 
 export const TerminalCommands: Record<
   string,
-  (args: (string | number | boolean)[], server: BaseServer) => undefined | TerminalAction
+  (
+    args: (string | number | boolean)[],
+    server: BaseServer,
+    terminalOriginalCommand: string,
+  ) => undefined | TerminalAction
 > = {
   "scan-analyze": scananalyze,
   alias: alias,
@@ -298,7 +302,7 @@ export class Terminal {
     const allCommands = parseCommands(commands);
     try {
       for (const command of allCommands) {
-        const result = this.executeCommand(command);
+        const result = this.executeCommand(command, commands);
         if (result) {
           this.action = result;
           TerminalEvents.emit();
@@ -331,7 +335,7 @@ export class Terminal {
     this.clear();
   }
 
-  executeCommand(command: string): undefined | TerminalAction {
+  executeCommand(command: string, terminalFullCommand: string): undefined | TerminalAction {
     if (this.action !== null) {
       throw new Error(`Cannot execute command (${command}) while an action is in progress`);
     }
@@ -489,7 +493,7 @@ export class Terminal {
     const commandName = commandArray[0];
     if (typeof commandName !== "string") return this.error(`${commandName} is not a valid command.`);
     // run by path command
-    if (isBasicFilePath(commandName)) return run(commandArray, currentServer);
+    if (isBasicFilePath(commandName)) return run(commandArray, currentServer, terminalFullCommand);
 
     // Aside from the run-by-path command, we don't need the first entry once we've stored it in commandName.
     commandArray.shift();
@@ -501,7 +505,7 @@ export class Terminal {
       return this.error(`Command ${commandName} not found.${didYouMeanString}`);
     }
 
-    return f(commandArray, currentServer);
+    return f(commandArray, currentServer, terminalFullCommand);
   }
 
   getProgressText(): string {

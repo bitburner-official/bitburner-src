@@ -36,7 +36,7 @@ async function expectErrorWhenRunningScript(
   for (const script of scripts) {
     Player.getHomeComputer().writeToScriptFile(script.filePath, script.code);
   }
-  runScript(testScriptPath, [], Player.getHomeComputer());
+  runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
   const workerScript = workerScripts.get(1);
   if (!workerScript) {
     throw new Error(`Invalid worker script`);
@@ -143,7 +143,7 @@ async function testBasicCase(parentWorkerScript?: WorkerScript) {
      }`,
   );
   if (!parentWorkerScript) {
-    runScript(testScriptPath, [], Player.getHomeComputer());
+    runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
   } else {
     runScriptFromScript("run", Player.getHomeComputer(), testScriptPath, [], parentWorkerScript, runOptions);
   }
@@ -171,7 +171,7 @@ async function testHttpsImportAndInGameFileImport(parentWorkerScript?: WorkerScr
      }`,
   );
   if (!parentWorkerScript) {
-    runScript(testScriptPath, [], Player.getHomeComputer());
+    runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
   } else {
     runScriptFromScript("run", Player.getHomeComputer(), testScriptPath, [], parentWorkerScript, runOptions);
   }
@@ -200,7 +200,7 @@ describe("runScript and runScriptFromScript", () => {
     });
     describe("Failure", () => {
       test("Script does not exist", () => {
-        runScript(testScriptPath, [], Player.getHomeComputer());
+        runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
         expect((Terminal.outputHistory[1] as { text: string }).text).toContain(
           `Script ${testScriptPath} does not exist on home`,
         );
@@ -212,7 +212,7 @@ describe("runScript and runScriptFromScript", () => {
           `export async function main(ns) {
            }`,
         );
-        runScript(testScriptPath, [], server);
+        runScript(testScriptPath, [], server, testScriptPath);
         expect((Terminal.outputHistory[1] as { text: string }).text).toContain(
           `You do not have root access on ${server.hostname}`,
         );
@@ -224,7 +224,7 @@ describe("runScript and runScriptFromScript", () => {
              {
            }`,
         );
-        runScript(testScriptPath, [], Player.getHomeComputer());
+        runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
         expect((Terminal.outputHistory[1] as { text: string }).text).toContain(
           `Cannot calculate RAM usage of ${testScriptPath}`,
         );
@@ -236,7 +236,7 @@ describe("runScript and runScriptFromScript", () => {
              ns.ramOverride(1024);
            }`,
         );
-        runScript(testScriptPath, [], Player.getHomeComputer());
+        runScript(testScriptPath, [], Player.getHomeComputer(), testScriptPath);
         expect((Terminal.outputHistory[1] as { text: string }).text).toContain("This script requires 1.02TB of RAM");
       });
       test("Thrown error in main function", async () => {
