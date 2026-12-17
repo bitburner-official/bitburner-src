@@ -54,20 +54,19 @@ export class Script extends ContentFile {
 
   /** Invalidates the current script module and related data, e.g. when modifying the file. */
   invalidateModule(): void {
-    this.ramUsage = null;
-    this.ramUsageEntries.length = 0;
-    this.ramCalculationError = null;
-    this.mod = null;
-    // This will be mutated in compile(), but is immutable after that.
-    // (No RunningScripts can access this copy before that point).
-    this.dependencies = new Map();
-
-    // Clear before recursing so circular dependency graphs terminate.
-    const dependents = [...this.dependents];
-    this.dependents.clear();
-    this.detachFromDependencies();
-
-    for (const dependent of dependents) dependent.invalidateModule();
+    // Set iteration visits newly added importers once, even for cycles and deep chains.
+    const pending = new Set<Script>([this]);
+    for (const script of pending) {
+      for (const dependent of script.dependents) pending.add(dependent);
+      script.dependents.clear();
+      script.detachFromDependencies();
+      script.ramUsage = null;
+      script.ramUsageEntries.length = 0;
+      script.ramCalculationError = null;
+      script.mod = null;
+      // Running scripts keep their original URL map for error reporting.
+      script.dependencies = new Map();
+    }
   }
 
   /** Register one direct dependency discovered while compiling this script. */
@@ -83,6 +82,7 @@ export class Script extends ContentFile {
       if (!this.ramDependencies.has(dependency)) dependency.dependents.delete(this);
     }
     this.moduleDependencies.clear();
+    this.dependencies = new Map();
   }
 
   /** Replace RAM dependency edges only after a complete calculation succeeds. */
