@@ -392,7 +392,14 @@ export const ns: InternalAPI<NSFull> = {
     const cores = helpers.number(ctx, "cores", _cores);
     return getWeakenEffect(threads, cores);
   },
-  share: (ctx) => {
+  share: (ctx, ...args) => {
+    if (args.length !== 0) {
+      throw helpers.errorMessage(
+        ctx,
+        "This API takes zero arguments. Refer to this API's documentation for correct usage.",
+      );
+    }
+
     const threads = ctx.workerScript.scriptRef.threads;
     const hostname = ctx.workerScript.hostname;
     helpers.log(ctx, () => `Sharing ${threads} threads on ${hostname}.`);

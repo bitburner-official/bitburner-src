@@ -497,8 +497,15 @@ export function NetscriptSingularity(): InternalAPI<ISingularity> {
       const server = Player.getCurrentServer();
       return helpers.hack(ctx, server.hostname, true, null);
     },
-    installBackdoor: async (ctx): Promise<void> => {
+    installBackdoor: async (ctx, ...args): Promise<void> => {
       helpers.checkSingularityAccess(ctx);
+      if (args.length !== 0) {
+        throw helpers.errorMessage(
+          ctx,
+          "This API takes zero arguments. Refer to this API's documentation for correct usage.",
+        );
+      }
+
       const baseserver = Player.getCurrentServer();
       if (!(baseserver instanceof Server || baseserver instanceof DarknetServer)) {
         throw helpers.errorMessage(ctx, "Cannot backdoor this kind of server.");
