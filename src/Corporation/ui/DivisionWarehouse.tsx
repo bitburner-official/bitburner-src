@@ -130,52 +130,52 @@ function WarehouseRoot(props: WarehouseProps): React.ReactElement {
     breakdownItems.length > 0 ? <StatsTable rows={breakdownItems} paddingLeft="1em" /> : <>No items in storage.</>;
 
   return (
-    <Paper sx={{ p: 1 }}>
-      <Box display="flex" alignItems="center">
-        <Tooltip title={breakdown}>
-          <Typography color={props.warehouse.sizeUsed >= props.warehouse.size ? "error" : "primary"}>
-            Storage space: {formatBigNumber(props.warehouse.sizeUsed)} / {formatBigNumber(props.warehouse.size)}
-          </Typography>
-        </Tooltip>
-      </Box>
+    <>
+      <Paper sx={{ p: 1 }}>
+        <Box display="flex" alignItems="center">
+          <Tooltip title={breakdown}>
+            <Typography color={props.warehouse.sizeUsed >= props.warehouse.size ? "error" : "primary"}>
+              Storage space: {formatBigNumber(props.warehouse.sizeUsed)} / {formatBigNumber(props.warehouse.size)}
+            </Typography>
+          </Tooltip>
+        </Box>
 
-      <ButtonWithTooltip
-        disabledTooltip={canAffordUpgrade ? "" : "Insufficient corporation funds"}
-        onClick={upgradeWarehouseOnClick}
-      >
-        Upgrade Warehouse Size -&nbsp;
-        <MoneyCost money={sizeUpgradeCost} corp={corp} />
-      </ButtonWithTooltip>
+        <ButtonWithTooltip
+          disabledTooltip={canAffordUpgrade ? "" : "Insufficient corporation funds"}
+          onClick={upgradeWarehouseOnClick}
+        >
+          Upgrade Warehouse Size -&nbsp;
+          <MoneyCost money={sizeUpgradeCost} corp={corp} />
+        </ButtonWithTooltip>
 
-      <Typography>This industry uses the following equation for its production: </Typography>
-      <br />
-      <Typography>
-        <IndustryProductEquation key={division.name} division={division} />
-      </Typography>
-      <br />
-      <Typography>
-        To get started with production, purchase your required materials or import them from another of your company's
-        divisions.
-      </Typography>
-      <br />
-      <Typography style={{ whiteSpace: "pre-wrap" }} className={classes.retainHeight}>
-        {prevState} {stateBar} {nextState}
-      </Typography>
-      {corp.unlocks.has(CorpUnlockName.SmartSupply) && (
-        <>
-          <Button onClick={() => setSmartSupplyOpen(true)}>Configure Smart Supply</Button>
-          <SmartSupplyModal
-            open={smartSupplyOpen}
-            onClose={() => setSmartSupplyOpen(false)}
-            warehouse={props.warehouse}
-          />
-        </>
-      )}
-
+        <Typography>This industry uses the following equation for its production: </Typography>
+        <br />
+        <Typography>
+          <IndustryProductEquation key={division.name} division={division} />
+        </Typography>
+        <br />
+        <Typography>
+          To get started with production, purchase your required materials or import them from another of your company's
+          divisions.
+        </Typography>
+        <br />
+        <Typography style={{ whiteSpace: "pre-wrap" }} className={classes.retainHeight}>
+          {prevState} {stateBar} {nextState}
+        </Typography>
+        {corp.unlocks.has(CorpUnlockName.SmartSupply) && (
+          <>
+            <Button onClick={() => setSmartSupplyOpen(true)}>Configure Smart Supply</Button>
+            <SmartSupplyModal
+              open={smartSupplyOpen}
+              onClose={() => setSmartSupplyOpen(false)}
+              warehouse={props.warehouse}
+            />
+          </>
+        )}
+      </Paper>
       {mats}
-
       {productElements}
-    </Paper>
+    </>
   );
 }
 
