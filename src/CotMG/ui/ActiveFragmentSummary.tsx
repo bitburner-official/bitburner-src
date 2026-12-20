@@ -53,7 +53,7 @@ export function ActiveFragmentSummary(props: IProps): React.ReactElement {
   });
 
   return (
-    <Paper sx={{ mb: 1 }}>
+    <Paper sx={{ p: 1, mb: 1 }}>
       <Typography variant="h5">Summary of active fragments:</Typography>
       <Table sx={{ display: "table", width: "100%" }}>
         <TableBody>
