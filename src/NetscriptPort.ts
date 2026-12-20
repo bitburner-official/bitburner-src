@@ -18,6 +18,52 @@ function isSymbol(value: unknown): value is symbol {
   return typeof value === "symbol";
 }
 
+const portDataCopier = {
+  isPlainCache: new WeakMap<object, boolean>(),
+
+  copy(data: object): unknown {
+    let isPlain = portDataCopier.isPlainCache.get(data);
+    if (isPlain === undefined) {
+      isPlain = portDataCopier.isPlain(data);
+      portDataCopier.isPlainCache.set(data, isPlain);
+    }
+    return isPlain ? portDataCopier.copyPlain(data) : structuredClone(data);
+  },
+
+  isPlain(value: unknown, seen = new Set<object>(), depth = 0): boolean {
+    if (!isObjectLike(value)) return true;
+
+    if (seen.has(value)) return false;
+    seen.add(value);
+
+    if (depth > 100) return false;
+
+    const isOrdinary = Array.isArray(value)
+      ? portDataCopier.isOrdinaryArray(value)
+      : Object.getPrototypeOf(value) === Object.prototype;
+    return isOrdinary && Object.values(value).every((child) => portDataCopier.isPlain(child, seen, depth + 1));
+  },
+
+  isOrdinaryArray(array: unknown[]): boolean {
+    if (array.length === 0) return Object.keys(array).length === 0;
+
+    const keys = Object.keys(array);
+    const lastIndex = array.length - 1;
+    return keys.length === array.length && keys[lastIndex] === String(lastIndex);
+  },
+
+  copyPlain(value: unknown): unknown {
+    if (!isObjectLike(value)) return value;
+    if (Array.isArray(value)) return value.map((child) => portDataCopier.copyPlain(child));
+
+    const copy: Record<string, unknown> = { ...value };
+    for (const key of Object.keys(copy)) {
+      if (isObjectLike(copy[key])) copy[key] = portDataCopier.copyPlain(copy[key]);
+    }
+    return copy;
+  },
+};
+
 /** Gets the numbered port, initializing it if it doesn't already exist.
  * Only using for functions that write data/resolvers. Use NetscriptPorts.get(n) for */
 export function getPort(n: PortNumber) {
@@ -84,7 +130,7 @@ export class PortHandle implements NetscriptPort {
     const port = NetscriptPorts.get(this.n);
     if (!port || !port.data.length) return emptyPortData;
     // Needed to avoid exposing internal objects.
-    return isObjectLike(port.data[0]) ? structuredClone(port.data[0]) : port.data[0];
+    return isObjectLike(port.data[0]) ? portDataCopier.copy(port.data[0]) : port.data[0];
   }
 
   nextWrite(): Promise<void> {
