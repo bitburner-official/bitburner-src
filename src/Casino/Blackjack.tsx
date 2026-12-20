@@ -304,7 +304,7 @@ export class Blackjack extends React.Component<Record<string, never>, State> {
         {(gameInProgress || result !== Result.Pending) && (
           <>
             <Box display="flex">
-              <Paper elevation={2}>
+              <Paper elevation={2} sx={{ p: 1 }}>
                 <Typography>Player</Typography>
                 {playerHand.cards.map((card, i) => (
                   <ReactCard card={card} key={i} />
@@ -322,7 +322,7 @@ export class Blackjack extends React.Component<Record<string, never>, State> {
             <br />
 
             <Box display="flex">
-              <Paper elevation={2}>
+              <Paper elevation={2} sx={{ p: 1 }}>
                 <Typography>Dealer</Typography>
                 {dealerHand.cards.map((card, i) => (
                   // Hide every card except the first while game is in progress
