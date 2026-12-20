@@ -19,7 +19,7 @@ function formatEffect(effect: number, type: FragmentType): string {
     return Effect(type).replace(/-*x%/, formatPercent(effect - 1));
   } else if (Effect(type).includes("-x%")) {
     const perc = formatPercent(1 - 1 / effect);
-    return Effect(type).replace(/-x%/, perc);
+    return Effect(type).replace(/x%/, perc);
   } else {
     return Effect(type);
   }

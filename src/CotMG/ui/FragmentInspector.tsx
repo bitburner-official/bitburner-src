@@ -61,7 +61,7 @@ export function FragmentInspector(props: IProps): React.ReactElement {
   } else if (Effect(f.type).includes("-x%")) {
     const effectAmt = props.gift.effect(props.fragment);
     const perc = formatPercent(1 - 1 / effectAmt);
-    effect = Effect(f.type).replace(/-x%/, perc);
+    effect = Effect(f.type).replace(/x%/, perc);
   }
 
   return (
