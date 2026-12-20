@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { Player } from "@player";
 import { Money } from "../ui/React/Money";
 import { BetInput } from "./BetInput";
-import { hasEnoughMoney, reachedLimit, win } from "./Game";
+import { hasEnoughMoney, checkCasinoLimit, applyCasinoOutcome } from "./Game";
 import { WHRNG } from "./RNG";
 import { trusted } from "./utils";
 
@@ -143,7 +143,7 @@ export function SlotMachine(): React.ReactElement {
   const [locks, setLocks] = useState<number[]>([0, 0, 0, 0, 0]);
   const [investment, setInvestment] = useState(initialBet);
   const [canPlay, setCanPlay] = useState(true);
-  const [status, setStatus] = useState<string | JSX.Element>("waiting");
+  const [status, setStatus] = useState<string | React.JSX.Element>("waiting");
 
   useEffect(() => {
     const i = window.setInterval(step, 50);
@@ -187,11 +187,11 @@ export function SlotMachine(): React.ReactElement {
   }
 
   function play(): void {
-    if (reachedLimit() || !hasEnoughMoney(investment)) {
+    if (checkCasinoLimit() || !hasEnoughMoney(investment)) {
       return;
     }
     setStatus("playing");
-    win(-investment);
+    applyCasinoOutcome(-investment);
     if (!canPlay) return;
     unlock();
     setTimeout(lock, rng.random() * 2000 + 1000);
@@ -233,7 +233,7 @@ export function SlotMachine(): React.ReactElement {
       if (count < 3) continue;
       const payout = getPayout(data[0], count - 3);
       gains += investment * payout;
-      win(investment * payout);
+      applyCasinoOutcome(investment * payout);
     }
 
     setStatus(

@@ -10,7 +10,7 @@ import { initStockMarket, isStockMarketInitialized, StockMarket } from "../../St
 import { cachePrefixes } from "../models/dictionaryData";
 import type { DarknetServer } from "../../Server/DarknetServer";
 import { resolveCacheFilePath } from "../../Paths/CacheFilePath";
-import type { CacheResult, CacheReward } from "@nsdefs";
+import type { CacheResult, CacheReward, Result } from "@nsdefs";
 import { addClue, cctCooldownReached } from "./effects";
 import { getBitNodeMultipliers } from "../../BitNode/BitNode";
 import { pluralize } from "../../utils/I18nUtils";
@@ -21,7 +21,11 @@ export const generateCacheFilename = (isPhishingCache: boolean, prefix?: string)
   return resolveCacheFilePath(`${filenamePrefix}_${Math.random().toString().substring(2, 5)}${suffix}`);
 };
 
-export const addCacheToServer = (server: DarknetServer, isPhishingCache: boolean, prefix?: string) => {
+export const addCacheToServer: (
+  server: DarknetServer,
+  isPhishingCache: boolean,
+  prefix?: string,
+) => Result<{ cacheFilename: string }> = (server, isPhishingCache, prefix) => {
   const cacheFilename = generateCacheFilename(isPhishingCache, prefix);
   if (!cacheFilename) {
     return { success: false, message: `Cannot generate path. prefix: ${prefix}` };

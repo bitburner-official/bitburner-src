@@ -9,7 +9,7 @@ import { BetInput } from "./BetInput";
 import { Deck } from "./CardDeck/Deck";
 import { Hand } from "./CardDeck/Hand";
 import { ReactCard } from "./CardDeck/ReactCard";
-import { hasEnoughMoney, reachedLimit, win } from "./Game";
+import { hasEnoughMoney, checkCasinoLimit, applyCasinoOutcome } from "./Game";
 import { exceptionAlert } from "../utils/helpers/exceptionAlert";
 
 const initialBet = 1e6;
@@ -59,11 +59,11 @@ export class Blackjack extends React.Component<Record<string, never>, State> {
   }
 
   startGame = (): void => {
-    if (reachedLimit() || !hasEnoughMoney(this.state.bet)) {
+    if (checkCasinoLimit() || !hasEnoughMoney(this.state.bet)) {
       return;
     }
 
-    win(-this.state.bet);
+    applyCasinoOutcome(-this.state.bet);
 
     const playerHand = new Hand([this.deck.safeDrawCard(), this.deck.safeDrawCard()]);
     const dealerHand = new Hand([this.deck.safeDrawCard(), this.deck.safeDrawCard()]);
@@ -227,7 +227,7 @@ export class Blackjack extends React.Component<Record<string, never>, State> {
         gains = 0;
         break;
     }
-    win(gains);
+    applyCasinoOutcome(gains);
     this.setState({
       gameInProgress: false,
       result,

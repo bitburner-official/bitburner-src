@@ -55,11 +55,6 @@ interface IMainProps {
 function MainPage({ faction, rerender, onAugmentations }: IMainProps): React.ReactElement {
   const factionInfo = faction.getInfo();
 
-  function startWork(): void {
-    Player.startFocusing();
-    Router.toPage(Page.Work);
-  }
-
   function startFieldWork(faction: Faction): void {
     Player.startWork(
       new FactionWork({
@@ -68,7 +63,6 @@ function MainPage({ faction, rerender, onAugmentations }: IMainProps): React.Rea
         factionWorkType: FactionWorkType.field,
       }),
     );
-    startWork();
   }
 
   function startHackingContracts(faction: Faction): void {
@@ -79,7 +73,6 @@ function MainPage({ faction, rerender, onAugmentations }: IMainProps): React.Rea
         factionWorkType: FactionWorkType.hacking,
       }),
     );
-    startWork();
   }
 
   function startSecurityWork(faction: Faction): void {
@@ -90,7 +83,6 @@ function MainPage({ faction, rerender, onAugmentations }: IMainProps): React.Rea
         factionWorkType: FactionWorkType.security,
       }),
     );
-    startWork();
   }
 
   // We have a special flag for whether this faction is the player's

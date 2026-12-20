@@ -14,7 +14,7 @@ import { CONSTANTS } from "../../../Constants";
 import { hasAugmentationPrereqs } from "../../../Faction/FactionHelpers";
 import { PurchaseAugmentationsOrderSetting } from "../../../Settings/SettingEnums";
 import { Settings } from "../../../Settings/Settings";
-import { Page, Router } from "../../../ui/Router";
+import { Router } from "../../../ui/Router";
 import { ConfirmationModal } from "../../../ui/React/ConfirmationModal";
 import { Money } from "../../../ui/React/Money";
 import { formatNumberNoSuffix } from "../../../ui/formatNumber";
@@ -202,13 +202,12 @@ export const GraftingRoot = (): React.ReactElement => {
                       augmentation: selected.name,
                       singularity: false,
                     }),
+                    true,
                   );
-                  Player.startFocusing();
-                  Router.toPage(Page.Work);
                 }}
                 confirmationText={
                   <Typography component="div" paddingBottom="1rem">
-                    Cancelling grafting will <b>not</b> save grafting progress, and the money you spend will <b>not</b>{" "}
+                    Cancelling grafting will <b>not</b> save grafting progress, and the money you spent will <b>not</b>{" "}
                     be returned.
                     {!Player.hasAugmentation(AugmentationName.CongruityImplant) &&
                       selectedAug !== AugmentationName.CongruityImplant && (

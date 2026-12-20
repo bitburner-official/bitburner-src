@@ -422,3 +422,17 @@ describe("production", () => {
     );
   });
 });
+
+// Ensure the division recoupable value is correct when players purchase a warehouse before expanding to a city.
+// See https://github.com/bitburner-official/bitburner-src/pull/3223 for more information.
+test("division recoupable value", () => {
+  const ns = getNS();
+  ns.corporation.createCorporation("Corp", false);
+  ns.corporation.expandIndustry("Restaurant", "Restaurant");
+  ns.corporation.purchaseWarehouse("Restaurant", "Aevum");
+  processCycles(5);
+  expect(Player.corporation?.divisions.get("Restaurant")?.calculateRecoupableValue()).toBe(7.5e9);
+  ns.corporation.expandCity("Restaurant", "Aevum");
+  processCycles(5);
+  expect(ns.corporation.getInvestmentOffer().funds).toBeLessThan(2e10);
+});

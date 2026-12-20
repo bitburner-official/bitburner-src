@@ -1,6 +1,6 @@
 import { Terminal } from "../../Terminal";
 import { BaseServer } from "../../Server/BaseServer";
-import { PromptEvent } from "../../ui/React/PromptManager";
+import { PromptEvent } from "../../ui/UIEventEmitter";
 import { getAllDirectories, type Directory } from "../../Paths/Directory";
 import type { ProgramFilePath } from "../../Paths/ProgramFilePath";
 import type { IReturnStatus } from "../../types";

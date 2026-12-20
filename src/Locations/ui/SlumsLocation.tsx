@@ -10,7 +10,6 @@ import Tooltip from "@mui/material/Tooltip";
 import { Crimes } from "../../Crime/Crimes";
 
 import { formatPercent } from "../../ui/formatNumber";
-import { Page, Router } from "../../ui/Router";
 import { Player } from "@player";
 import { Box } from "@mui/material";
 import { Crime } from "../../Crime/Crime";
@@ -23,8 +22,6 @@ export function SlumsLocation(): React.ReactElement {
   function doCrime(e: React.MouseEvent<HTMLElement>, crime: Crime) {
     if (!e.isTrusted) return;
     crime.commit();
-    Router.toPage(Page.Work);
-    Player.focus = true;
   }
 
   return (

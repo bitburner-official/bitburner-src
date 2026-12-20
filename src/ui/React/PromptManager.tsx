@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { EventEmitter } from "../../utils/EventEmitter";
+import { type Prompt, PromptEvent } from "../UIEventEmitter";
 import { Modal } from "./Modal";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -8,14 +8,6 @@ import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import { KEY } from "../../utils/KeyboardEventKey";
 import { Terminal } from "../../Terminal";
-
-export const PromptEvent = new EventEmitter<[Prompt]>();
-
-interface Prompt {
-  txt: string;
-  options?: { type?: string; choices?: string[] };
-  resolve: (result: boolean | string) => void;
-}
 
 export function PromptManager({ hidden }: { hidden: boolean }): React.ReactElement {
   const [prompt, setPrompt] = useState<Prompt | null>(null);

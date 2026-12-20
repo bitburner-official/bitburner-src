@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { hasEnoughMoney, reachedLimit, win } from "./Game";
+import { hasEnoughMoney, checkCasinoLimit, applyCasinoOutcome } from "./Game";
 import { BadRNG } from "./RNG";
 import { trusted } from "./utils";
 
@@ -24,7 +24,7 @@ export function CoinFlip(): React.ReactElement {
   const [playLock, setPlayLock] = useState(false);
 
   function play(guess: CoinFlipResult): void {
-    if (reachedLimit() || !hasEnoughMoney(investment)) {
+    if (checkCasinoLimit() || !hasEnoughMoney(investment)) {
       return;
     }
     const v = BadRNG.random();
@@ -54,9 +54,9 @@ export function CoinFlip(): React.ReactElement {
 
     setTimeout(() => setPlayLock(false), 250);
     if (correct) {
-      win(investment);
+      applyCasinoOutcome(investment);
     } else {
-      win(-investment);
+      applyCasinoOutcome(-investment);
     }
   }
 

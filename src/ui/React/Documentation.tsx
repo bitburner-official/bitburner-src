@@ -5,9 +5,10 @@ import { resolvePage } from "../../Documentation/root";
 
 interface Navigator {
   navigate: (s: string, external: boolean) => void;
+  getCurrentPage: () => FilePath | undefined;
 }
 
-export const Navigator = React.createContext<Navigator>({ navigate: () => undefined });
+export const Navigator = React.createContext<Navigator>({ navigate: () => {}, getCurrentPage: () => undefined });
 
 export const useNavigator = (): Navigator => useContext(Navigator);
 
@@ -92,7 +93,7 @@ export const HistoryProvider = (props: React.PropsWithChildren<object>): React.R
   return <Provider value={history}>{props.children}</Provider>;
 };
 
-export function openDocExternally(path: string): void {
+export function getExternalUrl(path: string): string | undefined {
   const ver = CONSTANTS.isDevBranch ? "dev" : "stable";
   let url;
   if (path.startsWith("http://") || path.startsWith("https://")) {
@@ -100,7 +101,8 @@ export function openDocExternally(path: string): void {
   } else {
     const title = resolvePage(path).pageName;
     if (title == null) {
-      return; // An error was already printed to console
+      // An error was already printed to console
+      return;
     }
     url = `https://github.com/bitburner-official/bitburner-src/blob/${ver}/`;
     if (title.startsWith("nsDoc/")) {
@@ -109,7 +111,16 @@ export function openDocExternally(path: string): void {
       url += `src/Documentation/doc/${title}`;
     }
   }
-  window.open(url, "_newtab");
+  return url;
+}
+
+export function openDocExternally(path: string): void {
+  const externalUrl = getExternalUrl(path);
+  if (externalUrl === undefined) {
+    // An error was already printed to console
+    return;
+  }
+  window.open(externalUrl, "_newtab");
 }
 
 /**
