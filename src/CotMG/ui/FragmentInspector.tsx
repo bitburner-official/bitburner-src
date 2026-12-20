@@ -25,7 +25,7 @@ export function FragmentInspector(props: IProps): React.ReactElement {
 
   if (props.fragment === undefined) {
     return (
-      <Paper sx={{ flexGrow: 1 }}>
+      <Paper sx={{ p: 1, flexGrow: 1 }}>
         <Typography>
           [X, Y] {props.x}, {props.y}
           <br />
@@ -65,7 +65,7 @@ export function FragmentInspector(props: IProps): React.ReactElement {
   }
 
   return (
-    <Paper sx={{ flexGrow: 1 }}>
+    <Paper sx={{ p: 1, flexGrow: 1 }}>
       <Typography>
         [X, Y] {props.x}, {props.y}
         <br />
