@@ -26,9 +26,7 @@ export function TravelConfirmationModal(props: IProps): React.ReactElement {
       </Typography>
       <br />
       <br />
-      <Button onClick={travel}>
-        <Typography>Travel</Typography>
-      </Button>
+      <Button onClick={travel}>Travel</Button>
       <Button onClick={() => props.onClose()}>Cancel</Button>
     </Modal>
   );
