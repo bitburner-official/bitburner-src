@@ -365,7 +365,7 @@ export function DivisionOffice(props: OfficeProps): React.ReactElement {
     corp.funds < 0 ? "Insufficient corporation funds" : partyPending ? "A party is already pending for this cycle" : "";
 
   return (
-    <Paper>
+    <Paper sx={{ p: 1 }}>
       <Typography>Office Space</Typography>
       <Typography>
         Size: {props.office.numEmployees} / {props.office.size} employees

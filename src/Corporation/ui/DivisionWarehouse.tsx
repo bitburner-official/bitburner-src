@@ -130,7 +130,7 @@ function WarehouseRoot(props: WarehouseProps): React.ReactElement {
     breakdownItems.length > 0 ? <StatsTable rows={breakdownItems} paddingLeft="1em" /> : <>No items in storage.</>;
 
   return (
-    <Paper>
+    <Paper sx={{ p: 1 }}>
       <Box display="flex" alignItems="center">
         <Tooltip title={breakdown}>
           <Typography color={props.warehouse.sizeUsed >= props.warehouse.size ? "error" : "primary"}>
@@ -202,7 +202,7 @@ function EmptyWarehouse(props: IEmptyProps): React.ReactElement {
     props.rerender();
   }
   return (
-    <Paper>
+    <Paper sx={{ p: 1 }}>
       <ButtonWithTooltip onClick={newWarehouse} disabledTooltip={disabledText}>
         Purchase Warehouse (
         <MoneyCost money={corpConstants.warehouseInitialCost} corp={corp} />)

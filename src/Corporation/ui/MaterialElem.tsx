@@ -97,7 +97,7 @@ export function MaterialElem(props: IMaterialProps): React.ReactElement {
 
   return (
     <Paper>
-      <Box sx={{ display: "grid", gridTemplateColumns: "2fr 1fr", m: "5px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "2fr 1fr", m: 1 }}>
         <Box>
           <Tooltip title={<StatsTable rows={gainBreakdown} />}>
             <Typography>

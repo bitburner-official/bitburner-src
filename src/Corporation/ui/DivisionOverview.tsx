@@ -117,7 +117,7 @@ export function DivisionOverview(props: DivisionOverviewProps): React.ReactEleme
   }
 
   return (
-    <Paper>
+    <Paper sx={{ p: 1 }}>
       <Typography>
         Industry: {division.industry} (Corp Funds: <Money money={corp.funds} />)
       </Typography>

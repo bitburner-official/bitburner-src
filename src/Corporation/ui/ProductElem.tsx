@@ -68,7 +68,7 @@ export function ProductElem(props: IProductProps): React.ReactElement {
     "Limit Production" + (productionLimit !== null ? " (" + formatBigNumber(productionLimit) + ")" : "");
 
   return (
-    <Paper>
+    <Paper sx={{ p: 1 }}>
       {!product.finished ? (
         <>
           <Typography>
