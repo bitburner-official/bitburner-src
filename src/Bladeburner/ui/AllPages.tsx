@@ -29,7 +29,7 @@ export function AllPages({ bladeburner }: IProps): React.ReactElement {
         <Tab label="BlackOps" />
         <Tab label="Skills" />
       </Tabs>
-      <Box sx={{ p: 1 }}>
+      <Box sx={{ py: 1 }}>
         {value === 0 && <GeneralActionPage bladeburner={bladeburner} />}
         {value === 1 && <ContractPage bladeburner={bladeburner} />}
         {value === 2 && <OperationPage bladeburner={bladeburner} />}
