@@ -54,7 +54,7 @@ export function Effect(type: FragmentType): string {
       return "+x% hacknet production";
     }
     case FragmentTypeEnum.HacknetCost: {
-      return "-x% cheaper hacknet costs";
+      return "-x% hacknet costs";
     }
     case FragmentTypeEnum.Rep: {
       return "+x% reputation from factions and companies";
