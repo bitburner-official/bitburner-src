@@ -68,7 +68,7 @@ Y against which to align the top left of the fragment. Must be a non-negative in
 
 boolean
 
-The fragment at \[rootX, rootY\], if any.
+true if the fragment was removed, false otherwise.
 
 ## Remarks
 
