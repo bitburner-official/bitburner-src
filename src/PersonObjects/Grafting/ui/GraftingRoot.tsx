@@ -180,10 +180,7 @@ export const GraftingRoot = (): React.ReactElement => {
                     disabled={!selected.checkResult.success}
                   >
                     Graft Augmentation (
-                    <Typography>
-                      <Money money={graftableAugmentations[selected.name].cost} forPurchase={true} />
-                    </Typography>
-                    )
+                    <Money money={graftableAugmentations[selected.name].cost} forPurchase={true} />)
                   </Button>
                 </span>
               </Tooltip>

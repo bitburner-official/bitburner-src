@@ -67,7 +67,7 @@ export function TravelAgencyRoot(): React.ReactElement {
                 return (
                   <React.Fragment key={city}>
                     <Button onClick={() => startTravel(city as CityName)} sx={{ m: 2 }}>
-                      <Typography>Travel to {city}</Typography>
+                      Travel to {city}
                     </Button>
                     <br />
                   </React.Fragment>

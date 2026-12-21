@@ -91,9 +91,7 @@ function BitNodePortal(props: IPortalProps): React.ReactElement {
       >
         {Settings.DisableASCIIArt ? (
           <Button onClick={() => setPortalOpen(true)} sx={{ m: 2 }} aria-description={bitNode.tagline}>
-            <Typography>
-              BitNode-{bitNode.number.toString()}: {bitNode.name}
-            </Typography>
+            BitNode-{bitNode.number.toString()}: {bitNode.name}
           </Button>
         ) : (
           <IconButton
