@@ -1,4 +1,7 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["**/*.js"]
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "include": ["**/*.js", "**/*.mjs"]
 }
