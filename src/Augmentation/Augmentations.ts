@@ -1594,7 +1594,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       repCost: 0,
       moneyCost: 0,
       info:
-        'Allison "Mother" Stanek imparts you with her gift: an ' +
+        'Allison "Mother" Stanek imparts to you her gift: an ' +
         "experimental Augmentation implanted at the base of the neck. " +
         "It allows you to overclock your entire system by carefully " +
         "changing the configuration.",
