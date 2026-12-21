@@ -99,10 +99,10 @@ export const applyWorkStatsExp = (target: Person, workStats: WorkStats, mult = 1
 };
 
 /** Calculate the application of a person's multipliers to a WorkStats object */
-export function multWorkStats(workStats: Partial<WorkStats>, mults: Multipliers, moneyMult = 1, repMult = 1) {
+export function multWorkStats(workStats: Partial<WorkStats>, mults: Multipliers, moneyMult = 1) {
   return {
     money: (workStats.money ?? 0) * moneyMult,
-    reputation: (workStats.reputation ?? 0) * repMult,
+    reputation: workStats.reputation ?? 0,
     hackExp: (workStats.hackExp ?? 0) * mults.hacking_exp,
     strExp: (workStats.strExp ?? 0) * mults.strength_exp,
     defExp: (workStats.defExp ?? 0) * mults.defense_exp,
