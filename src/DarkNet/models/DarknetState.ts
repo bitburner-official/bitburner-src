@@ -93,6 +93,7 @@ export function prestigeDarknetState(prestigeSourceFile: boolean): void {
   DarknetState.labyrinth = null;
   DarknetState.labLocations = {};
   DarknetState.lastPhishingCacheTime = new Date();
+  DarknetState.lastCctRewardTime = new Date();
   DarknetState.lastStormTime = new Date();
   DarknetState.stockPromotions = {};
   DarknetState.migrationInductionServers.clear();
