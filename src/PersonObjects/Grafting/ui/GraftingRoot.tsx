@@ -69,7 +69,7 @@ const AugPreReqsChecklist = (props: IProps): React.ReactElement => {
   );
 };
 
-export const GraftingRoot = (): React.ReactElement => {
+export const GraftingRoot = ({ showBackButton }: { showBackButton: boolean }): React.ReactElement => {
   const graftableAugmentations = useState(GraftableAugmentations())[0];
 
   const [selectedAug, setSelectedAug] = useState<AugmentationName | undefined>(getGraftingAvailableAugs()[0]);
@@ -110,7 +110,7 @@ export const GraftingRoot = (): React.ReactElement => {
 
   return (
     <Container disableGutters maxWidth="lg" sx={{ mx: 0 }}>
-      <Button onClick={() => Router.back()}>Back</Button>
+      {showBackButton && <Button onClick={() => Router.back()}>Back</Button>}
       <Typography variant="h4">Grafting Laboratory</Typography>
       <Typography>
         You find yourself in a secret laboratory, owned by a mysterious researcher.

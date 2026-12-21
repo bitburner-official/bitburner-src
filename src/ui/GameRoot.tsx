@@ -6,7 +6,7 @@ import { makeStyles } from "tss-react/mui";
 import { Player } from "@player";
 import { installAugmentations } from "../Augmentation/AugmentationHelpers";
 import { saveGame, exportGame } from "../SaveObject";
-import { CompletedProgramName, ComplexPage, LocationName, SimplePage } from "@enums";
+import { CompanyName, CompletedProgramName, ComplexPage, LocationName, SimplePage } from "@enums";
 import { ITutorial, iTutorialStart } from "../InteractiveTutorial";
 import { InteractiveTutorialRoot } from "./InteractiveTutorial/InteractiveTutorialRoot";
 import { ITutorialEvents } from "./InteractiveTutorial/ITutorialEvents";
@@ -363,7 +363,11 @@ export function GameRoot(): React.ReactElement {
       break;
     }
     case Page.Grafting: {
-      mainPage = <GraftingRoot />;
+      const previousPage = pages.at(1);
+      const showBackButton =
+        (previousPage?.page === Page.Job && CompanyName.VitaLife in Player.jobs) ||
+        (previousPage?.page === Page.Location && previousPage.location.name === LocationName.NewTokyoVitaLife);
+      mainPage = <GraftingRoot showBackButton={showBackButton} />;
       break;
     }
     case Page.Travel: {
