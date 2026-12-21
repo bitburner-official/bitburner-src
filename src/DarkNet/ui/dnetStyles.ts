@@ -22,7 +22,7 @@ export const dnetStyles = makeStyles<unknown, dwColors>({ uniqId: "dnetStyles" }
     height: "calc(100vh - 80px)",
     overflow: "scroll",
     position: "relative",
-    border: "solid 1px " + theme.colors.secondary,
+    border: "solid 1px " + Settings.theme.welllight,
   },
   button: {
     color: theme.colors.white,
