@@ -67,10 +67,12 @@ async function handleRequest(request, response) {
     });
     response.end(request.method === "HEAD" ? undefined : content);
   } catch (error) {
-    console.error(error);
     const code = error instanceof Error && "code" in error ? error.code : undefined;
     const notFound = code === "ENOENT" || code === "EISDIR";
     const forbidden = code === "EACCES" || code === "EPERM";
+    if (!notFound && !forbidden) {
+      console.error(error);
+    }
     const status = notFound ? 404 : forbidden ? 403 : 500;
     response.writeHead(status);
     response.end(notFound ? "Not Found" : forbidden ? "Forbidden" : "Server Error");
@@ -78,7 +80,7 @@ async function handleRequest(request, response) {
 }
 
 const server = createServer((request, response) => {
-  void handleRequest(request, response);
+  handleRequest(request, response).catch((error) => console.error(error));
 });
 
 /** @param {number} startPort */
