@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 
 const DIR = resolve(import.meta.dirname, "../.app");
-const HOST = "127.0.0.1";
+const HOST = "localhost";
 
 /** @type {Record<string, string>} */
 const MIME_TYPES = {
@@ -100,4 +100,4 @@ async function listenOnAvailablePort(startPort) {
   }
 }
 
-await listenOnAvailablePort(3000);
+await listenOnAvailablePort(8000);
