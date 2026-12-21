@@ -14,6 +14,7 @@ import type { CacheResult, CacheReward, Result } from "@nsdefs";
 import { addClue, cctCooldownReached } from "./effects";
 import { getBitNodeMultipliers } from "../../BitNode/BitNode";
 import { pluralize } from "../../utils/I18nUtils";
+import { DarknetState } from "../models/DarknetState";
 
 export const generateCacheFilename = (isPhishingCache: boolean, prefix?: string) => {
   const filenamePrefix = prefix ?? cachePrefixes[Math.floor(Math.random() * cachePrefixes.length)];
@@ -108,6 +109,7 @@ export const getCCTReward = (difficulty: number, server: DarknetServer): Interna
   if (contractFilePaths.length === 0) {
     return getMoneyReward(difficulty);
   }
+  DarknetState.lastCctRewardTime = new Date();
   return { message: `New coding contracts are now available on the network!`, contractFilePaths };
 };
 
