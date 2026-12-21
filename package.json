@@ -131,7 +131,7 @@
     "doc": "bash ./tools/doc.sh",
     "format": "prettier -c --write .",
     "format:report": "prettier -c .",
-    "start": "electron .app/index.html",
+    "start": "node ./tools/serve.mjs",
     "start:dev": "webpack serve --progress --mode development",
     "build": "bash ./tools/build.sh production",
     "build:dev": "bash ./tools/build.sh development",
