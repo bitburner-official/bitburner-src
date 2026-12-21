@@ -1594,7 +1594,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       repCost: 0,
       moneyCost: 0,
       info:
-        'Allison "Mother" Stanek imparts you with her gift. An ' +
+        'Allison "Mother" Stanek imparts you with her gift: an ' +
         "experimental Augmentation implanted at the base of the neck. " +
         "It allows you to overclock your entire system by carefully " +
         "changing the configuration.",
@@ -1634,7 +1634,7 @@ export const Augmentations: Record<AugmentationName, Augmentation> = (() => {
       moneyCost: 0,
       info:
         "The next evolution is near, a union of man and machine. A synthesis greater than the birth of the human " +
-        "organism. Time spent with the gift has allowed for acclimatization of the invasive augment and the toll it takes upon " +
+        "organism. Time spent with the gift has allowed for acclimatization to the invasive augment and the toll it takes upon " +
         "your frame, reducing the stat penalty to 5%.",
       prereqs: [AugmentationName.StaneksGift1],
       isSpecial: true,

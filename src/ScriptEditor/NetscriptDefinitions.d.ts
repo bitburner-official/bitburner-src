@@ -7083,7 +7083,7 @@ interface Stanek {
    * @param rotation - A non-negative integer representing the number of clockwise 90-degree turns to apply. Values
    * greater than 3 wrap around to the 0–3 range.
    * @param fragmentId - ID of the fragment to place.
-   * @returns true if the fragment can be placed at that position. false otherwise.
+   * @returns true if the fragment was placed at that position. false otherwise.
    */
   placeFragment(rootX: number, rootY: number, rotation: number, fragmentId: number): boolean;
   /**
@@ -7104,7 +7104,7 @@ interface Stanek {
    *
    * @param rootX - X against which to align the top left of the fragment. Must be a non-negative integer.
    * @param rootY - Y against which to align the top left of the fragment. Must be a non-negative integer.
-   * @returns The fragment at [rootX, rootY], if any.
+   * @returns true if the fragment was removed, false otherwise.
    */
   removeFragment(rootX: number, rootY: number): boolean;
 
