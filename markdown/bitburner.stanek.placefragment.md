@@ -100,7 +100,7 @@ ID of the fragment to place.
 
 boolean
 
-true if the fragment was placed at that position. false otherwise.
+true if the fragment can be placed at that position. false otherwise.
 
 ## Remarks
 
