@@ -56,9 +56,7 @@ function UpgradeButton(props: IUpgradeButtonProps): React.ReactElement {
           onClick={onClick}
           sx={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}
         >
-          <Box component="span" sx={{ color: "primary.main" }}>
-            {props.upg.name}
-          </Box>
+          <Typography sx={{ display: "block" }}>{props.upg.name}</Typography>
           <Money money={upgradeCost} forPurchase />
         </Button>
       </span>
