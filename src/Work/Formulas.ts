@@ -145,7 +145,6 @@ export const calculateCompanyWorkStats = (
       },
       worker.mults,
       worker.mults.work_money * sf15Mult,
-      sf15Mult,
     ),
     company.expMultiplier * currentNodeMults.CompanyWorkExpGain,
     false,
@@ -153,7 +152,8 @@ export const calculateCompanyWorkStats = (
 
   const jobPerformance = companyPosition.calculateJobPerformance(worker);
 
-  gains.reputation = jobPerformance * worker.mults.company_rep * favorMult * currentNodeMults.CompanyWorkRepGain;
+  gains.reputation =
+    jobPerformance * worker.mults.company_rep * favorMult * sf15Mult * currentNodeMults.CompanyWorkRepGain;
 
   return processWorkStats(worker, gains);
 };
