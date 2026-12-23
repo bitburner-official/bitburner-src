@@ -51,6 +51,12 @@ export function Editor({ onMount, onChange, onUnmount }: EditorProps) {
     );
     monaco.editor.createModel(reactTypes, "typescript", monaco.Uri.file("react.d.ts"));
     monaco.editor.createModel(reactDomTypes, "typescript", monaco.Uri.file("react-dom.d.ts"));
+    // Treat HTTP(S) URLs as untyped ambient modules to prevent TS2792 errors for such imports.
+    monaco.editor.createModel(
+      `declare module "https://*";declare module "http://*";`,
+      "typescript",
+      monaco.Uri.file("global.d.ts"),
+    );
 
     // Initialize monaco editor
     editorRef.current = monaco.editor.create(containerDiv.current, {
