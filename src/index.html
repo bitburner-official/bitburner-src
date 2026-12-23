@@ -13,9 +13,12 @@
     <meta name="msapplication-TileColor" content="#000000" />
     <meta name="msapplication-config" content="dist/browserconfig.xml" />
     <meta name="theme-color" content="#ffffff" />
-
+    <script type="importmap">
+      <%= importMapJson %>
+    </script>
     <style>
-      html, body {
+      html,
+      body {
         margin: 0;
         padding: 0;
         height: 100%;
@@ -39,6 +42,6 @@
     </style>
   </head>
   <body>
-    <div id="root" style="display:flex"></div>
+    <div id="root" style="display: flex"></div>
   </body>
 </html>

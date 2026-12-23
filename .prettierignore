@@ -10,7 +10,8 @@ coverage
 
 editor.main.js
 main.bundle.js
-index.html
+# Only ignore the root index.html; src/index.html must still be formatted
+/index.html
 markdown
 
 package.json

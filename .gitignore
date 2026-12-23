@@ -31,5 +31,6 @@ dist/*.worker.*
 
 .idea/
 *.bundle.*
-index.html
+# Only ignore the root index.html; src/index.html must still be tracked
+/index.html
 tsdoc-metadata.json

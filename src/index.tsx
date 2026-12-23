@@ -2,6 +2,7 @@ import "./utils/Protections"; // Side-effect: Protect against certain unrecovera
 
 import React from "react";
 import ReactDOM from "react-dom";
+import * as ReactJSXRuntime from "react/jsx-runtime";
 
 import { TTheme as Theme, ThemeEvents, refreshTheme } from "./Themes/ui/Theme";
 import { LoadingScreen } from "./ui/LoadingScreen";
@@ -14,6 +15,7 @@ import "./css/font.css";
 initElectron();
 globalThis.React = React;
 globalThis.ReactDOM = ReactDOM;
+globalThis.ReactJSXRuntime = ReactJSXRuntime;
 ReactDOM.render(
   <Theme>
     <LoadingScreen />
