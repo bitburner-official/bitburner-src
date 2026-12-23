@@ -41,3 +41,5 @@ declare module "@catloversg/monaco-vim" {
 declare module "fast-dice-coefficient" {
   export default function dice(a: string, b: string): number;
 }
+
+declare var ReactJSXRuntime: typeof import("react/jsx-runtime");

@@ -6,6 +6,23 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
 const ReactRefreshWebpackPlugin = require("@pmmmwh/react-refresh-webpack-plugin");
 
+function createDataModuleUrl(module, globalName) {
+  const keys = Object.keys(module)
+    .filter((k) => /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) && k !== "default")
+    .join(",");
+  return `data:text/javascript,export default globalThis.${globalName};export const {${keys}}=globalThis.${globalName};`;
+}
+
+function buildImportMap() {
+  return JSON.stringify({
+    imports: {
+      react: createDataModuleUrl(require("react"), "React"),
+      "react-dom": createDataModuleUrl(require("react-dom"), "ReactDOM"),
+      "react/jsx-runtime": createDataModuleUrl(require("react/jsx-runtime"), "ReactJSXRuntime"),
+    },
+  });
+}
+
 /** @type {import("webpack-cli").CallableOption} */
 module.exports = (env, argv) => {
   const isDevServer = (env || {}).WEBPACK_SERVE === true;
@@ -54,6 +71,9 @@ module.exports = (env, argv) => {
   const htmlConfig = {
     title: "Bitburner",
     template: "src/index.html",
+    templateParameters: {
+      importMapJson: buildImportMap(),
+    },
     filename: isDevServer ? "index.html" : "../index.html",
     favicon: "favicon.ico",
     meta: {},
