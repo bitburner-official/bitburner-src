@@ -115,6 +115,17 @@ Get the current theme
 </td></tr>
 <tr><td>
 
+[getThemeOptions()](./bitburner.userinterface.getthemeoptions.md)
+
+
+</td><td>
+
+Get theme options object.
+
+
+</td></tr>
+<tr><td>
+
 [moveTail(x, y, pid)](./bitburner.userinterface.movetail.md)
 
 

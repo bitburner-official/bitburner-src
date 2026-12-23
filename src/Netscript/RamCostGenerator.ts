@@ -465,6 +465,7 @@ const ui = {
   getStyles: 0,
   setStyles: 0,
   resetStyles: 0,
+  getThemeOptions: 0,
   getGameInfo: 0,
   clearTerminal: 0,
   openCodeEditor: 0,

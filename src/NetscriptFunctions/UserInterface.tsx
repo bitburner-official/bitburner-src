@@ -1,7 +1,7 @@
 import React from "react";
 import { UserInterface as IUserInterface } from "@nsdefs";
 import { Settings } from "../Settings/Settings";
-import { ThemeEvents } from "../Themes/ui/Theme";
+import { getThemeOptions, ThemeEvents } from "../Themes/ui/Theme";
 import { defaultTheme } from "../Themes/Themes";
 import { defaultStyles } from "../Themes/Styles";
 import { CONSTANTS } from "../Constants";
@@ -178,6 +178,10 @@ export function NetscriptUserInterface(): InternalAPI<IUserInterface> {
       Settings.styles = { ...defaultStyles };
       ThemeEvents.emit();
       helpers.log(ctx, () => `Reinitialized styles to default`);
+    },
+
+    getThemeOptions: () => {
+      return getThemeOptions();
     },
 
     getGameInfo: () => {
