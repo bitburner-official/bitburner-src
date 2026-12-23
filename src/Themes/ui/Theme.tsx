@@ -1,5 +1,5 @@
 import React from "react";
-import { createTheme, ThemeProvider, Theme, StyledEngineProvider } from "@mui/material/styles";
+import { createTheme, StyledEngineProvider, ThemeProvider, type Theme, type ThemeOptions } from "@mui/material/styles";
 import { EventEmitter } from "../../utils/EventEmitter";
 import { Settings } from "../../Settings/Settings";
 
@@ -59,8 +59,8 @@ declare module "@mui/material/styles" {
 let theme: Theme;
 const themeStyleSheet = new CSSStyleSheet();
 
-export function refreshTheme(): void {
-  theme = createTheme({
+export function getThemeOptions(): ThemeOptions {
+  return {
     colors: {
       hp: Settings.theme.hp,
       money: Settings.theme.money,
@@ -433,7 +433,11 @@ export function refreshTheme(): void {
         },
       },
     },
-  });
+  };
+}
+
+export function refreshTheme(): void {
+  theme = createTheme(getThemeOptions());
 
   document.body.style.backgroundColor = theme.colors.backgroundprimary?.toString() ?? "black";
 

@@ -7389,6 +7389,50 @@ interface UserInterface {
   resetStyles(): void;
 
   /**
+   * Get theme options object.
+   *
+   * @remarks
+   * RAM cost: 0 GB
+   *
+   * This function returns a theme options object similar to the one that the game uses internally to define its UI
+   * theme. Players can use this object to customize their own UI components to fit the game's theme.
+   *
+   * This object is intended to be used as a base for customizing the theme of a compatible UI library. Players may pass
+   * it through as-is or merge it with their own theme options. However, this requires relying on the UI library's
+   * theming API and the structure of this object, neither of which is guaranteed to remain the same. The game may
+   * change its UI library or the structure of its theme options object at any time without notice. Players who choose
+   * to rely on them must be prepared to update their code when such changes occur.
+   *
+   * In particular:
+   *
+   * - Players may choose to use the same UI library as the game for convenience and pass these options directly into
+   *   its theming system rather than styling components from scratch. However, this couples their scripts to the game's
+   *   internal implementation, which may change or switch UI libraries at any time.
+   *
+   * - There is no setter API (such as `setThemeOptions`) for this object. This API is for reading only.
+   *
+   * - The return type is `any` intentionally because the structure of this object depends on the UI library used
+   *   internally by the game.
+   *
+   * @example
+   * ```jsx
+   * import Button from "https://esm.sh/@mui/material@5.18.0/Button?external=react,react-dom";
+   * import { createTheme, ThemeProvider } from "https://esm.sh/@mui/material@5.18.0/styles?external=react,react-dom";
+   * export async function main(ns) {
+   *   ns.ui.openTail();
+   *   ns.printRaw(
+   *     <ThemeProvider theme={createTheme(ns.ui.getThemeOptions())}>
+   *       <Button>Foo</Button>
+   *     </ThemeProvider>
+   *   );
+   * }
+   * ```
+   *
+   * @returns A theme options object similar to the one that the game uses internally to define its UI theme
+   */
+  getThemeOptions(): any;
+
+  /**
    * Gets the current game information (version, commit, ...)
    * @remarks
    * RAM cost: 0 GB
