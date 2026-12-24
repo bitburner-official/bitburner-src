@@ -1,11 +1,10 @@
 import React, { type CSSProperties, useEffect, useState } from "react";
-import { Theme } from "@mui/material";
+import type { SxProps, Theme } from "@mui/material";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Fade from "@mui/material/Fade";
 import M from "@mui/material/Modal";
 import { makeStyles } from "tss-react/mui";
-import { SxProps } from "@mui/system";
 import CloseIcon from "@mui/icons-material/Close";
 
 const useStyles = makeStyles()((theme: Theme) => ({

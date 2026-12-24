@@ -1,5 +1,5 @@
 import React from "react";
-import type { SxProps } from "@mui/system";
+import type { SxProps } from "@mui/material";
 import { nsApiPages } from "../pages";
 import { AutoCompleteSearchBox } from "../../ui/AutoCompleteSearchBox";
 
