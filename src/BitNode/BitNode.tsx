@@ -452,7 +452,7 @@ export function initBitNodes() {
         {FactionName.ChurchOfTheMachineGod} has rallied far more support than anyone would have hoped.
         <br />
         <br />
-        Their leader, Allison "Mother" Stanek is said to have created her own augmentation whose power goes beyond any
+        Their leader, Allison "Mother" Stanek, is said to have created her own augmentation whose power goes beyond any
         other. Find her in {CityName.Chongqing} and gain her trust.
         <br />
         <br />

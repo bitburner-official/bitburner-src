@@ -117,7 +117,7 @@ export function SpecialLocation(props: SpecialLocationProps): React.ReactElement
     ) {
       PromptEvent.emit({
         txt:
-          `After joining the Bladeburner division, you will immediately receive "${AugmentationName.BladesSimulacrum}"\n` +
+          `After joining the Bladeburner division, you will immediately receive the "${AugmentationName.BladesSimulacrum}"\n` +
           `augmentation and won't be able to accept Stanek's Gift. If you want to accept Stanek's Gift,\n` +
           `you must do that before joining the Bladeburner division.\n\n` +
           "Do you really want to join the Bladeburner division now?",
