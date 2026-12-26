@@ -110,7 +110,7 @@ export function MainBoard(props: IProps): React.ReactElement {
       <Tooltip
         title={
           <Typography>
-            WARNING: This will remove all active fragment from the grid. <br />
+            WARNING: This will remove all active fragments from the grid. <br />
             All accumulated charges will be lost.
           </Typography>
         }
