@@ -32,9 +32,6 @@ enum iTutorialSteps {
   TerminalTailOutcome,
 
   // Finishing off
-  GoToHacknetNodesPage,
-  HacknetNodesIntroduction,
-  HacknetNodesGoToWorldPage,
   WorldDescription,
   DocumentationInfo,
 
@@ -71,9 +68,6 @@ const ITutorial = {
     [iTutorialSteps.ActiveScriptsDescription]: false,
     [iTutorialSteps.TerminalTail]: false,
     [iTutorialSteps.TerminalTailOutcome]: false,
-    [iTutorialSteps.GoToHacknetNodesPage]: false,
-    [iTutorialSteps.HacknetNodesIntroduction]: false,
-    [iTutorialSteps.HacknetNodesGoToWorldPage]: false,
     [iTutorialSteps.WorldDescription]: false,
     [iTutorialSteps.DocumentationInfo]: false,
     [iTutorialSteps.End]: false,

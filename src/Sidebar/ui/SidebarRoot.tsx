@@ -138,10 +138,7 @@ export function SidebarRoot(props: { page: Page }): React.ReactElement {
     case iTutorialSteps.TerminalGoToActiveScriptsPage:
       flash = Page.ActiveScripts;
       break;
-    case iTutorialSteps.GoToHacknetNodesPage:
-      flash = Page.Hacknet;
-      break;
-    case iTutorialSteps.HacknetNodesGoToWorldPage:
+    case iTutorialSteps.TerminalTailOutcome:
       flash = Page.City;
       break;
     case iTutorialSteps.WorldDescription:

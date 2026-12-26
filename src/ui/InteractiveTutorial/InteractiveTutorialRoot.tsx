@@ -8,7 +8,6 @@ import ListItem from "@mui/material/ListItem";
 import EqualizerIcon from "@mui/icons-material/Equalizer";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import HelpIcon from "@mui/icons-material/Help";
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import StorageIcon from "@mui/icons-material/Storage";
 import LocationCityIcon from "@mui/icons-material/LocationCity";
 
@@ -463,45 +462,7 @@ export async function main(ns) {
             in the main navigation menu to look at the documentation.
             <br />
             <br />
-            For now, let's move on to something else!
-          </Typography>
-        </>
-      ),
-      canNext: true,
-    },
-    [iTutorialSteps.GoToHacknetNodesPage as number]: {
-      content: (
-        <>
-          <Typography>
-            Hacking is not the only way to earn money. One other way to passively earn money is by purchasing and
-            upgrading Hacknet Nodes. Let's go to
-          </Typography>
-          <ListItem>
-            <AccountTreeIcon color={"error"} />
-            <Typography color={"error"}>Hacknet</Typography>
-          </ListItem>
-          <Typography>through the main navigation menu now.</Typography>
-        </>
-      ),
-      canNext: false,
-    },
-    [iTutorialSteps.HacknetNodesIntroduction as number]: {
-      content: (
-        <Typography>
-          Here you can purchase new Hacknet Nodes and upgrade your existing ones. Let's purchase a new one now.
-        </Typography>
-      ),
-      canNext: true,
-    },
-    [iTutorialSteps.HacknetNodesGoToWorldPage as number]: {
-      content: (
-        <>
-          <Typography>
-            You just purchased a Hacknet Node! This Hacknet Node will passively earn you money over time, both online
-            and offline. When you get enough money, you can upgrade your newly-purchased Hacknet Node below.
-            <br />
-            <br />
-            Let's go to
+            For now, let's go to
           </Typography>
           <ListItem>
             <LocationCityIcon color={"error"} />
