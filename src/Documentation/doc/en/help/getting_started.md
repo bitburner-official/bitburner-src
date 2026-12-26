@@ -26,9 +26,8 @@ Now, we'll kill this [Script](../basic/scripts.md). There are two ways to do thi
 - You can go to the `Active Scripts` page (Alt + s) and press the `Kill Script` button for `n00dles.js`.
 
 If you skipped the introductory tutorial, then ignore the part above.
-Instead, go to the `Hacknet Nodes` page (Alt + h) and purchase a [Hacknet Node](../basic/hacknet_nodes.md) to start generating some passive income.
 
-## Creating our First Script
+### Creating our First Script
 
 Now, we'll create a generic [hacking](../basic/hacking.md) [Script](../basic/scripts.md) that can be used early on in the game (or throughout the entire game, if you want). This script is usually called "early hack template" or EHT.
 
@@ -163,7 +162,7 @@ The await keyword is needed for `hack()` / `grow()` / `weaken()` because these c
 If you forget to await these commands, you will get an exception saying you tried to do multiple things at once, because your code will immediately finish the function call without waiting for the operation to be done.
 Also important is that await can only be used in functions marked `async` (note that `main()` is marked `async`).
 
-## Running our Scripts
+### Running our Scripts
 
 Now we want to start running our [hacking](../basic/hacking.md) [Script](../basic/scripts.md) so that it can start earning us money and experience.
 Our home computer only has 8GB of [RAM](../basic/ram.md), and we'll be using it for something else later.
@@ -322,7 +321,7 @@ After running all of these `Terminal` commands, our [Scripts](../basic/scripts.m
 These will earn money and hacking experience over time.
 These gains will be really slow right now, but they will increase once our hacking skill rises and we start running more [Scripts](../basic/scripts.md).
 
-## Increasing Hacking Level
+### Increasing Hacking Level
 
 There are many [Servers](../basic/servers.md) besides `n00dles` that can be hacked, but they have higher required hacking levels.
 Therefore, we should raise our hacking level.
@@ -346,7 +345,7 @@ You can check how much hacking experience you have by going to the `Stats` tab (
 Since studying at Rothman University earns you 1 experience per second, this will take 174 seconds, or approximately 3 minutes.
 Feel free to do something in the meantime!
 
-## Editing our Hacking Script
+### Editing our Hacking Script
 
 Now that we have a hacking level of 10, we can hack the `joesguns` [Server](../basic/servers.md).
 This [Server](../basic/servers.md) will be slightly more profitable than `n00dles`.
@@ -368,7 +367,7 @@ const target = "joesguns";
 Note that this will **NOT** affect any instances of the [Script](../basic/scripts.md) that are already running.
 This will only affect instances of the [Script](../basic/scripts.md) that are run from this point forward.
 
-## Creating a New Script to Access Cloud Servers
+### Creating a New Script to Access Cloud Servers
 
 Next, we're going to create a [Script](../basic/scripts.md) that automatically purchases access to additional cloud [Servers](../basic/servers.md).
 These cloud [Servers](../basic/servers.md) will be used to run many [Scripts](../basic/scripts.md).
@@ -453,21 +452,25 @@ These are covered in the next section.
 
 There are other ways to gain money in this game besides [Scripts](../basic/scripts.md) & [hacking](../basic/hacking.md).
 
-## Hacknet Nodes
+This section only introduces some of them. You should explore all locations to discover more mechanics.
 
-If you completed the introductory tutorial, you were already introduced to this method: [Hacknet Nodes](../basic/hacknet_nodes.md).
-Once you have enough money, you can start upgrading your [Hacknet Nodes](../basic/hacknet_nodes.md) in order to increase your passive income stream.
-This is completely optional.
+Note that whenever you spend money on something, you should calculate its return on investment (ROI). If a mechanic
+has a bad ROI, you should not spend too much money on it.
+
+### Hacknet Nodes
+
+[Hacknet Nodes](../basic/hacknet_nodes.md) passively generate income, so they are an easy way to get additional income
+early in the game, but their effectiveness is limited. This mechanic is completely optional.
+
 Since each [Hacknet Node](../basic/hacknet_nodes.md) upgrade takes a certain amount of time to "pay itself off", it may not necessarily be in your best interest to use these.
 
-Nonetheless, [Hacknet Nodes](../basic/hacknet_nodes.md) are a good source of income early in the game, although their effectiveness tapers off later on.
 If you do wind up purchasing and upgrading [Hacknet Nodes](../basic/hacknet_nodes.md), I would suggest only upgrading their levels for now.
 I wouldn't bother with [RAM](../basic/ram.md) and Core upgrades until later on.
 
-## Crime
+### Crime
 
-The best source of income right now is from [crimes](../basic/crimes.md).
-This is because it not only gives you a large amount of money, but it also raises your hacking level.
+A good source of income right now is from [crimes](../basic/crimes.md).
+Crimes not only give you a relatively large amount of money, but some crimes also raise your hacking level.
 To commit [crimes](../basic/crimes.md), go to the `City` tab (Alt + w).
 Then, click on the link that says `The Slums`.
 
@@ -478,14 +481,14 @@ You are not always successful when you attempt to commit a crime.
 Nothing bad happens if you fail a [crime](../basic/crimes.md), but you won't earn any money and the experience gained will be reduced.
 Raising your stats improves your chance of successfully committing a [crime](../basic/crimes.md).
 
-Right now, the best option is the `Rob Store` [crime](../basic/crimes.md).
+Right now, a good option is the `Rob Store` [crime](../basic/crimes.md).
 This takes 60 seconds to attempt, gives \$400k if successful, and gives hacking experience (which is very important right now).
 
 Alternatively, you can also use the `Shoplift` [crime](../basic/crimes.md).
 This takes 2 seconds to attempt and gives \$15k if successful.
 This [crime](../basic/crimes.md) is slightly easier and more profitable than `Rob Store`, but doesn't give hacking experience.
 
-## Work for a Company
+### Work for a Company
 
 If you don't want to commit [crimes](../basic/crimes.md), there's another option - working for a [company](../basic/companies.md).
 This will not be nearly as profitable as [crimes](../basic/crimes.md), but will provide [company](../basic/companies.md) [reputation](../basic/reputation.md).
