@@ -154,6 +154,9 @@ export function getModuleScript(
   return script;
 }
 
+// Reuse SWC output across files and servers before resolving their imports.
+const transformCache = new Map<string, ReturnType<typeof transformScript>>();
+
 /**
  * This function must be synchronous to avoid race conditions. Check https://github.com/bitburner-official/bitburner-src/pull/1173#issuecomment-2026940461
  * for more information.
@@ -165,6 +168,10 @@ export function transformScript(
   if (supportedFileTypes.every((v) => v !== fileType)) {
     throw new Error(`Invalid file type: ${fileType}`);
   }
+  const key = `${fileType}:${code}`;
+  const cached = transformCache.get(key);
+  if (cached) return cached;
+
   const fileTypeFeature = getFileTypeFeature(fileType);
   let parserConfig: ParserConfig;
   if (fileTypeFeature.isTypeScript) {
@@ -190,8 +197,7 @@ export function transformScript(
     },
     sourceMaps: true,
   });
-  return {
-    scriptCode: result.code,
-    sourceMap: result.map,
-  };
+  const transformed = { scriptCode: result.code, sourceMap: result.map };
+  transformCache.set(key, transformed);
+  return transformed;
 }
