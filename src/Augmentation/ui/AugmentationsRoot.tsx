@@ -130,6 +130,7 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
                   <Typography>- Hacknet</Typography>
                   <Typography>- Faction/Company reputation</Typography>
                   <Typography>- Stocks</Typography>
+                  <Typography>- IPvGO bonuses</Typography>
                   <br />
                   <Typography>
                     Installing Augmentations lets you start over with the perks and benefits granted by all of the
@@ -155,6 +156,7 @@ export function AugmentationsRoot(props: IProps): React.ReactElement {
                 <br />- every server except home
                 <br />- factions and reputation
                 <br />- current work activity
+                <br />- IPvGO bonuses
                 <br />
                 <br />
                 You will keep:
