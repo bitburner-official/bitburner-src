@@ -63,7 +63,7 @@ export const mutateDarknet = (): void => {
 
   if (Math.random() < 0.3) {
     const islands = getIslands();
-    const island = islands[Math.floor(Math.random() * islands.length)];
+    const island = islands.at(Math.floor(Math.random() * islands.length));
     if (island) {
       moveDarknetServer(island);
     }
@@ -90,7 +90,7 @@ export const mutateDarknet = (): void => {
 
   if (Math.random() < 0.1) {
     const backdooredServers = getBackdooredDarknetServers();
-    const server = backdooredServers[Math.floor(Math.random() * backdooredServers.length)];
+    const server = backdooredServers.at(Math.floor(Math.random() * backdooredServers.length));
     if (server) {
       restartServer(server);
       return;
@@ -99,7 +99,7 @@ export const mutateDarknet = (): void => {
 
   if (Math.random() < 0.05) {
     const backdooredServers = getBackdooredDarknetServers();
-    const server = backdooredServers[Math.floor(Math.random() * backdooredServers.length)];
+    const server = backdooredServers.at(Math.floor(Math.random() * backdooredServers.length));
     if (server) {
       deleteDarknetServer(server);
       return;
@@ -285,7 +285,7 @@ export const disconnectServer = (server: DarknetServer, force = false): void => 
     const connectedServer = GetServerOrThrow(neighbor);
     const isOkToDisconnect =
       force || (connectedServer.hostname !== SpecialServers.DarkWeb && !isLabyrinthServer(neighbor));
-    if (connectedServer && isOkToDisconnect) {
+    if (isOkToDisconnect) {
       disconnectServers(server, connectedServer);
     }
   }

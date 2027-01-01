@@ -253,8 +253,7 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
       }
       const server = serverCheck.server;
       const networkDelay =
-        calculateAuthenticationTime(server, Player, ctx.workerScript.scriptRef.threads) * 1.5 +
-        (options.additionalMsec ?? 0);
+        calculateAuthenticationTime(server, Player, ctx.workerScript.scriptRef.threads) * 1.5 + options.additionalMsec;
       logger(ctx)(
         `Attempting to extract data from ${server.hostname}... (Est: ${formatNumber(networkDelay / 1000, 1)}s)`,
       );
@@ -403,7 +402,7 @@ export function NetscriptDarknet(): InternalAPI<DarknetAPI> {
         hasSession,
         modelId: targetServer.modelId,
         passwordHint: targetServer.staticPasswordHint,
-        data: targetServer.passwordHintData ?? "",
+        data: targetServer.passwordHintData,
         logTrafficInterval: targetServer.logTrafficInterval,
         passwordLength: targetServer.password.length,
         passwordFormat: getPasswordType(targetServer.password),

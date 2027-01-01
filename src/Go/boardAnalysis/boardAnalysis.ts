@@ -188,7 +188,7 @@ export function findMaxLibertyCountOfAdjacentChains(boardState: BoardState, x: n
     .filter(isNotNullish)
     .filter((neighbor) => neighbor.color === player);
 
-  return friendlyNeighbors.reduce((max, neighbor) => Math.max(max, neighbor?.liberties?.length ?? 0), 0);
+  return friendlyNeighbors.reduce((max, neighbor) => Math.max(max, neighbor.liberties?.length ?? 0), 0);
 }
 
 /**
@@ -207,11 +207,11 @@ export function findEnemyNeighborChainWithFewestLiberties(board: Board, x: numbe
     .filter((neighbor) => neighbor.color === player);
 
   const minimumLiberties = friendlyNeighbors.reduce(
-    (min, neighbor) => Math.min(min, neighbor?.liberties?.length ?? 0),
-    friendlyNeighbors?.[0]?.liberties?.length ?? 99,
+    (min, neighbor) => Math.min(min, neighbor.liberties?.length ?? 0),
+    friendlyNeighbors[0]?.liberties?.length ?? 99,
   );
 
-  const chainId = friendlyNeighbors.find((neighbor) => neighbor?.liberties?.length === minimumLiberties)?.chain;
+  const chainId = friendlyNeighbors.find((neighbor) => neighbor.liberties?.length === minimumLiberties)?.chain;
   return chains.find((chain) => chain[0].chain === chainId);
 }
 
@@ -244,7 +244,7 @@ export function getAllEyesByChainId(board: Board, player: GoColor) {
     // If only one chain surrounds the empty space, it is a true eye
     if (candidate.neighbors.length === 1) {
       const neighborChainID = candidate.neighbors[0][0].chain;
-      eyes[neighborChainID] = eyes[neighborChainID] || [];
+      if (!(neighborChainID in eyes)) eyes[neighborChainID] = [];
       eyes[neighborChainID].push(candidate.chain);
       return;
     }
@@ -258,7 +258,7 @@ export function getAllEyesByChainId(board: Board, player: GoColor) {
     );
     neighborsEncirclingEye.forEach((neighborChain) => {
       const neighborChainID = neighborChain[0].chain;
-      eyes[neighborChainID] = eyes[neighborChainID] || [];
+      if (!(neighborChainID in eyes)) eyes[neighborChainID] = [];
       eyes[neighborChainID].push(candidate.chain);
     });
   });
@@ -423,7 +423,7 @@ export function getAllNeighboringChains(board: Board, chain: PointState[], allCh
  * Gets all points that have player pieces adjacent to the given point
  */
 export function getPlayerNeighbors(board: Board, chain: PointState[]) {
-  return getAllNeighbors(board, chain).filter((neighbor) => neighbor && neighbor.color !== GoColor.empty);
+  return getAllNeighbors(board, chain).filter((neighbor) => neighbor.color !== GoColor.empty);
 }
 
 /**
@@ -460,7 +460,7 @@ export function getAllChains(board: Board): PointState[][] {
         continue;
       }
 
-      chains[point.chain] = chains[point.chain] || [];
+      if (!(point.chain in chains)) chains[point.chain] = [];
       chains[point.chain].push(point);
     }
   }
@@ -486,14 +486,14 @@ export function findAllCapturedChains(chainList: PointState[][], playerWhoMoved:
 }
 
 function findCapturedChainOfColor(chainList: PointState[][], playerColor: GoColor) {
-  return chainList.filter((chain) => chain?.[0].color === playerColor && chain?.[0].liberties?.length === 0);
+  return chainList.filter((chain) => chain[0].color === playerColor && chain[0].liberties?.length === 0);
 }
 
 /**
  * Find all empty points adjacent to any piece in a given chain
  */
 export function findLibertiesForChain(board: Board, chain: PointState[]): PointState[] {
-  return getAllNeighbors(board, chain).filter((neighbor) => neighbor && neighbor.color === GoColor.empty);
+  return getAllNeighbors(board, chain).filter((neighbor) => neighbor.color === GoColor.empty);
 }
 
 /**

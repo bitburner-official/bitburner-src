@@ -144,7 +144,7 @@ export const GoHistoryPage = (): React.ReactElement => {
                             from winstreaks:
                           </TableCell>
                           <TableCell className={classes.cellNone}>
-                            {data.rep ?? 0} {data.rep === getMaxRep() ? "(max)" : ""}
+                            {data.rep} {data.rep === getMaxRep() ? "(max)" : ""}
                           </TableCell>
                         </>
                       </Tooltip>

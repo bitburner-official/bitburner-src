@@ -48,7 +48,7 @@ const getRandomData = (server: DarknetServer, length: number) => {
       result += "/" + Object.keys(LocationName)[Math.floor(Math.random() * Object.keys(LocationName).length)] + "/";
     } else if (Math.random() < 0.05) {
       const servers = getAllMovableDarknetServers();
-      const randomServer = servers[Math.floor(Math.random() * servers.length)];
+      const randomServer = servers.at(Math.floor(Math.random() * servers.length));
       result += `--${randomServer?.password ?? ""}--`;
     } else {
       result += romanNumeralEncoder(Math.floor(Math.random() * 5000));
@@ -184,7 +184,7 @@ const getLogNoise = (server: DarknetServer, logDate: Date): LogEntry => {
 
   if (Math.random() < 0.05) {
     const servers = getAllMovableDarknetServers();
-    const randomServer = servers[Math.floor(Math.random() * servers.length)];
+    const randomServer = servers.at(Math.floor(Math.random() * servers.length));
     if (!randomServer) {
       return log(`${logDate.toLocaleTimeString()}: ${server.hostname} - heartbeat check (alive)`);
     }

@@ -1,7 +1,7 @@
 import type { Board, BoardState, EyeMove, Move, MoveOptions, MoveType, Play, PointState } from "../Types";
 
 import { Player } from "@player";
-import { AugmentationName, GoColor, GoOpponent, GoPlayType } from "@enums";
+import { AugmentationName, GoColor, GoOpponent, GoPlayType, GoValidity } from "@enums";
 import { opponentDetails } from "../Constants";
 import { findNeighbors, isNotNullish, makeMove, passTurn } from "../boardState/boardState";
 import {
@@ -205,12 +205,12 @@ export async function getMove(
     moves.eyeBlock()?.point,
   ]
     .filter(isNotNullish)
-    .filter((point) => evaluateIfMoveIsValid(boardState, point.x, point.y, player, false));
+    .filter((point) => evaluateIfMoveIsValid(boardState, point.x, point.y, player, false) === GoValidity.valid);
 
   const chosenMove = moveOptions[Math.floor(rng.random() * moveOptions.length)];
   await waitCycle(useOfflineCycles);
 
-  if (chosenMove) {
+  if (moveOptions.length) {
     //console.debug(`Non-priority move chosen: ${chosenMove.x} ${chosenMove.y}`);
     return { type: GoPlayType.move, x: chosenMove.x, y: chosenMove.y };
   }
@@ -305,7 +305,7 @@ async function getBlackHandPriorityMove(moves: MoveOptions, rng: number): Promis
 
   const surround = moves.surround();
 
-  if (surround && surround.point && (surround.newLibertyCount ?? 999) <= 1) {
+  if (surround && (surround.newLibertyCount ?? 999) <= 1) {
     //console.debug("surround move chosen");
     return surround.point;
   }
@@ -315,7 +315,7 @@ async function getBlackHandPriorityMove(moves: MoveOptions, rng: number): Promis
     return (await moves.defendCapture())?.point ?? null;
   }
 
-  if (surround && surround.point && (surround?.newLibertyCount ?? 999) <= 2) {
+  if (surround && (surround.newLibertyCount ?? 999) <= 2) {
     //console.debug("surround move chosen");
     return surround.point;
   }
@@ -351,7 +351,7 @@ async function getTetradPriorityMove(moves: MoveOptions, rng: number): Promise<P
   }
 
   const surround = moves.surround();
-  if (surround && surround.point && (surround?.newLibertyCount ?? 9) <= 1) {
+  if (surround && (surround.newLibertyCount ?? 9) <= 1) {
     //console.debug("surround move chosen");
     return surround.point;
   }
@@ -399,7 +399,7 @@ async function getIlluminatiPriorityMove(moves: MoveOptions, rng: number): Promi
   }
 
   const surround = moves.surround();
-  if (surround && surround.point && (surround?.newLibertyCount ?? 9) <= 1) {
+  if (surround && (surround.newLibertyCount ?? 9) <= 1) {
     //console.debug("surround move chosen");
     return surround.point;
   }
@@ -429,7 +429,7 @@ async function getIlluminatiPriorityMove(moves: MoveOptions, rng: number): Promi
     return moves.jump()?.point ?? null;
   }
 
-  if (rng < 0.6 && surround && surround.point && (surround?.newLibertyCount ?? 9) <= 2) {
+  if (rng < 0.6 && surround && (surround.newLibertyCount ?? 9) <= 2) {
     //console.debug("surround move chosen");
     return surround.point;
   }
@@ -608,8 +608,9 @@ function getGrowthMove(board: Board, player: GoColor, availableSpaces: PointStat
  */
 function getDefendMove(board: Board, player: GoColor, availableSpaces: PointState[]) {
   const growthMoves = getLibertyGrowthMoves(board, player, availableSpaces);
-  const libertyIncreases =
-    growthMoves?.filter((move) => move.oldLibertyCount <= 1 && move.newLibertyCount > move.oldLibertyCount) ?? [];
+  const libertyIncreases = growthMoves.filter(
+    (move) => move.oldLibertyCount <= 1 && move.newLibertyCount > move.oldLibertyCount,
+  );
 
   const maxLibertyCount = Math.max(...libertyIncreases.map((l) => l.newLibertyCount - l.oldLibertyCount));
 
@@ -636,7 +637,7 @@ function getSurroundMove(board: Board, player: GoColor, availableSpaces: PointSt
   const enemyLiberties = enemyChains
     .map((chain) => chain[0].liberties)
     .flat()
-    .filter((liberty) => availableSpaces.find((point) => liberty?.x === point.x && liberty?.y === point.y))
+    .filter((liberty) => availableSpaces.find((point) => liberty?.x === point.x && liberty.y === point.y))
     .filter(isNotNullish);
 
   const captureMoves: Move[] = [];
@@ -722,7 +723,7 @@ function getEyeCreationMoves(board: Board, player: GoColor, availableSpaces: Poi
   const friendlyLiberties = chains
     .filter((chain) => chain[0].color === player)
     .filter((chain) => chain.length > 1)
-    .filter((chain) => chain[0].liberties && chain[0].liberties?.length <= maxLiberties)
+    .filter((chain) => chain[0].liberties && chain[0].liberties.length <= maxLiberties)
     .filter((chain) => !currentLivingGroupIDs.includes(chain[0].chain))
     .map((chain) => chain[0].liberties)
     .flat()
@@ -734,7 +735,7 @@ function getEyeCreationMoves(board: Board, player: GoColor, availableSpaces: Poi
       const neighbors = findNeighbors(board, point.x, point.y);
       const neighborhood = [neighbors.north, neighbors.east, neighbors.south, neighbors.west];
       return (
-        neighborhood.filter((point) => !point || point?.color === player).length >= 2 &&
+        neighborhood.filter((point) => !point || point.color === player).length >= 2 &&
         neighborhood.some((point) => point?.color === GoColor.empty)
       );
     });
@@ -812,26 +813,26 @@ function getMoveOptions(boardState: BoardState, player: GoColor, rng: number, sm
   const moveOptionGetters: MoveOptions = {
     capture: async () => {
       const surroundMove = await retrieveMoveOption("surround");
-      return surroundMove && surroundMove?.newLibertyCount === 0 ? surroundMove : null;
+      return surroundMove && surroundMove.newLibertyCount === 0 ? surroundMove : null;
     },
     defendCapture: async () => {
       const defendMove = await retrieveMoveOption("defend");
       return defendMove &&
         defendMove.oldLibertyCount == 1 &&
-        defendMove?.newLibertyCount &&
-        defendMove?.newLibertyCount > 1
+        defendMove.newLibertyCount &&
+        defendMove.newLibertyCount > 1
         ? defendMove
         : null;
     },
-    eyeMove: () => (endGameAvailable ? null : getEyeCreationMove(board, player, availableSpaces) ?? null),
+    eyeMove: () => (endGameAvailable ? null : getEyeCreationMove(board, player, availableSpaces)),
     eyeBlock: () => (endGameAvailable ? null : getEyeBlockingMove(board, player, availableSpaces) ?? null),
     pattern: async () => {
       const point = endGameAvailable ? null : await findAnyMatchedPatterns(board, player, availableSpaces, smart, rng);
       return point ? { point } : null;
     },
-    growth: () => (endGameAvailable ? null : getGrowthMove(board, player, availableSpaces, rng) ?? null),
-    expansion: () => getExpansionMove(board, availableSpaces, rng, expansionMoves) ?? null,
-    jump: () => getJumpMove(board, player, availableSpaces, rng, expansionMoves) ?? null,
+    growth: () => (endGameAvailable ? null : getGrowthMove(board, player, availableSpaces, rng)),
+    expansion: () => getExpansionMove(board, availableSpaces, rng, expansionMoves),
+    jump: () => getJumpMove(board, player, availableSpaces, rng, expansionMoves),
     defend: () => getDefendMove(board, player, availableSpaces) ?? null,
     surround: () => getSurroundMove(board, player, availableSpaces, smart) ?? null,
     corner: () => {

@@ -60,7 +60,7 @@ export class GoObject {
    */
   storeCycles(offlineCycles: number) {
     if (this.previousGame) {
-      this.storedCycles += offlineCycles ?? 0;
+      this.storedCycles += offlineCycles;
     }
   }
 }

@@ -182,7 +182,7 @@ export function getOpponentNextMove(ctx: NetscriptContext, logOpponentMove = tru
         logEndGame(ctx);
       } else if (move.type === GoPlayType.pass) {
         helpers.log(ctx, () => `Opponent passed their turn. You can end the game by passing as well.`);
-      } else if (move.type === GoPlayType.move) {
+      } else {
         helpers.log(ctx, () => `Opponent played move: ${move.x}, ${move.y}`);
       }
       return move;
@@ -515,7 +515,7 @@ export function determineCheatSuccess(
   const playerColor = playAsWhite ? GoColor.white : GoColor.black;
 
   // If cheat is successful, run callback
-  if ((successRngOverride ?? rng.random()) <= cheatSuccessChance(state.cheatCount, playAsWhite)) {
+  if ((successRngOverride ?? rng.random()) <= cheatSuccessChance(state.cheatCount)) {
     callback();
   }
   // If there have been prior cheat attempts, and the cheat fails, there is a 10% chance of instantly ending the game
@@ -558,9 +558,7 @@ export function determineCheatSuccess(
  * 12: +534,704%
  * 15: +31,358,645%
  */
-export function cheatSuccessChance(cheatCountOverride: number, playAsWhite = false) {
-  const cheatCount =
-    cheatCountOverride ?? (playAsWhite ? Go.currentGame.cheatCountForWhite : Go.currentGame.cheatCount);
+export function cheatSuccessChance(cheatCount: number) {
   const sourceFileBonus = Player.activeSourceFileLvl(14) === 3 ? 0.25 : 0;
   const cheatCountScalar = (0.7 - 0.02 * cheatCount) ** cheatCount;
   return Math.max(Math.min(0.6 * cheatCountScalar * Player.mults.crime_success + sourceFileBonus, 1), 0);

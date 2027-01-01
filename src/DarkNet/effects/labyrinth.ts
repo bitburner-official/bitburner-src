@@ -275,7 +275,7 @@ export const handleLabyrinthPassword = (
     };
   }
 
-  if (!labServer.hasAdminRights && attemptedPassword === labServer.password) {
+  if (attemptedPassword === labServer.password) {
     return {
       passwordAttempted: attemptedPassword,
       code: ResponseCodeEnum.AuthFailure,
@@ -410,12 +410,13 @@ export const getLabyrinthServerNames = () => {
 };
 
 export const getLabyrinthChaRequirement = (name: string) => {
-  return labData[name]?.cha ?? 0;
+  const details = labData[name] as LabDetails | undefined;
+  return details?.cha ?? 0;
 };
 
 export const getNetDepth = () => {
   const labDetails = getLabyrinthDetails();
-  return labDetails.depth ?? 10;
+  return labDetails.depth;
 };
 
 export const isLabyrinthServer = (hostName: string) => {

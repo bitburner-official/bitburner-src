@@ -13,8 +13,8 @@ import type { DarknetServer } from "../../Server/DarknetServer";
 import { getDarknetServerOrThrow } from "../utils/darknetServerUtils";
 
 export const drawOnCanvas = (canvas: HTMLCanvasElement, netDisplayDepth: number, labDepth: number) => {
-  const ctx = canvas?.getContext("2d");
-  if (!ctx || !canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
     console.error("Could not get canvas context");
     return;
   }

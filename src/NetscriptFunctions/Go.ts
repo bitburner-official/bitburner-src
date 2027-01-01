@@ -138,7 +138,7 @@ export function NetscriptGo(): InternalAPI<NSGo> {
         const normalizedCheatCount =
           _cheatCount ?? (playAsWhite ? Go.currentGame.cheatCountForWhite : Go.currentGame.cheatCount);
         const cheatCount = helpers.number(ctx, "cheatCount", normalizedCheatCount);
-        return cheatSuccessChance(cheatCount, playAsWhite);
+        return cheatSuccessChance(cheatCount);
       },
       getCheatCount: (ctx: NetscriptContext, _playAsWhite) => {
         checkCheatApiAccess(ctx);

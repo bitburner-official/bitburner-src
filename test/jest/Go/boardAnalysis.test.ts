@@ -29,8 +29,8 @@ describe("Go board analysis tests", () => {
     const whitePlayerEyes = getAllEyes(boardState.board, GoColor.white).flat().flat();
     const blackPlayerEyes = getAllEyes(boardState.board, GoColor.black).flat().flat();
 
-    expect(whitePlayerEyes?.length).toEqual(4);
-    expect(blackPlayerEyes?.length).toEqual(2);
+    expect(whitePlayerEyes.length).toEqual(4);
+    expect(blackPlayerEyes.length).toEqual(2);
   });
 
   it("identifies strong patterns on the board", async () => {

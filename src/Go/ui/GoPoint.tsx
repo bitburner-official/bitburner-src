@@ -71,7 +71,7 @@ export function GoPoint({
       : "";
 
   const highlightClass: string = pointHighlight?.color
-    ? colorClasses[pointHighlight.color as keyof typeof colorClasses] ?? ""
+    ? colorClasses[pointHighlight.color as keyof typeof colorClasses]
     : "";
   const rawColorStyle = !highlightClass && pointHighlight?.color ? `${pointHighlight.color}` : "";
   const outlineWidth = rawColorStyle ? "2px" : "1px";

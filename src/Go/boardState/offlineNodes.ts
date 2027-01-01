@@ -10,7 +10,7 @@ import { GoColor } from "@enums";
 type rand = (n1: number, n2: number) => number;
 
 export function addObstacles(boardState: BoardState) {
-  const rng = new WHRNG(Player.totalPlaytime ?? new Date().getTime());
+  const rng = new WHRNG(Player.totalPlaytime);
   const random = (n1: number, n2: number) => n1 + Math.floor((n2 - n1 + 1) * rng.random());
 
   const shouldRemoveCorner = !random(0, 4);

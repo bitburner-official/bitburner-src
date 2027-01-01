@@ -49,7 +49,7 @@ export const getNeighborsOnRow = (x: number, y: number): DarknetServer[] => {
 export const getServersOnRowBelow = (x: number, close = false): DarknetServer[] => {
   const rowBelow = DarknetState.Network[x - 1]?.filter(notNull<DarknetServer>) ?? [];
   if (close) {
-    return rowBelow.filter((server) => Math.abs(server.leftOffset ?? 0 - x) <= 1);
+    return rowBelow.filter((server) => Math.abs(server.leftOffset) <= 1);
   }
   return rowBelow.filter((n) => n.maxRam);
 };
@@ -57,7 +57,7 @@ export const getServersOnRowBelow = (x: number, close = false): DarknetServer[] 
 export const getServersOnRowAbove = (x: number, close = false): DarknetServer[] => {
   const rowAbove = DarknetState.Network[x + 1]?.filter(notNull<DarknetServer>) ?? [];
   if (close) {
-    return rowAbove.filter((server) => Math.abs(server.leftOffset ?? 0 - x) <= 1);
+    return rowAbove.filter((server) => Math.abs(server.leftOffset) <= 1);
   }
   return rowAbove.filter((n) => n.maxRam);
 };

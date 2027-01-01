@@ -749,7 +749,7 @@ describe("darkweb", () => {
     if (!result.success) {
       throw new Error("Cannot add cache");
     }
-    if (result.cacheFilename == null) {
+    if (!result.cacheFilename) {
       throw new Error("No cache filename");
     }
     expect(darkweb.caches.length).toBe(1);
@@ -779,7 +779,7 @@ describe("darkweb", () => {
       throw new Error("Cannot add cache");
     }
     // Force the two names to share a numeric suffix so one ends with the other.
-    const suffix = shorter.cacheFilename?.slice("wallet".length);
+    const suffix = shorter.cacheFilename.slice("wallet".length);
     darkweb.caches = darkweb.caches.map((cache) =>
       cache === longer.cacheFilename ? `mywallet${suffix}` : cache,
     ) as typeof darkweb.caches;
@@ -928,7 +928,7 @@ describe("Non-darkweb darknet server", () => {
     if (!result.success) {
       throw new Error(result.message);
     }
-    if (result.cacheFilename == null) {
+    if (!result.cacheFilename) {
       throw new Error("No cache filename");
     }
     ns.dnet.openCache(result.cacheFilename);
