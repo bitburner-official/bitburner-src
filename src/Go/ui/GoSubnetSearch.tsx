@@ -22,9 +22,9 @@ const boardSizeOptions = boardSizes.filter((size) => size !== 19);
 
 export const GoSubnetSearch = ({ open, search, cancel, showInstructions }: IProps): React.ReactElement => {
   const { classes } = boardStyles({});
-  const [opponent, setOpponent] = useState<GoOpponent>(Go.currentGame?.ai ?? GoOpponent.SlumSnakes);
+  const [opponent, setOpponent] = useState<GoOpponent>(Go.currentGame.ai);
   const preselectedBoardSize =
-    opponent === GoOpponent.w0r1d_d43m0n ? 19 : Math.min(Go.currentGame?.board?.[0]?.length ?? 7, 13);
+    opponent === GoOpponent.w0r1d_d43m0n ? 19 : Math.min(Go.currentGame.board[0]?.length ?? 7, 13);
   const [boardSize, setBoardSize] = useState(preselectedBoardSize);
 
   const opponentFactions = Object.values(GoOpponent).filter(

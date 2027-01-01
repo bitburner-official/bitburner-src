@@ -52,7 +52,7 @@ export function findDisputedTerritory(boardState: BoardState, player: GoColor, e
         // Ignore border chains that do not touch the current player's pieces somewhere, as they are likely fully interior
         // to the empty space in question, or only share a border with the edge of the board and the space, or are not yet
         // surrounded on the exterior and ready to be attacked within
-        if (!neighborChains.find((chain) => chain?.[0]?.color === player)) {
+        if (!neighborChains.find((chain) => chain[0]?.color === player)) {
           return [];
         }
 

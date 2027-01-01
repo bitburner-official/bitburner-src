@@ -53,7 +53,7 @@ export function NetworkDisplayWrapper(): React.ReactElement {
       DarknetState.netViewTopScroll = top;
       DarknetState.netViewLeftScroll = left;
 
-      draggableBackground?.current?.scrollTo({
+      draggableBackground.current?.scrollTo({
         top: top,
         left: left,
         behavior: "instant",
@@ -114,7 +114,7 @@ export function NetworkDisplayWrapper(): React.ReactElement {
   const handleDrag: PointerEventHandler<HTMLDivElement> = (pointerEvent) => {
     const background = draggableBackground.current;
     if (background?.hasPointerCapture(pointerEvent.pointerId)) {
-      scrollTo(background?.scrollTop - pointerEvent.movementY, (background?.scrollLeft ?? 0) - pointerEvent.movementX);
+      scrollTo(background.scrollTop - pointerEvent.movementY, background.scrollLeft - pointerEvent.movementX);
     }
   };
 
@@ -158,7 +158,7 @@ export function NetworkDisplayWrapper(): React.ReactElement {
   // creating throttled callback only once - on mount
   const throttledZoom = useMemo(() => {
     const func = (wheelEvent: WheelEvent) => {
-      zoomRef.current?.(wheelEvent);
+      zoomRef.current(wheelEvent);
     };
     return throttle(func, 200);
   }, []);
@@ -280,7 +280,7 @@ export function NetworkDisplayWrapper(): React.ReactElement {
             height={DW_NET_HEIGHT}
             style={{ position: "absolute", zIndex: -1 }}
           ></canvas>
-          {darkWebRoot && <ServerStatusBox server={darkWebRoot} enableAuth={true} classes={classes} />}
+          <ServerStatusBox server={darkWebRoot} enableAuth={true} classes={classes} />
           {DarknetState.Network.slice(0, netDisplayDepth).map((row) =>
             row.map(
               (server) =>

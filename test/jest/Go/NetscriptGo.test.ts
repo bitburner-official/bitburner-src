@@ -114,7 +114,7 @@ describe("Netscript Go API unit tests", () => {
 
       const newBoard = resetBoardState(mockCtx, GoOpponent.SlumSnakes, 9);
 
-      expect(newBoard?.[0].length).toEqual(9);
+      expect(newBoard[0].length).toEqual(9);
       expect(Go.currentGame.board.length).toEqual(9);
       expect(Go.currentGame.ai).toEqual(GoOpponent.SlumSnakes);
       expect(mockLogger).toHaveBeenCalledWith(`New game started: ${GoOpponent.SlumSnakes}, 9x9`);

@@ -193,7 +193,7 @@ const l33tifyName = (name: string): string => {
   const amount = Math.random() * 3 + 1;
   for (let i = 0; i < amount; i++) {
     const char = Object.keys(l33t)[Math.floor(Math.random() * Object.keys(l33t).length)];
-    const replacement: string = l33t[char] ?? "";
+    const replacement = l33t[char];
     updatedName = updatedName.replaceAll(char, replacement);
   }
   // Defensive coding. All operations above preserve well-formed UTF-16, so this is currently redundant. It's a

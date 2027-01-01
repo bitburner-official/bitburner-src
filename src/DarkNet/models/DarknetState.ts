@@ -51,7 +51,7 @@ export const DarknetState = {
   lastCctRewardTime: new Date(),
   lastStormTime: new Date(),
 
-  stockPromotions: {} as Record<string, number>,
+  stockPromotions: {} as Partial<Record<string, number>>,
   migrationInductionServers: new Map<string, number>(),
 
   /**

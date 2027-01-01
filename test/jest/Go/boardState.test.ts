@@ -24,7 +24,7 @@ describe("Board analysis utility tests", () => {
       komiOverride: null,
       highlightedPoints: getEmptyHighlightedPoints(5),
     });
-    expect(result.board?.length).toEqual(5);
+    expect(result.board.length).toEqual(5);
   });
 
   it("Correctly applies the board size and handicap for the special opponent", () => {

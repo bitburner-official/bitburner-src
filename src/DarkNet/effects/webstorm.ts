@@ -75,10 +75,10 @@ export const launchWebstorm = async (suppressToast = false) => {
   } catch (ex) {
     if (ex !== cancelled) throw ex;
   } finally {
-    // Maybe a future TypeScript will remove the need for this...
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const dumb = DarknetState.mutationLock!;
-    dumb?.();
+    // TS narrows mutationLock to null from the check at the top of this function, but the try block assigns it.
+    // It may also already be null here if the lock was invoked to cancel the storm.
+    const lock = DarknetState.mutationLock as (() => void) | null;
+    lock?.();
   }
 };
 

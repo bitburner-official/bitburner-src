@@ -1,6 +1,6 @@
 import { Player } from "@player";
 import type { Person as IPerson, DarknetServerDetails } from "@nsdefs";
-import { AugmentationName, CompletedProgramName, LiteratureName } from "@enums";
+import { AugmentationName, CompletedProgramName } from "@enums";
 import {
   commonPasswordDictionary,
   notebookFileNames,
@@ -39,7 +39,7 @@ export const handleSuccessfulAuth = (server: DarknetServer, threads: number, pid
   server.hasAdminRights = true;
   addClue(server);
 
-  const chance = 0.1 * 1.05 ** server?.difficulty;
+  const chance = 0.1 * 1.05 ** server.difficulty;
   if (Math.random() < chance && !isLabyrinthServer(server.hostname) && server.maxRam) {
     addCacheToServer(server, false);
   }
@@ -138,7 +138,7 @@ export const addClue = (server: DarknetServer): string[] => {
   const files = [];
   // Basic mechanics hints
   if ((Math.random() < 0.7 && server.difficulty <= 3) || Math.random() < 0.1) {
-    const hint: LiteratureName = hintLiterature[Math.floor(Math.random() * hintLiterature.length)];
+    const hint = hintLiterature.at(Math.floor(Math.random() * hintLiterature.length));
     if (hint && !server.messages.includes(hint)) {
       server.messages.push(hint);
       files.push(hint);
@@ -223,8 +223,9 @@ export const getDarknetVolatilityMult = (symbol: string) => {
 
 export const scaleDarknetVolatilityIncreases = (scalar: number) => {
   for (const symbol in DarknetState.stockPromotions) {
-    if (DarknetState.stockPromotions[symbol] > 0) {
-      DarknetState.stockPromotions[symbol] *= scalar;
+    const charges = DarknetState.stockPromotions[symbol] ?? 0;
+    if (charges > 0) {
+      DarknetState.stockPromotions[symbol] = charges * scalar;
     }
   }
 };

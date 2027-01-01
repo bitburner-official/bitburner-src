@@ -193,7 +193,7 @@ export const addRandomConnections = (server: DarknetServer) => {
   const serversBelow = getServersOnRowBelow(x);
   const verticalConnectionChance = VERTICAL_CONNECTION_CHANCE * (1.1 - server.depth * 0.01);
   [...serversAbove, ...serversBelow].forEach((neighbor) => {
-    const distance = Math.abs(neighbor.depth ?? x - x) + 1;
+    const distance = Math.abs(neighbor.depth) + 1;
     if (Math.random() < verticalConnectionChance / distance) {
       connectServers(server, neighbor);
     }

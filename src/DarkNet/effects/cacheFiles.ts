@@ -200,7 +200,7 @@ export const getProgramAndStockMarketRelatedRewards = (difficulty: number): Inte
 
 const getLabReward = (): InternalCacheReward => {
   let reward = getLabAugReward();
-  if (!reward || Player.hasAugmentation(reward)) {
+  if (Player.hasAugmentation(reward)) {
     reward = AugmentationName.TheThread;
   }
   Player.queueAugmentation(reward);

@@ -84,9 +84,8 @@ export const PasswordPrompt = ({ server, onClose }: PasswordPromptProps): React.
       // This selects the text inside the password input field so that the player can immediately start typing a new
       // guess without needing to clear out the old one.
       // Do NOT move this line below DarknetEvents.emit(). DarknetEvents.emit() may make this component unmounted, so
-      // passwordInput.current may become null unexpectedly. Using the optional chaining operator for accessing
-      // passwordInput.current is specifically for the case in which somebody mistakenly moves this line.
-      passwordInput.current?.querySelector("input")?.select();
+      // passwordInput.current may become null unexpectedly.
+      passwordInput.current.querySelector("input")?.select();
       DarknetEvents.emit();
     }
   }

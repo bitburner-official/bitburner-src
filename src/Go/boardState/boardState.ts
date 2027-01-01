@@ -40,7 +40,7 @@ export function getNewBoardState(
     highlightedPoints: Array.from({ length: boardSize }, () => Array.from({ length: boardSize }, () => null)),
     board: Array.from({ length: boardSize }, (_, x) =>
       Array.from({ length: boardSize }, (_, y) =>
-        !boardToCopy || boardToCopy?.[x]?.[y]
+        !boardToCopy || boardToCopy[x]?.[y]
           ? {
               color: boardToCopy?.[x]?.[y]?.color ?? GoColor.empty,
               chain: "",
@@ -125,7 +125,6 @@ export function makeMove(boardState: BoardState, x: number, y: number, player: G
   }
 
   const point = boardState.board[x][y];
-  if (!point) return false;
 
   // Add move to board history
   boardState.previousBoards.unshift(boardStringFromBoard(boardState.board));
@@ -193,7 +192,7 @@ export function applyHandicap(board: Board, handicap: number): void {
 
   handicapMoves.forEach((move: Move) => {
     const point = board[move.point.x][move.point.y];
-    return move.point && point && (point.color = GoColor.white);
+    return point && (point.color = GoColor.white);
   });
   updateChains(board);
 }
@@ -240,7 +239,7 @@ export function updateCaptures(board: Board, playerWhoMoved: GoColor, resetChain
     return;
   }
 
-  chainsToCapture?.forEach((chain) => captureChain(chain));
+  chainsToCapture.forEach((chain) => captureChain(chain));
   updateChains(board);
 }
 
@@ -294,7 +293,7 @@ export function findAdjacentPointsInChain(board: Board, x: number, y: number) {
     const neighbors = findNeighbors(board, currentPoint.x, currentPoint.y);
 
     [neighbors.north, neighbors.east, neighbors.south, neighbors.west].filter(isNotNullish).forEach((neighbor) => {
-      if (neighbor && neighbor.color === currentPoint.color && !contains(checkedPoints, neighbor)) {
+      if (neighbor.color === currentPoint.color && !contains(checkedPoints, neighbor)) {
         adjacentPoints.push(neighbor);
         pointsToCheckNeighbors.push(neighbor);
       }
@@ -328,7 +327,7 @@ export function getEmptySpaces(board: Board): PointState[] {
 export function getStateCopy(initialState: BoardState) {
   const boardState = structuredClone(initialState);
 
-  boardState.previousBoards = initialState.previousBoards ?? [];
+  boardState.previousBoards = initialState.previousBoards;
   boardState.previousPlayer = initialState.previousPlayer;
   boardState.ai = initialState.ai;
   boardState.passCount = initialState.passCount;
@@ -342,7 +341,7 @@ export function getBoardCopy(board: Board): Board {
 }
 
 export function contains(arr: PointState[], point: PointState) {
-  return !!arr.find((p) => p && p.x === point.x && p.y === point.y);
+  return !!arr.find((p) => p.x === point.x && p.y === point.y);
 }
 
 export function findNeighbors(board: Board, x: number, y: number): Neighbor {
